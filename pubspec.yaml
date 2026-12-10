@@ -1,0 +1,34 @@
+name: hosted_livekit_flutter
+description: "The LemonSlice hosted call for iOS, in Flutter. The counterpart of hosted-livekit-expo."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.38.0"
+
+dependencies:
+  audio_session: ^0.2.4
+  cupertino_icons: ^1.0.9
+  flutter:
+    sdk: flutter
+  http: ^1.6.0
+  just_audio: ^0.10.6
+  livekit_client: ^2.15.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # The ring and hang-up tones. Keep these with the lemonslice folder when you copy it.
+  assets:
+    - lib/lemonslice/assets/ring.m4a
+    - lib/lemonslice/assets/hangup.mp3
+  # Inter Italic, for narrated actions in the transcript. Keep it with the lemonslice folder too.
+  fonts:
+    - family: LsInterItalic
+      fonts:
+        - asset: lib/lemonslice/assets/fonts/Inter-Italic.ttf
+          style: italic

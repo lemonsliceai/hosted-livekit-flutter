@@ -1,0 +1,7 @@
+/// The LemonSlice hosted call. Import this file only: everything else in the folder is internal.
+library;
+
+export 'core/models.dart' show LemonSliceVideoModel, LemonSliceVideoModelOption;
+export 'core/room.dart' show RequestHeaders;
+export 'core/suggestions.dart' show Suggestion;
+export 'ui/lemon_slice_call.dart' show LemonSliceCall;
