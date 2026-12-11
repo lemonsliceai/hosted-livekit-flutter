@@ -61,3 +61,5 @@ Written at the end of the chat that made this port, for whoever picks it up next
 3. `flutter run --dart-define=LEMONSLICE_PREVIEW=transcript` and try `pills`, `field`, `ringing,idle`, `voices`.
 4. With the user's OK and a backend on :3001, one real call on a phone: video, sound both ways, typing, pills, hang up.
 5. Update "What has been tested" in `lib/lemonslice/README.md` with what was actually run.
+
+- Example reworked to match the web example: one **Video call** button (`lib/main.dart`) that pushes `CallScreen`, with every setting in `lib/call_config.dart`. `lib/placeholder/` and `lib/characters.dart` are gone, and so is `?character=` on the start-call URL.

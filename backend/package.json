@@ -1,0 +1,11 @@
+{
+  "name": "hosted-livekit-flutter-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=.env --import tsx main.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}

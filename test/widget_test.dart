@@ -1,14 +1,23 @@
 // ignore_for_file: deprecated_member_use
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:hosted_livekit_flutter/lemonslice/core/avatar_variant.dart';
 import 'package:hosted_livekit_flutter/lemonslice/core/models.dart';
+import 'package:hosted_livekit_flutter/lemonslice/core/room.dart';
 import 'package:hosted_livekit_flutter/lemonslice/core/suggestions.dart';
 import 'package:hosted_livekit_flutter/lemonslice/core/transcript.dart';
+import 'package:hosted_livekit_flutter/lemonslice/core/voice_pipelines.dart';
 import 'package:hosted_livekit_flutter/lemonslice/core/voices.dart';
+import 'package:hosted_livekit_flutter/lemonslice/ui/call_stage.dart';
 import 'package:hosted_livekit_flutter/lemonslice/ui/floating_lines.dart';
 import 'package:hosted_livekit_flutter/lemonslice/ui/lemon_slice_call.dart';
 import 'package:hosted_livekit_flutter/lemonslice/ui/transcript_thread.dart';
+import 'package:hosted_livekit_flutter/lemonslice/ui/voice_pipeline_debug.dart';
+import 'package:hosted_livekit_flutter/main.dart';
 import 'package:hosted_livekit_flutter/preview.dart';
 
 TranscriptMessage _line(
@@ -153,6 +162,130 @@ void main() {
     expect(find.bySemanticsLabel('Hide transcript'), findsWidgets);
   });
 
+  group('voice pipelines', () {
+    test('the default is cascaded on the first model of each stage, as the server expects', () {
+      expect(defaultVoicePipeline.toJson(), {
+        'type': 'cascaded',
+        'stt': {'model': 'assemblyai/assemblyai-stt-3-7-realtime-agent'},
+        'llm': {'model': 'google/gemma-4-31b-it'},
+        'tts': {'model': 'fishaudio/drama-3'},
+      });
+      expect(defaultPipeline(VoicePipelineType.realtime).toJson(), {
+        'type': 'realtime',
+        'model': 'fishaudio/live-3',
+      });
+    });
+
+    test('voice only is sent as model none', () {
+      expect(LemonSliceVideoModel.voice.apiId, 'none');
+      expect(LemonSliceVideoModel.voice.voiceOnly, isTrue);
+      expect(LemonSliceVideoModel.roleplay.voiceOnly, isFalse);
+    });
+
+    test('the start-call request carries the pipeline and languages, and leaves them out when unset', () async {
+      final bodies = <Map<String, dynamic>>[];
+      final client = MockClient((request) async {
+        bodies.add(jsonDecode(request.body) as Map<String, dynamic>);
+        return http.Response(jsonEncode({'token': 't', 'room_url': 'wss://example'}), 200);
+      });
+      const request = RoomRequest(startCallUrl: 'http://localhost/api/lemonslice/start-call');
+      await http.runWithClient(
+        () => createRoom(
+          request,
+          const StartCallOptions(
+            model: 'none',
+            voicePipeline: RealtimePipeline(model: 'fishaudio/live-3'),
+            subtitlesTranslateTo: 'ja',
+            replyLanguage: 'auto',
+          ),
+        ),
+        () => client,
+      );
+      await http.runWithClient(() => createRoom(request, const StartCallOptions(model: 'cwm-1')), () => client);
+      expect(bodies[0]['model'], 'none');
+      expect(bodies[0]['voice_pipeline'], {'type': 'realtime', 'model': 'fishaudio/live-3'});
+      expect(bodies[0]['subtitles_translate_to'], 'ja');
+      expect(bodies[0]['reply_language'], 'auto');
+      expect(bodies[1].keys, isNot(contains('voice_pipeline')));
+      expect(bodies[1].keys, isNot(contains('subtitles_translate_to')));
+      expect(bodies[1].keys, isNot(contains('reply_language')));
+    });
+  });
+
+  testWidgets('the Debug menu shows only with the picker on, and switches the pipeline', (tester) async {
+    tester.view.physicalSize = const Size(1206, 2622);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    Widget call({required bool picker}) => MaterialApp(
+      home: LemonSliceCall(
+        key: ValueKey(picker),
+        startCallUrl: 'http://localhost:3001/api/lemonslice/start-call',
+        avatarVariants: false,
+        voicePipelinePicker: picker,
+      ),
+    );
+
+    await tester.pumpWidget(call(picker: false));
+    await tester.pump();
+    expect(find.text('Debug · Cascaded'), findsNothing);
+
+    await tester.pumpWidget(call(picker: true));
+    await tester.pump();
+    await tester.tap(find.text('Debug · Cascaded'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gemma 4 31B'), findsOneWidget);
+    expect(find.text('Auto-detect'), findsOneWidget);
+
+    // A model from the LLM menu.
+    await tester.tap(find.text('Gemma 4 31B'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Qwen 3.8 Flash'));
+    await tester.pumpAndSettle();
+    expect(find.text('Qwen 3.8 Flash'), findsOneWidget);
+
+    // Realtime swaps the three stages for one.
+    await tester.tap(find.text('Realtime'));
+    await tester.pumpAndSettle();
+    expect(find.text('Speech to speech'), findsOneWidget);
+    expect(find.text('STT'), findsNothing);
+
+    // The pill follows once the sheet is closed.
+    await tester.tapAt(const Offset(200, 100));
+    await tester.pumpAndSettle();
+    expect(find.byType(VoicePipelineSheet), findsNothing);
+    expect(find.text('Debug · Realtime'), findsOneWidget);
+  });
+
+  testWidgets('voice only shows her image in a circle on the start screen', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: LemonSliceCall(
+          startCallUrl: 'http://localhost:3001/api/lemonslice/start-call',
+          avatarVariants: false,
+          models: [LemonSliceVideoModelOption(LemonSliceVideoModel.voice)],
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.descendant(of: find.byType(CallStage), matching: find.byType(ClipOval)), findsOneWidget);
+  });
+
+  testWidgets('Video call opens the call, and its close button comes back', (tester) async {
+    tester.view.physicalSize = const Size(1206, 2622);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const App());
+    await tester.tap(find.text('Video call'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LemonSliceCall), findsOneWidget);
+    expect(find.text('Start call'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LemonSliceCall), findsNothing);
+    expect(find.text('Video call'), findsOneWidget);
+  });
+
   testWidgets('the start screen offers voice, model and Start call', (tester) async {
     tester.view.physicalSize = const Size(1206, 2622);
     tester.view.devicePixelRatio = 3;
@@ -245,18 +378,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(line('Hug your pet cat.'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Give me a flower.').first);
+    await tester.ensureVisible(find.text('Show me a dance move.').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Give me a flower.').first);
+    await tester.tap(find.text('Show me a dance move.').first);
     // The switch starts on the first frame after the tap.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     await tester.pump();
     expect(line('Hug your pet cat.'), findsNothing);
-    expect(line('Give me a flower.'), findsOneWidget);
+    expect(line('Show me a dance move.'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
-    expect(line('Give me a flower.'), findsNothing);
+    expect(line('Show me a dance move.'), findsNothing);
   });
 }

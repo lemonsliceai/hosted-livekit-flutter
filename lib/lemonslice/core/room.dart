@@ -5,6 +5,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'voice_pipelines.dart';
+
 /// What the start-call route hands back.
 class RoomConnection {
   const RoomConnection({required this.token, required this.serverUrl, this.sessionId});
@@ -21,7 +23,14 @@ class RoomConnection {
 
 /// Per-call choices sent to the start-call route.
 class StartCallOptions {
-  const StartCallOptions({this.voiceId, this.model, this.agentImageUrl});
+  const StartCallOptions({
+    this.voiceId,
+    this.model,
+    this.agentImageUrl,
+    this.voicePipeline,
+    this.subtitlesTranslateTo,
+    this.replyLanguage,
+  });
 
   /// Fish Audio voice ID. Omit it to use the voice configured on your server.
   final String? voiceId;
@@ -31,6 +40,15 @@ class StartCallOptions {
 
   /// Edited image to use instead of the server's configured image.
   final String? agentImageUrl;
+
+  /// Voice pipeline picked in the call setup. Omit for the room's pipeline.
+  final VoicePipeline? voicePipeline;
+
+  /// Subtitle language picked in the call setup (BCP 47), or "off". Omit for the room's.
+  final String? subtitlesTranslateTo;
+
+  /// Reply language picked in the call setup (BCP 47), or "auto". Omit for the room's.
+  final String? replyLanguage;
 }
 
 /// Headers for your backend, such as `Authorization`. Called for every request,
@@ -99,6 +117,11 @@ Future<RoomConnection> createRoom(RoomRequest request, StartCallOptions options,
       if (options.model != null && options.model!.isNotEmpty) 'model': options.model!,
       if (options.agentImageUrl != null && options.agentImageUrl!.isNotEmpty)
         'agent_image_url': options.agentImageUrl!,
+      if (options.voicePipeline != null) 'voice_pipeline': options.voicePipeline!.toJson(),
+      if (options.subtitlesTranslateTo != null && options.subtitlesTranslateTo!.isNotEmpty)
+        'subtitles_translate_to': options.subtitlesTranslateTo!,
+      if (options.replyLanguage != null && options.replyLanguage!.isNotEmpty)
+        'reply_language': options.replyLanguage!,
     };
     final http.Response response;
     try {

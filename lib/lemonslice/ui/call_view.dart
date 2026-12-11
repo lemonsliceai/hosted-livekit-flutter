@@ -19,6 +19,7 @@ class CallView extends StatefulWidget {
     super.key,
     this.imageUrl,
     required this.avatarTrack,
+    this.voiceOnly = false,
     required this.live,
     required this.mic,
     this.micDisabled = false,
@@ -35,6 +36,9 @@ class CallView extends StatefulWidget {
   /// Shown until her video arrives.
   final String? imageUrl;
   final VideoTrack? avatarTrack;
+
+  /// No avatar video: her image in a circle.
+  final bool voiceOnly;
 
   /// False while the call rings. The message panel appears once it is true.
   final bool live;
@@ -101,7 +105,11 @@ class _CallViewState extends State<CallView> {
           children: [
             Transform.translate(
               offset: Offset(0, -keyboard / 2),
-              child: CallStage(imageUrl: widget.imageUrl, avatarTrack: widget.avatarTrack),
+              child: CallStage(
+                imageUrl: widget.imageUrl,
+                avatarTrack: widget.avatarTrack,
+                voiceOnly: widget.voiceOnly,
+              ),
             ),
             if (widget.live)
               Transform.translate(

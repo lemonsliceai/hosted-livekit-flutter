@@ -32,6 +32,20 @@ VideoTrack? avatarVideo(Room room) {
   return null;
 }
 
+/// Whether her voice has arrived in a voice-only call: a microphone track from someone other
+/// than the visitor and the avatar. In a voice-only call the agent itself speaks.
+bool agentVoice(Room room) {
+  for (final participant in room.remoteParticipants.values) {
+    if (participant.identity.contains('lemonslice-avatar')) continue;
+    for (final publication in participant.audioTrackPublications) {
+      if (publication.source == TrackSource.microphone && publication.track != null && publication.subscribed) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 /// The live call. It joins the room, reads it, and hands plain values to [CallView], which draws
 /// them. Until her video arrives the screen shows the ringing state. Removing it leaves the room.
 class CallRoom extends StatefulWidget {
@@ -41,6 +55,7 @@ class CallRoom extends StatefulWidget {
     this.imageUrl,
     this.portraitImage,
     required this.suggestions,
+    this.voiceOnly = false,
     required this.onAvatarReady,
     required this.onEnd,
     required this.onDisconnected,
@@ -55,6 +70,9 @@ class CallRoom extends StatefulWidget {
   /// The image the call started on, so the pill for her current image is hidden.
   final String? portraitImage;
   final List<Suggestion> suggestions;
+
+  /// No avatar video. The call is live once her voice arrives.
+  final bool voiceOnly;
   final VoidCallback onAvatarReady;
 
   /// The visitor hung up, or the call went idle.
@@ -118,12 +136,13 @@ class _CallRoomState extends State<CallRoom> {
   void _rebuild() {
     if (!mounted) return;
     setState(() {});
-    final live = avatarVideo(_room) != null;
-    if (live && !_reportedLive) {
+    if (_isLive() && !_reportedLive) {
       _reportedLive = true;
       widget.onAvatarReady();
     }
   }
+
+  bool _isLive() => widget.voiceOnly ? agentVoice(_room) : avatarVideo(_room) != null;
 
   @override
   void dispose() {
@@ -167,8 +186,8 @@ class _CallRoomState extends State<CallRoom> {
 
   @override
   Widget build(BuildContext context) {
-    final avatarTrack = avatarVideo(_room);
-    final live = avatarTrack != null;
+    final avatarTrack = widget.voiceOnly ? null : avatarVideo(_room);
+    final live = _isLive();
     final micOn = _room.localParticipant?.isMicrophoneEnabled() ?? false;
     // The microphone publishes a moment after the room is joined. Until then it is not muted, just not there yet.
     if (micOn) _micPublished = true;
@@ -187,6 +206,7 @@ class _CallRoomState extends State<CallRoom> {
     return CallView(
       imageUrl: widget.imageUrl,
       avatarTrack: avatarTrack,
+      voiceOnly: widget.voiceOnly,
       live: live,
       mic: mic,
       micDisabled: _micPending,

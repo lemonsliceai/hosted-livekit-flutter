@@ -4,7 +4,7 @@ A full-screen video call with a LemonSlice avatar, as one Flutter widget: `Lemon
 
 It is the Flutter counterpart of `hosted-livekit-expo`'s `src/lemonslice/`, and it talks to the same backend routes. The logic in `core/` is a line-by-line port; the look in `ui/` follows the Expo app, drawn with Flutter widgets.
 
-**If you are a coding agent adding this to an app:** read "Before you start", do "Part 1" and "Part 2" in order, then run "Check it worked". The repo around this folder is a working example: its `lib/call_screen.dart`, `ios/Runner/Info.plist` and `pubspec.yaml` show each step done. Ignore its `lib/placeholder/` folder.
+**If you are a coding agent adding this to an app:** read "Before you start", do "Part 1" and "Part 2" in order, then run "Check it worked". The repo around this folder is a working example: its `lib/call_screen.dart`, `lib/call_config.dart`, `ios/Runner/Info.plist` and `pubspec.yaml` show each step done.
 
 ## Requirements
 
@@ -60,7 +60,7 @@ If the app has no backend, it needs one for this. Two serverless functions are e
 
 ### 1. Copy the handlers
 
-Copy the three files in `server/` into the backend, for example to `src/lemonslice-server/`. They have no dependencies. They need a runtime with the web `fetch`, `Request` and `Response`, which Node has had since version 18.
+Copy the four files in `server/` into the backend, for example to `src/lemonslice-server/`. They have no dependencies. They need a runtime with the web `fetch`, `Request` and `Response`, which Node has had since version 18.
 
 They are the same code as `@lemonslice/hosted-lemonslice-call/server`. If the backend already has that package, import the two functions from it and skip the copy.
 
@@ -107,6 +107,7 @@ How the options work:
 - **`authorize(request)`** runs first, on both routes. Return a `Response` to refuse the request. Return nothing to allow it. Use the same check as the rest of the backend, so a call is as private as a chat. Refuse an unknown character here too, as above: `room` has no way to refuse.
 - **`room(request)`** returns the `prompt` (her personality, up to 40,000 characters), the `voiceId` and the `agentImageUrl` for this call. The app's request body has no room for your own fields, so tell characters apart by the URL, as `?character=` does here, or by a header.
 - **What the phone can override.** The request body may carry `model`, `agent_image_url` and `voice_id`, and each one wins over what `room` returns. The app sends `model` (the visitor's pick from the menu), `agent_image_url` (the cropped portrait), and `voice_id` when the visitor picks a voice other than **Suggested**. Suggested sends no voice, so the one from `room` is used. The prompt can only come from `room`.
+- **Voice pipeline and languages.** `room` may also return `voicePipeline` (cascaded `{ type: "cascaded", stt: { model }, llm: { model }, tts: { model } }` or realtime `{ type: "realtime", model: "fishaudio/live-3" }`, each model one of `VOICE_PIPELINE_MODELS` in `server/voicePipelines.ts`), `subtitles: { translateTo: "ja" }` (her transcript lines come translated) and `replyLanguage` (a language she always replies in; omitted or `"auto"`, she replies in the visitor's). Omit them for the default pipeline: AssemblyAI STT 3.7 Realtime Agent, Gemma 4 31B and Fish Drama 3. The app's Debug menu (`voicePipelinePicker`) sends its own pick as `voice_pipeline`, `subtitles_translate_to` and `reply_language`. The handler uses that pick, over what `room` returns, only with `allowVoicePipelinePick: true`. Leave that off in production: without it the pick is ignored. A pipeline that is not a listed combination is refused with a 400.
 
 ### 3. Mount them
 
@@ -306,7 +307,7 @@ LemonSliceCall(
 
 ### 6. Open it
 
-Push the call screen however the app navigates, as a full-screen page. The example slides it up from the bottom with a placeholder instead of a navigator; your app should use its own.
+Push the call screen however the app navigates, as a full-screen page. The example pushes a `MaterialPageRoute` with `fullscreenDialog: true` from its **Video call** button.
 
 ## Check it worked
 
@@ -334,10 +335,12 @@ Push the call screen however the app navigates, as a full-screen page. The examp
 | `headers` | `FutureOr<Map<String, String>> Function()?` | Headers sent to both routes, such as `Authorization`. Called for every request, so it can read a fresh token. |
 | `agentImageUrl` | `String?` | Portrait shown before her video arrives. Also the image sent for cropping. |
 | `suggestedVoiceId` | `String?` | The Fish Audio voice your `room` uses for this character. It names the **Suggested** row when it matches a listed voice, as in "Olivia (Suggested)", and lets that row play a preview. It changes nothing about the call. |
-| `models` | `List<LemonSliceVideoModelOption>?` | Video models in menu order. `LemonSliceVideoModelOption(LemonSliceVideoModel.premium, label: 'HD')` renames one. The first is selected. Defaults to standard then premium. One entry hides the menu. |
+| `models` | `List<LemonSliceVideoModelOption>?` | Video models in menu order. `LemonSliceVideoModelOption(LemonSliceVideoModel.premium, label: 'HD')` renames one. The first is selected. Defaults to standard then premium. One entry hides the menu. `LemonSliceVideoModel.voice` is voice only (sent as model `none`): no avatar video, her image in a circle, and the call is live once her voice arrives. No webhooks are sent for voice-only calls yet. |
 | `suggestions` | `List<Suggestion>` | Pills above the message field. None by default, so pass them. Shown for the roleplay model only. |
 | `avatarVariants` | `bool` | Prepare a crop of the portrait through the avatar-variant route. Default `true`. Needs `agentImageUrl`. |
 | `supportsVp9` | `bool` | Sent to start-call as `supports_vp9`. Default `false`. |
+| `voicePipelinePicker` | `bool` | Debug. A **Debug** pill in the top corner of the start screen opens a menu: cascaded (STT, LLM, TTS) or realtime (speech to speech), each model, the reply language and the transcript translation. The pick is sent with the call; the backend uses it only with `allowVoicePipelinePick: true`. Default `false`, and then nothing is sent. |
+| `voicePipelinePickerStart` | `VoicePipelineSettings?` | Debug. What the menu starts on: `VoicePipelineSettings(pipeline: CascadedPipeline(stt: ..., llm: ..., tts: ...), translateTo: 'off', replyLanguage: 'auto')`. Match the room's own values, so an untouched menu sends those. Defaults to the default pipeline, translation off and reply language auto. |
 | `onStarted` | `VoidCallback?` | Called when a call begins: "Start call" was pressed and the screen switches to ringing. |
 | `onEnded` | `VoidCallback?` | Called every time a call ends, for any reason, and when a call fails to start. |
 
@@ -368,7 +371,17 @@ The same as the Expo and web calls. The handlers in `server/` already speak this
 { "supports_vp9": false, "model": "roleplay", "agent_image_url": "https://...", "voice_id": "..." }
 ```
 
-`model` is `cwm-1-lite`, `cwm-1` or `roleplay`. `agent_image_url` is sent when a crop was prepared. `voice_id` is sent when the visitor picked a voice other than Suggested. The answer must be `{ "token": "...", "room_url": "wss://...", "session_id": "..." }`. Any other status shows on the start screen as "Room request failed", with the status and the body.
+With `voicePipelinePicker` on, it also carries the Debug menu's pick:
+
+```json
+{
+  "voice_pipeline": { "type": "cascaded", "stt": { "model": "..." }, "llm": { "model": "..." }, "tts": { "model": "..." } },
+  "subtitles_translate_to": "off",
+  "reply_language": "auto"
+}
+```
+
+`model` is `cwm-1-lite`, `cwm-1`, `roleplay`, or `none` for voice only. `agent_image_url` is sent when a crop was prepared. `voice_id` is sent when the visitor picked a voice other than Suggested. The answer must be `{ "token": "...", "room_url": "wss://...", "session_id": "..." }`. Any other status shows on the start screen as "Room request failed", with the status and the body.
 
 **Prepare a crop.** `POST` to `avatarVariantUrl`, with your `headers`, and `{ "image_url": "https://...", "variant_ids": ["portrait", "bust"], "generate": false }`. The app asks once with `generate: false`, then with `generate: true` for the missing ones. Roleplay uses `bust`; the other models use `portrait`.
 
@@ -393,6 +406,7 @@ lib/lemonslice/
 | `call_controller.dart` | `useLemonSliceCall.ts` | The call's state: idle, connecting, live, ended, error. A `ChangeNotifier`. |
 | `avatar_variant.dart` | `avatarVariant.ts` | Calls your avatar-variant route and remembers the crops. |
 | `models.dart` | `models.ts` | The video models and their names. |
+| `voice_pipelines.dart` | `voicePipelines.ts` (web) | The voice pipelines, their models, and the languages the Debug menu offers. |
 | `transcript.dart` | `useTranscript.ts` | Receives her speech and the visitor's as text, and sends typed messages. |
 | `suggestions.dart` | `suggestions.ts` | Which pills to show, and scene changes. |
 | `voices.dart` | `voices.ts` | The voices, their filters, and where each sample is. |
@@ -405,7 +419,7 @@ lib/lemonslice/
 | `lemon_slice_call.dart` | `LemonSliceCall.tsx` | The widget you render. Start screen, ringing, and the room around a live call. |
 | `call_room.dart` | `CallRoom.tsx` + `useAvatarVideo.ts` | Joins the LiveKit room, reads it, and hands plain values to `CallView`. Leaving the tree leaves the room. |
 | `call_view.dart` | `CallScreen.tsx` | The in-call layout. It takes plain values, so it can be shown without a call. Renamed so it is not confused with the example's `CallScreen`. |
-| `call_stage.dart` | `CallStage.tsx` | Her portrait and video. |
+| `call_stage.dart` | `CallStage.tsx` | Her portrait and video, or for voice only her image in a circle. |
 | `call_controls.dart` | `CallControls.tsx` | Hang up, mute, transcript, and the round button they share. Tap targets are `CupertinoButton`. |
 | `message_panel.dart` | `MessagePanel.tsx` | The bottom sheet: its heights, gestures and shape. |
 | `transcript_thread.dart` | `TranscriptThread.tsx` | The scrolling transcript. |
@@ -415,6 +429,7 @@ lib/lemonslice/
 | `action_bar.dart` | `ActionBar.tsx` | The start screen's menus and button, and the "Calling..." bar. |
 | `pickers.dart` | `VoicePicker.tsx` + `ModelPicker.tsx` | The voice button and its sheet, and the video model menu. |
 | `voice_preview.dart` | `useVoicePreview.ts` | Plays one voice sample at a time. |
+| `voice_pipeline_debug.dart` | `VoicePipelineSetup.tsx` (web) | The Debug pill and its sheet, for `voicePipelinePicker`. |
 | `glass.dart` | `Glass.tsx` | The surface every floating control sits on. |
 | `theme.dart` | `theme.ts` + `useFade.ts` + `useReduceMotion.ts` | Colors, the text size, spacing, fade time. |
 | `sounds.dart` | `sounds.ts` | Ring and hang-up tones. |
@@ -465,7 +480,7 @@ The Expo app's `useKeyboardHeight.ts` has no counterpart: Flutter already moves 
 | What you see | Why | Fix |
 | --- | --- | --- |
 | `MissingPluginException`, or the app closes on launch | The native app was not rebuilt after adding packages | Stop the app, `cd ios && pod install`, then `flutter run` again. A hot restart is not enough. |
-| "ClientException" or "Connection refused" on Start call | The phone cannot reach the backend. `localhost` on a phone is the phone itself | Use a URL the phone can reach: `flutter run --dart-define=LEMONSLICE_URL=http://<your Mac's address>:3001` in the example |
+| "ClientException" or "Connection refused" on Start call | The phone cannot reach the backend. `localhost` on a phone is the phone itself | Use a URL the phone can reach: `flutter run --dart-define=LEMONSLICE_URL=http://<your Mac's address>:4001` in the example |
 | "Room request failed (500): LEMONSLICE_API_KEY is not set" | The backend has no key, did not load it, or was not restarted | Part 1, steps 4 and 5 |
 | No pills during a call | `suggestions` was not passed, or the call is not on the Roleplay model | Part 2, step 5 |
 | "Room request failed (401)" or another number | Your start-call route refused the request, or LemonSlice refused the key | Check `headers` and the route's `authorize`. `Invalid API key` in the message means the key is wrong |

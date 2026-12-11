@@ -67,6 +67,45 @@ class _PickerButton extends StatelessWidget {
   }
 }
 
+/// One choice in a menu.
+typedef PickerMenuRow<T> = ({T value, String label, String? description});
+
+/// The look of every menu in the call setup: the video model menu and the debug menu.
+const pickerMenuStyle = MenuStyle(
+  backgroundColor: WidgetStatePropertyAll(_menuBackground),
+  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14)))),
+  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 6)),
+);
+
+/// The rows of a menu, with a checkmark on [value] and an optional subtitle under each label.
+List<Widget> pickerMenuItems<T>({
+  required List<PickerMenuRow<T>> rows,
+  required T value,
+  required ValueChanged<T> onChanged,
+}) => [
+  for (final row in rows)
+    MenuItemButton(
+      onPressed: () => onChanged(row.value),
+      style: const ButtonStyle(
+        foregroundColor: WidgetStatePropertyAll(LsTheme.fg),
+        minimumSize: WidgetStatePropertyAll(Size(220, 44)),
+      ),
+      leadingIcon: SizedBox(
+        width: 20,
+        child: row.value == value ? const Icon(CupertinoIcons.checkmark, size: 15, color: LsTheme.fg) : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(row.label, style: lsText),
+          if (row.description != null)
+            Text(row.description!, style: lsText.copyWith(color: LsTheme.fgMuted, fontSize: 13, height: 1.3)),
+        ],
+      ),
+    ),
+];
+
 /// The video model menu: a button that opens a short list with a checkmark on the current model.
 class ModelPicker extends StatelessWidget {
   const ModelPicker({super.key, required this.value, required this.options, required this.onChanged});
@@ -82,39 +121,15 @@ class ModelPicker extends StatelessWidget {
     final selected = options.firstWhere((option) => option.value == value, orElse: () => options.first);
     return MenuAnchor(
       alignmentOffset: const Offset(0, 6),
-      style: MenuStyle(
-        backgroundColor: const WidgetStatePropertyAll(_menuBackground),
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 6)),
+      style: pickerMenuStyle,
+      menuChildren: pickerMenuItems(
+        rows: [
+          for (final option in options)
+            (value: option.value, label: option.label, description: option.description),
+        ],
+        value: value,
+        onChanged: onChanged,
       ),
-      menuChildren: [
-        for (final option in options)
-          MenuItemButton(
-            onPressed: () => onChanged(option.value),
-            style: const ButtonStyle(
-              foregroundColor: WidgetStatePropertyAll(LsTheme.fg),
-              minimumSize: WidgetStatePropertyAll(Size(220, 44)),
-            ),
-            leadingIcon: SizedBox(
-              width: 20,
-              child: option.value == value
-                  ? const Icon(CupertinoIcons.checkmark, size: 15, color: LsTheme.fg)
-                  : null,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(option.label, style: lsText),
-                if (option.description != null)
-                  Text(
-                    option.description!,
-                    style: lsText.copyWith(color: LsTheme.fgMuted, fontSize: 13, height: 1.3),
-                  ),
-              ],
-            ),
-          ),
-      ],
       builder: (context, controller, _) => _PickerButton(
         label: selected.label,
         semanticsLabel: 'Video model',

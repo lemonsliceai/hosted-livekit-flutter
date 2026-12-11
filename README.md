@@ -2,7 +2,7 @@
 
 The hosted LemonSlice call from `hosted-livekit-expo`, rebuilt in Flutter. Pick a voice and a video model, start the call, talk or type, hang up.
 
-This repo is a small example app around two folders. `lib/lemonslice/` is the call: copy it into your app and adapt it. `server/` is the two backend routes the call needs: copy it into your backend. The example shows where the call sits in an app: a list of characters, a chat with one of them, and a video button that opens the call.
+This repo is a small example app around two folders. `lib/lemonslice/` is the call: copy it into your app and adapt it. `server/` is the two backend routes the call needs: copy it into your backend. The example is one **Video call** button that opens the call, set up in `lib/call_config.dart`, and `backend/`, which runs `server/` so the example works on its own. It is laid out like the web example in `hosted-livekit-ui`.
 
 - **To add the call to your own app,** read [`lib/lemonslice/README.md`](lib/lemonslice/README.md). It has the steps for the backend and for the app, the props, and what to do when something fails.
 - **To run this example,** read on.
@@ -12,48 +12,46 @@ This repo is a small example app around two folders. `lib/lemonslice/` is the ca
 
 | | |
 | --- | --- |
-| **The same** | The backend: `server/` is the Expo repo's `server/`, unchanged, so one backend serves the web, Expo and Flutter calls. What the app sends to it. The video models and their names. The voices, their descriptions, filter and samples, and `suggestedVoiceId`. Suggestion pills, including scene pills. The portrait crop for the chosen model. The transcript, typed messages, the idle warning, the ring and hang-up tones, and the moderation hooks. The layout, sizes, colors and gestures of every screen. |
+| **Ahead of the Expo app** | The voice pipeline settings and voice only, from the web package's `bryce/voice` branch: `voicePipelinePicker` (a Debug menu for cascaded or realtime, each model, the reply language and the transcript translation) and `LemonSliceVideoModel.voice`. `server/` is that branch's `src/server/`, plus `voicePipelines.ts`, so it is newer than the Expo repo's. |
+| **The same** | The backend: one backend serves the web, Expo and Flutter calls. What the app sends to it. The video models and their names. The voices, their descriptions, filter and samples, and `suggestedVoiceId`. Suggestion pills, including scene pills. The portrait crop for the chosen model. The transcript, typed messages, the idle warning, the ring and hang-up tones, and the moderation hooks. The layout, sizes, colors and gestures of every screen. |
 | **Different on purpose** | Surfaces are a blur with a hairline edge, not Liquid Glass. The voice sheet and model menu are Flutter widgets, not SwiftUI. Icons are `CupertinoIcons`, not SF Symbols. The full list is under "Different from the Expo app" in [`lib/lemonslice/README.md`](lib/lemonslice/README.md). |
 | **Not here yet** | The warning the web shows on the start screen when a portrait has no face. |
 
-## What is real and what is a placeholder
+## What is in the repo
 
-**The real part** is the call. Copy it and adapt it.
+Laid out like the web example in `hosted-livekit-ui`: one **Video call** button that opens the call, and one config file.
 
 | Path | What it is |
 | --- | --- |
-| `lib/lemonslice/` | The call. Self-contained: it imports nothing from the rest of the repo. |
-| `server/` | The backend handlers for the two routes the call needs. Three TypeScript files with no dependencies. They go in your backend, not the app. |
+| `lib/lemonslice/` | The call. Self-contained: it imports nothing from the rest of the repo. Copy it into your app. |
+| `server/` | The backend handlers for the two routes the call needs. TypeScript with no dependencies. They go in your backend, not the app. |
+| `backend/` | The example backend: `server/` served by a small Node server on port 4001. `.env` holds the API key, `call-config.ts` her voice, personality and voice pipeline. Your own backend replaces it. |
+| `lib/call_config.dart` | Everything the app sets about the call: the backend address, her image, the video models, the suggestion pills, and where the Debug menu starts. Like `call-config.ts` in the web example. |
 | `lib/call_screen.dart` | The call screen. This is the one to copy: `LemonSliceCall` full screen, plus a close button. |
+| `lib/main.dart` | The **Video call** button. It pushes the call screen as a full-screen page. |
+| `lib/preview.dart` | The in-call screen with made-up data, for working on the UI without a call. |
 | `ios/Runner/Info.plist` | The microphone and camera text, and local-network access for a development backend. |
 | `ios/Podfile` | `platform :ios, '15.0'`. |
-
-**The placeholders** stand in for the app around the call. Do not copy them: your app has its own screens. Each lives in `lib/placeholder/`, has a name starting with `Placeholder`, and is drawn plainly in a few grays. The one white control on them is the video button, which opens the call.
-
-| Path | What it is |
-| --- | --- |
-| `lib/placeholder/placeholder_characters.dart` | A grid of portraits. Picking one is real: the call is with that character. |
-| `lib/placeholder/placeholder_chat.dart` | A plain chat with a few canned lines. Only its video button works: it opens the call. |
-| `lib/placeholder/placeholder_slide.dart` | Slides a screen in and out. It stands in for a navigator. |
-| `lib/placeholder/gray.dart` | The grays the placeholders are drawn in. |
-
-**The rest** is the example's own wiring and data.
-
-| Path | What it is |
-| --- | --- |
-| `lib/main.dart` | Puts the three screens together. |
-| `lib/characters.dart` | Example characters: name, portrait and suggestion pills. Replace with yours. |
-| `lib/call_config.dart` | The backend address and the model list. |
-| `lib/preview.dart` | The in-call screen with made-up data, for working on the UI without a call. |
 | `test/widget_test.dart` | Unit tests for `core/` and widget tests for the screens. No network, no call. |
+
+Her voice and personality are not in the app. They are set on the backend: here, in `backend/call-config.ts`.
 
 ## Run the example
 
-You need Flutter 3.38 or later, Xcode with CocoaPods, and a backend.
+You need Flutter 3.38 or later, Xcode with CocoaPods, and Node 20 or later.
 
-1. Start a backend that serves the two LemonSlice routes on port 3001. The example server in `hosted-livekit-ui` does this, and it is the same one the Expo example uses. To make your own, follow "Part 1: the backend" in [`lib/lemonslice/README.md`](lib/lemonslice/README.md).
+1. Start the backend. Put your LemonSlice API key in `backend/.env` first (copy `backend/.env.example`). It serves the two routes on port 4001.
 
-2. Install and run. This opens the iOS simulator if one is booted (`open -a Simulator`).
+   ```sh
+   cd backend
+   cp .env.example .env   # then set LEMONSLICE_API_KEY
+   npm install
+   npm run dev
+   ```
+
+   Leave it running. Any backend serving `server/` works instead, such as the web example in `hosted-livekit-ui`: pass its address with `--dart-define=LEMONSLICE_URL=...`.
+
+2. In another terminal, install and run the app. This opens the iOS simulator if one is booted (`open -a Simulator`).
 
    ```sh
    flutter pub get
@@ -61,33 +59,35 @@ You need Flutter 3.38 or later, Xcode with CocoaPods, and a backend.
    flutter run
    ```
 
-3. Pick a character, tap the video button in the chat, then tap "Start call". A real call uses LemonSlice credits.
+3. Tap **Video call**, then **Start call**. A real call uses LemonSlice credits. To change her image, the models or the pills, edit `lib/call_config.dart`.
 
 ### On a real phone
 
 The simulator reaches your Mac at `localhost`. A phone does not, so tell the app where the backend is:
 
 ```sh
-flutter run --dart-define=LEMONSLICE_URL=http://<your Mac's network address>:3001
+flutter run --dart-define=LEMONSLICE_URL=http://<your Mac's network address>:4001
 ```
 
 To install on the phone, open `ios/Runner.xcworkspace` in Xcode (not the `.xcodeproj`), pick your team under Signing & Capabilities, then `flutter run` with the phone connected. Test sound on a real phone: the simulator hides audio problems.
 
 The bundle id is `ai.lemonslice.hostedcall.flutter`, so it installs beside the Expo example instead of over it.
 
-### One voice and personality per character
+### Pick the voice pipeline (debug)
 
-The backend sets the personality and the voice. The example sends the character's id on the start-call URL, as `?character=ember`, so the backend can choose. A backend that ignores it gives every character the same voice and personality. See the same section in the Expo repo's README for the server code; it is unchanged.
+```sh
+flutter run --dart-define=LEMONSLICE_VOICE_PIPELINE_PICKER=1
+```
 
-### Open the example on a later screen
+A **Debug** pill appears in the top corner of the start screen. It opens a menu for cascaded (STT, LLM, TTS) or realtime (speech to speech), each model, the reply language and the transcript translation. It starts on `voicePipeline`, `replyLanguage` and `translateTo` in `lib/call_config.dart`. The backend uses the pick only with `allowVoicePipelinePick: true` on `createRoomHandler`: set `VOICE_PIPELINE_PICKER=1` in `backend/.env` and restart it.
+
+### Open on the call screen
 
 Debug runs only:
 
 ```sh
-flutter run --dart-define=LEMONSLICE_START=call:damian
+flutter run --dart-define=LEMONSLICE_START=call
 ```
-
-The value is `chat` or `call`, optionally with a character id.
 
 ### Work on the UI without a call
 
@@ -108,6 +108,8 @@ The value is a comma-separated list:
 | `idle` | The idle warning. |
 | `empty` | No messages. |
 | `voices` or `voices:<id>` | Opens the voice sheet, optionally with that voice as Suggested. |
+| `voiceonly` | A voice-only call: her image in a circle. |
+| `pipeline` or `pipeline:realtime` | Opens the Debug menu, on the cascaded or realtime pipeline. |
 
 Run without the define to get the real app back.
 

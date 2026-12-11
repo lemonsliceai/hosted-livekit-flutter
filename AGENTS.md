@@ -9,7 +9,7 @@ It is the Flutter port of `hosted-livekit-expo`. When a feature lands in one, it
 
 ## Which job are you doing?
 
-**Adding the call to another app.** Follow [`lib/lemonslice/README.md`](lib/lemonslice/README.md): "Before you start", then "Part 1: the backend", then "Part 2: the app", then "Check it worked". Use this repo's `lib/call_screen.dart`, `ios/Runner/Info.plist`, `ios/Podfile` and `pubspec.yaml` as the working reference. Everything in `lib/placeholder/` is a mock-up of the app around the call: do not copy it.
+**Adding the call to another app.** Follow [`lib/lemonslice/README.md`](lib/lemonslice/README.md): "Before you start", then "Part 1: the backend", then "Part 2: the app", then "Check it worked". Use this repo's `lib/call_screen.dart`, `ios/Runner/Info.plist`, `ios/Podfile` and `pubspec.yaml` as the working reference. `lib/main.dart` is only a button that opens it: do not copy it.
 
 Two parts of that guide are the ones most often left undone, and neither is optional: a LemonSlice API key that is set on the backend and proven to work, and suggestion pills on the call screen.
 
@@ -18,17 +18,19 @@ Two parts of that guide are the ones most often left undone, and neither is opti
 ## Rules
 
 - **A real call costs money.** Tapping "Start call" uses LemonSlice credits. Do not start calls to test unless the user said you may. To look at the in-call screen, use the preview (`--dart-define=LEMONSLICE_PREVIEW=...`) described in [`README.md`](README.md).
-- **The API key stays on the server.** Never put a LemonSlice key in the app, in `call_config.dart`, or in a `--dart-define`.
-- **Voice and personality are set on the server too.** The app sends a portrait and a character id, and a voice only when the visitor picks one other than Suggested.
+- **The API key stays on the server.** It lives in `backend/.env`, which git ignores. Never put a LemonSlice key in the app, in `call_config.dart`, in a `--dart-define`, or in git.
+- **`backend/` is the example's stand-in for a real backend.** It only serves `server/`. Change routes in `server/`, the character in `backend/call-config.ts`.
+- **Voice and personality are set on the server too.** The app sends a portrait, and a voice only when the visitor picks one other than Suggested.
 - **Do not edit `lib/lemonslice/core/` or `server/`** unless the LemonSlice protocol changed. They mirror the web and Expo packages.
 - **Keep `handleAudioSessionActivation: false` on the tone players.** See "Rules that keep it working".
 - **Keep `lib/lemonslice/` self-contained.** It must not import from outside itself. Outside code imports `lemonslice/lemonslice.dart` only; `preview.dart` is the one exception, because it draws the internal `CallView`.
-- **Keep placeholders labelled.** Anything that stands in for the app around the call goes in `lib/placeholder/`, has a name starting with `Placeholder`, opens with the banner comment the other files there have, and is drawn plainly with `Gray`. Do not polish placeholders. Nothing in `lib/lemonslice/` or `call_screen.dart` may import from `lib/placeholder/`.
+- **Keep the example plain.** It is laid out like the web example: a **Video call** button, `call_screen.dart`, and `call_config.dart` for every setting. Put new example settings in `call_config.dart`, not in widgets.
 - **Keep the docs true.** If you change behavior, props or setup steps, update `lib/lemonslice/README.md` in the same change.
 
 ## Commands
 
 ```sh
+(cd backend && npm install && npm run dev)   # the backend, on port 4001
 flutter pub get
 cd ios && pod install && cd ..
 flutter run                      # simulator or a connected phone
