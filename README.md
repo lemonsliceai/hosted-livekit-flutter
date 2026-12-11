@@ -17,6 +17,13 @@ LemonSliceCall  ──▶  your /start-call route  ──▶  LemonSlice
 ## 1. See it in action (spin up the example)
 
 ```bash
+git clone https://github.com/lemonsliceai/hosted-livekit-flutter.git
+cd hosted-livekit-flutter
+```
+
+Start the backend:
+
+```bash
 cd backend
 cp .env.example .env    # paste your LEMONSLICE_API_KEY
 npm run dev             # installs itself, then serves on port 4001
@@ -380,6 +387,24 @@ Two things to keep when editing `ui/`:
 
 - **`handleAudioSessionActivation: false` on the tone players in `sounds.dart`.** Without it the iOS audio session switches off when a tone stops, and the call goes silent both ways on a real phone.
 - **`CallControls` after `MessagePanel`.** The panel covers the screen to catch swipes, so anything under it can't be tapped.
+
+## Getting updates
+
+LemonSlice pushes updates to this repo. To keep up with them, fork it on GitHub and work from your fork.
+
+Set up once, in your fork's checkout:
+
+```bash
+git remote add upstream https://github.com/lemonsliceai/hosted-livekit-flutter.git
+```
+
+To pull an update:
+
+```bash
+git pull upstream main
+```
+
+Then copy `lib/lemonslice/` and `backend/lemonslice/` into your app again, as in step 2.
 
 ## Moderation
 
