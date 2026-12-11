@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --env-file=.env --import tsx main.ts"
+    "predev": "npm install --no-audit --no-fund --loglevel=error",
+    "dev": "node --env-file-if-exists=.env --import tsx main.ts"
   },
   "devDependencies": {
     "tsx": "^4.19.0"

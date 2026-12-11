@@ -6,7 +6,7 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/cupertino.dart';
 
-import 'backend.dart';
+import 'api.dart';
 import 'lemonslice/lemonslice.dart';
 
 /// The call. `LemonSliceCall` gets the whole screen, and the app adds only a way back out.
@@ -44,9 +44,6 @@ class _CallScreenState extends State<CallScreen> {
             agentImageUrl: config.agentImageUrl,
             models: config.models,
             suggestions: config.suggestions,
-            // Debug: the voice pipeline picker. VOICE_PIPELINE_PICKER=1 in backend/.env.
-            voicePipelinePicker: config.voicePipelinePicker,
-            voicePipelinePickerStart: config.voicePipelinePickerStart,
             onStarted: () => setState(() => _inCall = true),
             // Also runs when a call fails to start. The start screen then shows why, so stay on it.
             onEnded: () => setState(() => _inCall = false),

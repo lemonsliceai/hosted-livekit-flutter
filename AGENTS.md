@@ -1,9 +1,10 @@
 # For coding agents
 
-This repo is a Flutter (iOS) example app around two folders that are meant to be copied into another project:
+This repo is one working reference: a Flutter (iOS) app and its backend.
 
-- `lib/lemonslice/` is the app half: a full-screen video call with a LemonSlice avatar.
-- `server/` is the backend half: the two routes the call needs, which hold the LemonSlice API key.
+- `lib/` is the app. The call is `lib/lemonslice/`: a full-screen video call with a LemonSlice avatar.
+- `backend/` is the backend. It holds the LemonSlice API key and serves the routes the call needs. The handlers are
+  in `backend/lemonslice/`; `backend/main.ts` mounts them; `backend/call-config.ts` is every setting.
 
 It is the Flutter port of `hosted-livekit-expo`. When a feature lands in one, it belongs in the other.
 
@@ -19,9 +20,9 @@ Two parts of that guide are the ones most often left undone, and neither is opti
 
 - **A real call costs money.** Tapping "Start call" uses LemonSlice credits. Do not start calls to test unless the user said you may. To look at the in-call screen, use the preview (`--dart-define=LEMONSLICE_PREVIEW=...`) described in [`README.md`](README.md).
 - **The API key stays on the server.** It lives in `backend/.env`, which git ignores. Never put a LemonSlice key in the app, in a `--dart-define`, or in git.
-- **`backend/` is the example's stand-in for a real backend.** It only serves `server/`. Change routes in `server/`, everything about the call in `backend/call-config.ts`.
+- **Settings go in `backend/call-config.ts`.** Routes are mounted in `backend/main.ts`.
 - **Voice and personality are set on the server too.** The app sends a portrait, and a voice only when the visitor picks one other than Suggested.
-- **Do not edit `lib/lemonslice/core/` or `server/`** unless the LemonSlice protocol changed. They mirror the web and Expo packages.
+- **Do not edit `lib/lemonslice/core/` or `backend/lemonslice/`** unless the LemonSlice protocol changed. They mirror the web repo (`backend/lemonslice/` is its `src/server/` plus `src/core/voicePipelines.ts`).
 - **Keep `handleAudioSessionActivation: false` on the tone players.** See "Rules that keep it working".
 - **Keep `lib/lemonslice/` self-contained.** It must not import from outside itself. Outside code imports `lemonslice/lemonslice.dart` only; `preview.dart` is the one exception, because it draws the internal `CallView`.
 - **Keep the example plain, with one config.** It is laid out like the web example: a **Video call** button, `call_screen.dart`, and `backend/call-config.ts` for every setting. The app loads its part from `GET /api/call-config`. Put a new setting in `call-config.ts` (and that route), never in a second file.
@@ -30,10 +31,8 @@ Two parts of that guide are the ones most often left undone, and neither is opti
 ## Commands
 
 ```sh
-(cd backend && npm install && npm run dev)   # the backend, on port 4001
-flutter pub get
-cd ios && pod install && cd ..
-flutter run                      # simulator or a connected phone
+(cd backend && npm run dev)      # the backend, on port 4001 (installs itself)
+flutter run                      # simulator or a connected phone (runs pub get and pod install)
 flutter analyze
 flutter test
 dart format lib test

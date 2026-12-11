@@ -2,12 +2,10 @@ import 'package:flutter/widgets.dart';
 
 import 'lemonslice/core/suggestions.dart';
 import 'lemonslice/core/transcript.dart';
-import 'lemonslice/core/voice_pipelines.dart';
 import 'lemonslice/ui/call_controls.dart';
 import 'lemonslice/ui/call_view.dart';
 import 'lemonslice/ui/message_panel.dart';
 import 'lemonslice/ui/pickers.dart';
-import 'lemonslice/ui/voice_pipeline_debug.dart';
 
 const _imageUrl =
     'https://6ammc3n5zzf5ljnz.public.blob.vercel-storage.com/inf2-image-uploads/image-GWtrBABzAKQUQW1END8bNe8ohJwkvQ.png';
@@ -58,8 +56,7 @@ const _conversation = [
 /// The value is a comma-separated list. One of `field`, `pills`, `transcript` picks how the
 /// panel starts. Add `nopills`, `muted`, `ringing`, `idle` or `empty` to see those states.
 /// `voices` opens the voice list instead, and `voices:<id>` names that voice as the suggested one.
-/// `voiceonly` shows a voice-only call: her image in a circle. `pipeline` opens the Debug menu.
-/// `pipeline:realtime` opens it on the realtime pipeline.
+/// `voiceonly` shows a voice-only call: her image in a circle.
 class Preview extends StatefulWidget {
   const Preview({super.key, required this.options});
 
@@ -78,18 +75,6 @@ class _PreviewState extends State<Preview> {
   @override
   void initState() {
     super.initState();
-    final pipeline = _flags.where((flag) => flag == 'pipeline' || flag.startsWith('pipeline:')).firstOrNull;
-    if (pipeline != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final type = pipeline.endsWith(':realtime') ? VoicePipelineType.realtime : VoicePipelineType.cascaded;
-        showVoicePipelineSheet(
-          context,
-          settings: VoicePipelineSettings(pipeline: defaultPipeline(type)),
-          onChanged: (_) {},
-        );
-      });
-    }
     final voices = _flags.where((flag) => flag == 'voices' || flag.startsWith('voices:')).firstOrNull;
     if (voices != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

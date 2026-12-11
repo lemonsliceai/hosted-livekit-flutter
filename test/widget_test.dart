@@ -16,8 +16,7 @@ import 'package:hosted_livekit_flutter/lemonslice/ui/call_stage.dart';
 import 'package:hosted_livekit_flutter/lemonslice/ui/floating_lines.dart';
 import 'package:hosted_livekit_flutter/lemonslice/ui/lemon_slice_call.dart';
 import 'package:hosted_livekit_flutter/lemonslice/ui/transcript_thread.dart';
-import 'package:hosted_livekit_flutter/lemonslice/ui/voice_pipeline_debug.dart';
-import 'package:hosted_livekit_flutter/backend.dart';
+import 'package:hosted_livekit_flutter/api.dart';
 import 'package:hosted_livekit_flutter/main.dart';
 import 'package:hosted_livekit_flutter/preview.dart';
 
@@ -213,50 +212,6 @@ void main() {
     });
   });
 
-  testWidgets('the Debug menu shows only with the picker on, and switches the pipeline', (tester) async {
-    tester.view.physicalSize = const Size(1206, 2622);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    Widget call({required bool picker}) => MaterialApp(
-      home: LemonSliceCall(
-        key: ValueKey(picker),
-        startCallUrl: 'http://localhost:3001/api/lemonslice/start-call',
-        avatarVariants: false,
-        voicePipelinePicker: picker,
-      ),
-    );
-
-    await tester.pumpWidget(call(picker: false));
-    await tester.pump();
-    expect(find.text('Debug · Cascaded'), findsNothing);
-
-    await tester.pumpWidget(call(picker: true));
-    await tester.pump();
-    await tester.tap(find.text('Debug · Cascaded'));
-    await tester.pumpAndSettle();
-    expect(find.text('Gemma 4 31B'), findsOneWidget);
-    expect(find.text('Auto-detect'), findsOneWidget);
-
-    // A model from the LLM menu.
-    await tester.tap(find.text('Gemma 4 31B'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Qwen 3.8 Flash'));
-    await tester.pumpAndSettle();
-    expect(find.text('Qwen 3.8 Flash'), findsOneWidget);
-
-    // Realtime swaps the three stages for one.
-    await tester.tap(find.text('Realtime'));
-    await tester.pumpAndSettle();
-    expect(find.text('Speech to speech'), findsOneWidget);
-    expect(find.text('STT'), findsNothing);
-
-    // The pill follows once the sheet is closed.
-    await tester.tapAt(const Offset(200, 100));
-    await tester.pumpAndSettle();
-    expect(find.byType(VoicePipelineSheet), findsNothing);
-    expect(find.text('Debug · Realtime'), findsOneWidget);
-  });
-
   testWidgets('voice only shows her image in a circle on the start screen', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -286,10 +241,6 @@ void main() {
       {'label': 'Beach', 'image': 'https://example.com/beach.jpg', 'roleplayPrompt': 'Walk to the sea.'},
       {'label': ''},
     ],
-    'voicePipelinePicker': true,
-    'voicePipeline': {'type': 'realtime', 'model': 'fishaudio/live-3'},
-    'translateTo': '',
-    'replyLanguage': 'ja',
   };
 
   group('call config', () {
@@ -308,11 +259,6 @@ void main() {
       expect(config.suggestions[1].sticky, isTrue);
       expect(config.suggestions[1].turns, 3);
       expect(config.suggestions[2].prompt, 'Walk to the sea.');
-      expect(config.voicePipelinePicker, isTrue);
-      expect(config.voicePipelinePickerStart.pipeline, const RealtimePipeline(model: 'fishaudio/live-3'));
-      // An empty TRANSLATE_TO means off.
-      expect(config.voicePipelinePickerStart.translateTo, 'off');
-      expect(config.voicePipelinePickerStart.replyLanguage, 'ja');
     });
   });
 
@@ -326,7 +272,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LemonSliceCall), findsOneWidget);
     expect(find.text('Start call'), findsOneWidget);
-    expect(find.text('Debug · Realtime'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle();

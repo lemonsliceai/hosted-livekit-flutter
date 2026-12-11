@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 
 import '../core/avatar_variant.dart';
@@ -7,14 +5,12 @@ import '../core/call_controller.dart';
 import '../core/models.dart';
 import '../core/room.dart';
 import '../core/suggestions.dart';
-import '../core/voice_pipelines.dart';
 import 'action_bar.dart';
 import 'call_controls.dart';
 import 'call_room.dart';
 import 'call_stage.dart';
 import 'sounds.dart';
 import 'theme.dart';
-import 'voice_pipeline_debug.dart';
 
 /// The crop route sits next to the start-call route unless told otherwise.
 String siblingRoute(String startCallUrl, String name) =>
@@ -39,8 +35,6 @@ class LemonSliceCall extends StatefulWidget {
     this.onEnded,
     this.avatarVariants = true,
     this.supportsVp9 = false,
-    this.voicePipelinePicker = false,
-    this.voicePipelinePickerStart,
   });
 
   /// Full URL of your start-call route, such as `https://example.com/api/lemonslice/start-call`.
@@ -84,17 +78,6 @@ class LemonSliceCall extends StatefulWidget {
   /// Sent to the start-call route as `supports_vp9`. Leave it off unless your devices decode VP9 well.
   final bool supportsVp9;
 
-  /// Debug. Shows a Debug pill in the top corner of the call setup that opens a menu: cascaded
-  /// (STT, LLM, TTS) or realtime (speech to speech), each model, the reply language and the
-  /// transcript translation. The pick is sent with the call, and the server uses it only with
-  /// `allowVoicePipelinePick: true`. Off by default, and then nothing is sent.
-  final bool voicePipelinePicker;
-
-  /// Debug. What the menu starts on, usually the room's own `voicePipeline`,
-  /// `subtitles.translateTo` and `replyLanguage`, so an untouched menu sends those. Defaults to
-  /// the default pipeline, translation off and reply language auto.
-  final VoicePipelineSettings? voicePipelinePickerStart;
-
   @override
   State<LemonSliceCall> createState() => _LemonSliceCallState();
 }
@@ -111,8 +94,6 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
   bool _launched = false;
   String? _prepareError;
   LemonSliceVideoModel? _pickedModel;
-  late VoicePipelineSettings _pipeline =
-      widget.voicePipelinePickerStart ?? VoicePipelineSettings(pipeline: defaultVoicePipeline);
 
   // null = lookup still running. An empty map = lookup finished with nothing cached.
   Map<String, String>? _variants;
@@ -268,9 +249,6 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
         model: _videoModel.apiId,
         voiceId: _voiceId.isEmpty ? null : _voiceId,
         agentImageUrl: imageUrl,
-        voicePipeline: widget.voicePipelinePicker ? _pipeline.pipeline : null,
-        subtitlesTranslateTo: widget.voicePipelinePicker ? _pipeline.translateTo : null,
-        replyLanguage: widget.voicePipelinePicker ? _pipeline.replyLanguage : null,
       ),
     );
   }
@@ -361,15 +339,6 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
             ),
             const CallingBar(),
           ],
-          if (configuring && widget.voicePipelinePicker && !_startRequested)
-            Positioned(
-              top: math.max(MediaQuery.paddingOf(context).top, edge),
-              right: edge,
-              child: VoicePipelineDebug(
-                settings: _pipeline,
-                onChanged: (next) => setState(() => _pipeline = next),
-              ),
-            ),
         ],
       );
     }

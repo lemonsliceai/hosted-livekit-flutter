@@ -1,7 +1,7 @@
 // Avoid editing
 
 import { httpsImageUrl } from "./https-image-url";
-import { parseLanguageTag, parseVoicePipeline, type VoicePipeline } from "./voicePipelines";
+import { parseLanguageTag, parseVoicePipeline, voicePipelineProblem, type VoicePipeline } from "./voicePipelines";
 
 export {
   DEFAULT_VOICE_PIPELINE,
@@ -11,9 +11,19 @@ export {
 } from "./voicePipelines";
 
 /**
- * Early-access prompt overrides. Only read for models LemonSlice has enabled on
- * your account; ask us for the guide before setting these. Each field is optional
- * and capped at 40,000 characters. Omit one to keep its default.
+ * Settings for the agent: the voice pipeline, the language it replies in, transcript
+ * translation, and early-access overrides. Each field is optional. Omit one, or leave a string
+ * empty, to keep its default.
+ *
+ * The voice fields (`voicePipeline`, `replyLanguage`, `subtitlesTranslateTo`) work on every
+ * account. The rest are early access: only read for models LemonSlice has enabled on your
+ * account, so ask us for the guide before setting them.
+ *
+ * Every field is forwarded to LemonSlice, the named ones below and any other: the name goes
+ * from camelCase to snake_case (`directorPrompt` is sent as `director_prompt`), a string, number
+ * or boolean goes as it is, and a list or object goes as JSON. Each value is capped at 40,000
+ * characters. The backend ignores a field it does not read, so check the spelling of one that
+ * seems to have no effect.
  */
 export type AgentOverrides = {
   actionDetectorPrompt?: string;
@@ -22,19 +32,38 @@ export type AgentOverrides = {
   lora?: string;
   loraScale?: number;
   /**
-   * Voice engine as "provider/model", e.g. "elevenlabs/eleven_v4_turbo". Omit for Fish. Any model.
-   * The room's `voiceId` is then one of that provider's voice ids.
+   * Session type, e.g. "anime". The backend can keep its own prompts per type and uses them for
+   * the call. Omit for the default; a type the backend does not know also gets the default.
    */
-  ttsModel?: string;
-  /** Agent-specific action rules, forwarded as JSON. */
+  type?: string;
+  /** Agent-specific action rules. */
   redirects?: Record<string, unknown>[];
+  /**
+   * Voice pipeline for the call: cascaded (STT, LLM, TTS) or realtime (speech to speech), with
+   * each model one of `VOICE_PIPELINE_MODELS`. Omit for the default pipeline. A pick in the debug
+   * menu (`allowVoicePipelinePick`) wins.
+   */
+  voicePipeline?: VoicePipeline;
+  /**
+   * The language the agent always replies in, a BCP 47 tag such as "ja" or "zh-Hans", whatever the
+   * visitor speaks. "auto" or omitted: the agent replies in the visitor's language. A pick in the
+   * debug menu (`allowVoicePipelinePick`) wins.
+   */
+  replyLanguage?: string;
+  /**
+   * Translate the agent's transcript lines into this language, a BCP 47 tag such as "ja" or
+   * "zh-Hans". Omit to leave them untranslated. A pick in the debug menu (`allowVoicePipelinePick`) wins.
+   */
+  subtitlesTranslateTo?: string;
+  /** Any other override the backend reads. */
+  [field: string]: unknown;
 };
 
 export type AvatarConfig = {
   /** System instructions for the avatar. Max 40000 characters. */
   prompt: string;
   /**
-   * Voice ID: Fish Audio by default, or the provider named by `agentOverrides.ttsModel`.
+   * Fish Audio voice ID.
    * Omit to have LemonSlice pick a Fish voice that fits the image.
    */
   voiceId?: string;
@@ -42,57 +71,60 @@ export type AvatarConfig = {
   agentImageUrl: string;
   /** Overrides the handler's `webhookUrl` for this visitor. */
   webhookUrl?: string;
-  /** Early access only. See `AgentOverrides`. */
+  /** Settings for the agent: the voice pipeline, languages, and more. See `AgentOverrides`. */
   agentOverrides?: AgentOverrides;
-  /**
-   * Voice pipeline for the call: cascaded (STT, LLM, TTS) or realtime (speech to speech), with
-   * each model one of `VOICE_PIPELINE_MODELS`. Omit for the default pipeline.
-   */
-  voicePipeline?: VoicePipeline;
-  /**
-   * Translate her transcript lines into `translateTo`, a BCP 47 tag such as "ja" or "zh-Hans".
-   * Omit to leave them untranslated. A pick in the debug menu (`allowVoicePipelinePick`) wins.
-   */
-  subtitles?: { translateTo?: string };
-  /**
-   * The language she always replies in, a BCP 47 tag such as "ja" or "zh-Hans", whatever the
-   * visitor speaks. "auto" or omitted: she replies in the visitor's language. A pick in the debug menu (`allowVoicePipelinePick`) wins.
-   */
-  replyLanguage?: string;
 };
 
 const MAX_OVERRIDE_LENGTH = 40000;
 
-const OVERRIDE_FIELDS = [
-  ["actionDetectorPrompt", "action_detector_prompt"],
-  ["directorPrompt", "director_prompt"],
-  ["actionDescriptionSuffix", "action_description_suffix"],
-  ["lora", "lora"],
-  ["ttsModel", "tts_model"],
-] as const;
+// Named fields the backend reads as text, by the name they are sent under. Another kind of value
+// would be ignored there without a word, so it is refused here.
+const TEXT_OVERRIDES = new Set([
+  "action_detector_prompt",
+  "director_prompt",
+  "action_description_suffix",
+  "lora",
+  "type",
+]);
 
 function agentOverridesBody(
   overrides: AgentOverrides | undefined,
-): { agent_overrides: Record<string, string | number> } | { error: string } | undefined {
+): { agent_overrides: Record<string, string | number | boolean> } | { error: string } | undefined {
   if (!overrides) return undefined;
-  const body: Record<string, string | number> = {};
-  for (const [field, wire] of OVERRIDE_FIELDS) {
-    const value = overrides[field];
+  const body: Record<string, string | number | boolean> = {};
+  for (const [field, value] of Object.entries(overrides)) {
     if (value == null) continue;
-    if (typeof value !== "string") return { error: `agentOverrides.${field} must be a string` };
-    if (value.length > MAX_OVERRIDE_LENGTH) {
+    const wire = field.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+    if (TEXT_OVERRIDES.has(wire) && typeof value !== "string") {
+      return { error: `agentOverrides.${field} must be a string` };
+    }
+    if (wire === "redirects" && !Array.isArray(value)) {
+      return { error: "agentOverrides.redirects must be a list" };
+    }
+    let sent: string | number | boolean;
+    if (typeof value === "string") {
+      if (!value.trim()) continue;
+      sent = value;
+    } else if (typeof value === "number" || typeof value === "boolean") {
+      sent = value;
+    } else if (typeof value === "object") {
+      if (Array.isArray(value) && value.length === 0) continue;
+      let json: string | undefined;
+      try {
+        json = JSON.stringify(value); // LemonSlice forwards scalars only
+      } catch {
+        json = undefined;
+      }
+      // Also undefined, without a throw, when the value's toJSON returns nothing.
+      if (typeof json !== "string") return { error: `agentOverrides.${field} cannot be written as JSON` };
+      sent = json;
+    } else {
+      return { error: `agentOverrides.${field} must be a string, a number, a boolean, a list or an object` };
+    }
+    if (typeof sent === "string" && sent.length > MAX_OVERRIDE_LENGTH) {
       return { error: `agentOverrides.${field} must be at most ${MAX_OVERRIDE_LENGTH} characters` };
     }
-    if (value.trim()) body[wire] = value;
-  }
-  if (typeof body.tts_model === "string" && !/^[^/\s]+\/[^/\s]+$/.test(body.tts_model)) {
-    return { error: 'agentOverrides.ttsModel must be "provider/model", e.g. "elevenlabs/eleven_v4_turbo"' };
-  }
-  if (overrides.loraScale != null) body.lora_scale = overrides.loraScale;
-  if (Array.isArray(overrides.redirects) && overrides.redirects.length > 0) {
-    const json = JSON.stringify(overrides.redirects); // LemonSlice forwards scalars only
-    if (json.length > MAX_OVERRIDE_LENGTH) return { error: `agentOverrides.redirects must be at most ${MAX_OVERRIDE_LENGTH} characters as JSON` };
-    body.redirects = json;
+    body[wire] = sent;
   }
   return Object.keys(body).length > 0 ? { agent_overrides: body } : undefined;
 }
@@ -123,7 +155,7 @@ export type CreateRoomHandlerOptions = {
   voiceMatchUrl?: string;
   /**
    * Debug. Lets the call setup's voice pipeline picker (`voicePipelinePicker` on
-   * `<LemonSliceCall>`) choose the pipeline, in place of the room's `voicePipeline`. Off by
+   * `<LemonSliceCall>`) choose the pipeline and languages, in place of the room's `agentOverrides`. Off by
    * default: without it, a pipeline sent from the browser is ignored.
    */
   allowVoicePipelinePick?: boolean;
@@ -191,49 +223,53 @@ export function createRoomHandler({
     const configuredVoiceId =
       typeof config.voiceId === "string" && config.voiceId.trim() ? config.voiceId.trim() : null;
 
-    // With a ttsModel the room's voiceId is that provider's; the picker only offers Fish voices, so the
-    // pick is ignored, and Suggested names no matched Fish voice either: the call would not use it.
-    const providerVoice = Boolean(config.agentOverrides?.ttsModel?.trim());
-
     if (request.method === "GET") {
-      if (configuredVoiceId || providerVoice) return Response.json({ voice_id: configuredVoiceId });
+      if (configuredVoiceId) return Response.json({ voice_id: configuredVoiceId });
       const imageUrl =
         httpsImageUrl(new URL(request.url).searchParams.get("image_url")) ?? httpsImageUrl(agentImageUrl);
       return Response.json({ voice_id: imageUrl ? await matchedVoice(apiKey, matchUrl, imageUrl) : null });
     }
 
-    const voiceId = (providerVoice ? undefined : requestedVoiceId) ?? configuredVoiceId ?? undefined;
+    const voiceId = requestedVoiceId ?? configuredVoiceId ?? undefined;
     const sessionWebhookUrl = config.webhookUrl ?? webhookUrl;
     const agentNameOverride = livekitAgentNameOverride?.trim();
-    const overrides = agentOverridesBody(config.agentOverrides);
+    // The voice fields are checked here and the debug menu's pick replaces them; every other
+    // field is forwarded as it is.
+    const {
+      voicePipeline: configuredPipeline,
+      replyLanguage: configuredReplyLanguage,
+      subtitlesTranslateTo: configuredSubtitles,
+      ...otherOverrides
+    } = config.agentOverrides ?? {};
+    const overrides = agentOverridesBody(otherOverrides);
     if (overrides && "error" in overrides) {
       return Response.json({ error: overrides.error }, { status: 400 });
     }
     const pipeline = voicePipelineFor(
       allowVoicePipelinePick ? browser?.voice_pipeline : undefined,
-      config.voicePipeline,
+      configuredPipeline,
     );
     if (pipeline && "error" in pipeline) {
       return Response.json({ error: pipeline.error }, { status: 400 });
     }
     const subtitles = languageFor(
       allowVoicePipelinePick ? browser?.subtitles_translate_to : undefined,
-      config.subtitles?.translateTo,
-      ["subtitles_translate_to", "room subtitles.translateTo", "off"],
+      configuredSubtitles,
+      ["subtitles_translate_to", "agentOverrides.subtitlesTranslateTo", "off"],
     );
     if (subtitles && "error" in subtitles) {
       return Response.json({ error: subtitles.error }, { status: 400 });
     }
     const replyLanguage = languageFor(
       allowVoicePipelinePick ? browser?.reply_language : undefined,
-      config.replyLanguage,
-      ["reply_language", "room replyLanguage", "auto"],
+      configuredReplyLanguage,
+      ["reply_language", "agentOverrides.replyLanguage", "auto"],
     );
     if (replyLanguage && "error" in replyLanguage) {
       return Response.json({ error: replyLanguage.error }, { status: 400 });
     }
-    // LemonSlice forwards only plain values in agent_overrides to the agent, so the new fields
-    // ride there: the pipeline as JSON, the languages as tags.
+    // LemonSlice forwards only plain values in agent_overrides to the agent: the pipeline goes as
+    // JSON, the languages as tags.
     const agentOverrides = {
       ...overrides?.agent_overrides,
       ...(pipeline ? { voice_pipeline: JSON.stringify(pipeline.pipeline) } : {}),
@@ -280,11 +316,11 @@ function voicePipelineFor(
 ): { pipeline: VoicePipeline } | { error: string } | undefined {
   for (const [value, name] of [
     [picked, "voice_pipeline"],
-    [configured, "room voicePipeline"],
+    [configured, "agentOverrides.voicePipeline"],
   ] as const) {
     if (value == null) continue;
     const pipeline = parseVoicePipeline(value);
-    if (!pipeline) return { error: `${name} is not a supported voice pipeline` };
+    if (!pipeline) return { error: `${name}: ${voicePipelineProblem(value)}` };
     return { pipeline };
   }
   return undefined;

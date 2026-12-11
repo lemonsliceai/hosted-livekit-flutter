@@ -52,7 +52,7 @@ Written at the end of the chat that made this port, for whoever picks it up next
 
 - Do not tap "Start call" to test unless the user says so: it uses LemonSlice credits. Use the preview.
 - The API key stays on the server. Never in the app or a dart-define.
-- Don't edit `lib/lemonslice/core/` or `server/` unless the protocol changed.
+- Don't edit `lib/lemonslice/core/` or `backend/lemonslice/` unless the protocol changed.
 
 ## Next steps
 
@@ -63,3 +63,6 @@ Written at the end of the chat that made this port, for whoever picks it up next
 5. Update "What has been tested" in `lib/lemonslice/README.md` with what was actually run.
 
 - Example reworked to match the web example: one **Video call** button (`lib/main.dart`) that pushes `CallScreen`, with every setting in `backend/call-config.ts` (the app loads its part from `GET /api/call-config`; the picker switch is `VOICE_PIPELINE_PICKER` in `backend/.env`). Pills gained `chatMessage` and `sticky`. `lib/placeholder/` and `lib/characters.dart` are gone, and so is `?character=` on the start-call URL.
+- Synced with the web package's "Developer ergonomics" change: `voicePipeline`, `replyLanguage` and `subtitlesTranslateTo` now live in `AGENT_OVERRIDES` (no more `VOICE_PIPELINE`, `REPLY_LANGUAGE`, `TRANSLATE_TO`), `ttsModel` is gone, and a bad pipeline gets a 400 naming the choices. The handlers match `src/server/` + `src/core/voicePipelines.ts` again. `VoicePipelineSettings.translateTo` is now `subtitlesTranslateTo`. Running the example is two commands: `cd backend && npm run dev` (installs itself) and `flutter run` (does pub get and pod install).
+- `server/` moved to `backend/lemonslice/`, and `lib/backend.dart` was renamed `lib/api.dart`.
+- The Debug menu (`voicePipelinePicker`, `ui/voice_pipeline_debug.dart`, `VOICE_PIPELINE_PICKER`) is removed from the Flutter app. The pipeline and languages are set only in `backend/call-config.ts`.

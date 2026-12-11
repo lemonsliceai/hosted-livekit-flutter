@@ -15,7 +15,7 @@ It is the Flutter counterpart of `hosted-livekit-expo`'s `src/lemonslice/`, and 
 | Xcode | 16 or later, with CocoaPods. |
 | iOS | 15.0 and later (`platform :ios, '15.0'` in `ios/Podfile`). |
 | Host app | A `MaterialApp`, or anything that provides a `Navigator`, an `Overlay` and Material localizations. The voice list is a bottom sheet and the model list is a menu. |
-| Backend | Any server you control that can hold a secret. Node 18 or later can use the files in `server/` as they are. Other languages make two HTTP requests, described in Part 1. |
+| Backend | Any server you control that can hold a secret. Node 18 or later can use the files in `backend/lemonslice/` as they are. Other languages make two HTTP requests, described in Part 1. |
 
 ## Before you start
 
@@ -60,7 +60,7 @@ If the app has no backend, it needs one for this. Two serverless functions are e
 
 ### 1. Copy the handlers
 
-Copy the four files in `server/` into the backend, for example to `src/lemonslice-server/`. They have no dependencies. They need a runtime with the web `fetch`, `Request` and `Response`, which Node has had since version 18.
+Copy the four files in `backend/lemonslice/` into the backend, for example to `src/lemonslice-server/`. They have no dependencies. They need a runtime with the web `fetch`, `Request` and `Response`, which Node has had since version 18.
 
 They are the same code as `@lemonslice/hosted-lemonslice-call/server`. If the backend already has that package, import the two functions from it and skip the copy.
 
@@ -107,7 +107,12 @@ How the options work:
 - **`authorize(request)`** runs first, on both routes. Return a `Response` to refuse the request. Return nothing to allow it. Use the same check as the rest of the backend, so a call is as private as a chat. Refuse an unknown character here too, as above: `room` has no way to refuse.
 - **`room(request)`** returns the `prompt` (her personality, up to 40,000 characters), the `voiceId` and the `agentImageUrl` for this call. The app's request body has no room for your own fields, so tell characters apart by the URL, as `?character=` does here, or by a header.
 - **What the phone can override.** The request body may carry `model`, `agent_image_url` and `voice_id`, and each one wins over what `room` returns. The app sends `model` (the visitor's pick from the menu), `agent_image_url` (the cropped portrait), and `voice_id` when the visitor picks a voice other than **Suggested**. Suggested sends no voice, so the one from `room` is used. The prompt can only come from `room`.
-- **Voice pipeline and languages.** `room` may also return `voicePipeline` (cascaded `{ type: "cascaded", stt: { model }, llm: { model }, tts: { model } }` or realtime `{ type: "realtime", model: "fishaudio/live-3" }`, each model one of `VOICE_PIPELINE_MODELS` in `server/voicePipelines.ts`), `subtitles: { translateTo: "ja" }` (her transcript lines come translated) and `replyLanguage` (a language she always replies in; omitted or `"auto"`, she replies in the visitor's). Omit them for the default pipeline: AssemblyAI STT 3.7 Realtime Agent, Gemma 4 31B and Fish Drama 3. The app's Debug menu (`voicePipelinePicker`) sends its own pick as `voice_pipeline`, `subtitles_translate_to` and `reply_language`. The handler uses that pick, over what `room` returns, only with `allowVoicePipelinePick: true`. Leave that off in production: without it the pick is ignored. A pipeline that is not a listed combination is refused with a 400.
+- **Agent settings: voice pipeline and languages.** `room` may also return `agentOverrides`, settings for the agent. Every field is forwarded, its name turned from camelCase to snake_case, so a new agent setting needs no change to `backend/lemonslice/`. Three are checked first, and a bad one is refused with a 400 that names the bad value and the choices:
+  - `voicePipeline`: cascaded `{ type: "cascaded", stt: { model }, llm: { model }, tts: { model } }` or realtime `{ type: "realtime", model: "fishaudio/live-3" }`, each model one of `VOICE_PIPELINE_MODELS` in `backend/lemonslice/voicePipelines.ts`. Omit it for the default: AssemblyAI STT 3.7 Realtime Agent, Gemma 4 31B and Fish Drama 3.
+  - `replyLanguage`: a language tag such as `"ja"` the agent always replies in. Omitted or `"auto"`, it replies in the visitor's language.
+  - `subtitlesTranslateTo`: a language tag such as `"ja"`; the agent's transcript lines and captions come translated. Omit it for none.
+
+  The app never sends these; they are set only on the backend.
 
 ### 3. Mount them
 
@@ -260,7 +265,7 @@ For a development backend over plain `http` on your Mac or your network, also ad
 <string>Used to reach a development backend on your network.</string>
 ```
 
-In `ios/Podfile`, set `platform :ios, '15.0'` (or higher). Then `cd ios && pod install`.
+In `ios/Podfile`, set `platform :ios, '15.0'` (or higher). `flutter run` runs `pod install` for you.
 
 ### 4. Keep it in portrait
 
@@ -339,8 +344,6 @@ Push the call screen however the app navigates, as a full-screen page. The examp
 | `suggestions` | `List<Suggestion>` | Pills above the message field. None by default, so pass them. Shown for the roleplay model only. |
 | `avatarVariants` | `bool` | Prepare a crop of the portrait through the avatar-variant route. Default `true`. Needs `agentImageUrl`. |
 | `supportsVp9` | `bool` | Sent to start-call as `supports_vp9`. Default `false`. |
-| `voicePipelinePicker` | `bool` | Debug. A **Debug** pill in the top corner of the start screen opens a menu: cascaded (STT, LLM, TTS) or realtime (speech to speech), each model, the reply language and the transcript translation. The pick is sent with the call; the backend uses it only with `allowVoicePipelinePick: true`. Default `false`, and then nothing is sent. |
-| `voicePipelinePickerStart` | `VoicePipelineSettings?` | Debug. What the menu starts on: `VoicePipelineSettings(pipeline: CascadedPipeline(stt: ..., llm: ..., tts: ...), translateTo: 'off', replyLanguage: 'auto')`. Match the room's own values, so an untouched menu sends those. Defaults to the default pipeline, translation off and reply language auto. |
 | `onStarted` | `VoidCallback?` | Called when a call begins: "Start call" was pressed and the screen switches to ringing. |
 | `onEnded` | `VoidCallback?` | Called every time a call ends, for any reason, and when a call fails to start. |
 
@@ -365,7 +368,7 @@ Tapping a pill sends its message, and an action pill leaves for the rest of the 
 
 ## What the app sends
 
-The same as the Expo and web calls. The handlers in `server/` already speak this.
+The same as the Expo and web calls. The handlers in `backend/lemonslice/` already speak this.
 
 **Start a call.** `POST` to `startCallUrl`, with your `headers`, and JSON:
 
@@ -373,15 +376,6 @@ The same as the Expo and web calls. The handlers in `server/` already speak this
 { "supports_vp9": false, "model": "roleplay", "agent_image_url": "https://...", "voice_id": "..." }
 ```
 
-With `voicePipelinePicker` on, it also carries the Debug menu's pick:
-
-```json
-{
-  "voice_pipeline": { "type": "cascaded", "stt": { "model": "..." }, "llm": { "model": "..." }, "tts": { "model": "..." } },
-  "subtitles_translate_to": "off",
-  "reply_language": "auto"
-}
-```
 
 `model` is `cwm-1-lite`, `cwm-1`, `roleplay`, or `none` for voice only. `agent_image_url` is sent when a crop was prepared. `voice_id` is sent when the visitor picked a voice other than Suggested. The answer must be `{ "token": "...", "room_url": "wss://...", "session_id": "..." }`. Any other status shows on the start screen as "Room request failed", with the status and the body.
 
@@ -408,7 +402,7 @@ lib/lemonslice/
 | `call_controller.dart` | `useLemonSliceCall.ts` | The call's state: idle, connecting, live, ended, error. A `ChangeNotifier`. |
 | `avatar_variant.dart` | `avatarVariant.ts` | Calls your avatar-variant route and remembers the crops. |
 | `models.dart` | `models.ts` | The video models and their names. |
-| `voice_pipelines.dart` | `voicePipelines.ts` (web) | The voice pipelines, their models, and the languages the Debug menu offers. |
+| `voice_pipelines.dart` | `voicePipelines.ts` (web) | The voice pipelines and their models, as the start-call request can carry them. The app does not send them. |
 | `transcript.dart` | `useTranscript.ts` | Receives her speech and the visitor's as text, and sends typed messages. |
 | `suggestions.dart` | `suggestions.ts` | Which pills to show, and scene changes. |
 | `voices.dart` | `voices.ts` | The voices, their filters, and where each sample is. |
@@ -431,7 +425,6 @@ lib/lemonslice/
 | `action_bar.dart` | `ActionBar.tsx` | The start screen's menus and button, and the "Calling..." bar. |
 | `pickers.dart` | `VoicePicker.tsx` + `ModelPicker.tsx` | The voice button and its sheet, and the video model menu. |
 | `voice_preview.dart` | `useVoicePreview.ts` | Plays one voice sample at a time. |
-| `voice_pipeline_debug.dart` | `VoicePipelineSetup.tsx` (web) | The Debug pill and its sheet, for `voicePipelinePicker`. |
 | `glass.dart` | `Glass.tsx` | The surface every floating control sits on. |
 | `theme.dart` | `theme.ts` + `useFade.ts` + `useReduceMotion.ts` | Colors, the text size, spacing, fade time. |
 | `sounds.dart` | `sounds.ts` | Ring and hang-up tones. |
@@ -475,13 +468,13 @@ The Expo app's `useKeyboardHeight.ts` has no counterpart: Flutter already moves 
 - **No `Scaffold` resizing, no `SafeArea` around the call.** It reads the safe area and the keyboard itself.
 - **Keep the `TranscriptController` alive for the whole call,** even with no transcript on screen. It also sends typed messages and counts turns for the pills. `CallRoom` already does.
 - **Register stream handlers before `room.connect`.** `CallRoom` builds the transcript, idle and scene listeners first, so nothing she sends at the start is missed.
-- **Leave `core/` and `server/` alone** unless the LemonSlice protocol changes. They mirror the web package.
+- **Leave `core/` and `backend/lemonslice/` alone** unless the LemonSlice protocol changes. They mirror the web package.
 
 ## When something goes wrong
 
 | What you see | Why | Fix |
 | --- | --- | --- |
-| `MissingPluginException`, or the app closes on launch | The native app was not rebuilt after adding packages | Stop the app, `cd ios && pod install`, then `flutter run` again. A hot restart is not enough. |
+| `MissingPluginException`, or the app closes on launch | The native app was not rebuilt after adding packages | Stop the app and `flutter run` again (it reruns `pod install`). A hot restart is not enough. |
 | "ClientException" or "Connection refused" on Start call | The phone cannot reach the backend. `localhost` on a phone is the phone itself | Use a URL the phone can reach: `flutter run --dart-define=LEMONSLICE_URL=http://<your Mac's address>:4001` in the example |
 | "Room request failed (500): LEMONSLICE_API_KEY is not set" | The backend has no key, did not load it, or was not restarted | Part 1, steps 4 and 5 |
 | No pills during a call | `suggestions` was not passed, or the call is not on the Roleplay model | Part 2, step 5 |

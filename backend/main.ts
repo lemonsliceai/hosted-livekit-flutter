@@ -1,28 +1,24 @@
-// The example backend: `../server/` served by a small Node server, like the web example's
-// API routes. Your own backend replaces this file; `../server/` is the part you copy.
+// The backend: a small Node server for the routes the call needs. The handlers are in `lemonslice/`
+// (the same code as the web repo's `src/server/`); this file only mounts them.
 //
-//   cd backend && npm install && npm run dev
+//   cd backend && npm run dev   (installs what it needs first)
 //
 // Settings: the key in `.env` (copy `.env.example`), everything else in `call-config.ts`.
 
 import { createServer } from "node:http";
-import { createAvatarVariantHandler, createRoomHandler } from "../server/index";
+import { createAvatarVariantHandler, createRoomHandler } from "./lemonslice/index";
 import {
   AGENT_IMAGE_URL,
   AGENT_OVERRIDES,
   CHARACTER_PROMPT,
   MODELS,
-  REPLY_LANGUAGE,
   SUGGESTIONS,
-  TRANSLATE_TO,
   VOICE_ID,
-  VOICE_PIPELINE,
 } from "./call-config";
 
 const apiKey = process.env.LEMONSLICE_API_KEY ?? "";
 const lemonSliceUrl = process.env.LEMONSLICE_API_URL || "https://lemonslice.com/api/liveai/rooms";
 const port = Number(process.env.PORT || 4001);
-const voicePipelinePicker = process.env.VOICE_PIPELINE_PICKER === "1";
 
 const routes: Record<string, (request: Request) => Promise<Response>> = {
   // The app's part of call-config.ts: what the web example's page imports from it. Example
@@ -32,10 +28,6 @@ const routes: Record<string, (request: Request) => Promise<Response>> = {
       agentImageUrl: AGENT_IMAGE_URL,
       models: MODELS,
       suggestions: SUGGESTIONS,
-      voicePipelinePicker,
-      voicePipeline: VOICE_PIPELINE,
-      translateTo: TRANSLATE_TO,
-      replyLanguage: REPLY_LANGUAGE,
     }),
   "/api/lemonslice/start-call": createRoomHandler({
     apiKey,
@@ -45,14 +37,9 @@ const routes: Record<string, (request: Request) => Promise<Response>> = {
       voiceId: VOICE_ID,
       agentImageUrl: AGENT_IMAGE_URL,
       agentOverrides: AGENT_OVERRIDES,
-      voicePipeline: VOICE_PIPELINE,
-      subtitles: { translateTo: TRANSLATE_TO },
-      replyLanguage: REPLY_LANGUAGE,
     },
     webhookUrl: process.env.WEBHOOK_URL,
     livekitAgentNameOverride: process.env.LEMONSLICE_LIVEKIT_AGENT_NAME,
-    // Debug: accept the app's voice pipeline pick (its Debug menu).
-    allowVoicePipelinePick: voicePipelinePicker,
     // Check your own user session here before letting a visitor start a call:
     // authorize: async (request) => { if (!(await getUser(request))) return new Response(null, { status: 401 }); },
   }),
@@ -89,5 +76,5 @@ createServer(async (req, res) => {
   res.end(Buffer.from(await response.arrayBuffer()));
 }).listen(port, () => {
   console.log(`LemonSlice backend on http://localhost:${port}`);
-  if (!apiKey) console.warn("LEMONSLICE_API_KEY is not set: copy .env.example to .env and fill it in.");
+  if (!apiKey) console.warn("LEMONSLICE_API_KEY is not set: copy backend/.env.example to backend/.env and fill it in.");
 });

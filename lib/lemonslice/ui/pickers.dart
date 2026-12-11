@@ -70,7 +70,7 @@ class _PickerButton extends StatelessWidget {
 /// One choice in a menu.
 typedef PickerMenuRow<T> = ({T value, String label, String? description});
 
-/// The look of every menu in the call setup: the video model menu and the debug menu.
+/// The look of the video model menu in the call setup.
 const pickerMenuStyle = MenuStyle(
   backgroundColor: WidgetStatePropertyAll(_menuBackground),
   shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14)))),
