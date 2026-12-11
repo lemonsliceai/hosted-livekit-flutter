@@ -217,7 +217,14 @@ export const startCall = createRoomHandler({
   },
 });
 
-export const avatarVariant = createAvatarVariantHandler({ apiKey, lemonSliceUrl, authorize });
+export const avatarVariant = createAvatarVariantHandler({
+  apiKey,
+  lemonSliceUrl,
+  authorize,
+
+  // Optional. Only needed when LEMONSLICE_API_URL does not end in /rooms.
+  avatarVariantUrl: process.env.LEMONSLICE_AVATAR_VARIANT_URL,
+});
 ```
 
 Mount both as `POST` routes. This example mounts them next to each other, at `/api/lemonslice/start-call` and `/api/lemonslice/avatar-variant`.
@@ -409,6 +416,8 @@ git pull upstream main
 ```
 
 Then copy `lib/lemonslice/` and `backend/lemonslice/` into your app again, as in step 2.
+
+Copying replaces the whole folder. If you edited files in `lib/lemonslice/ui/`, commit them in your app first, then reapply your edits from the git diff after copying.
 
 ## Moderation
 
