@@ -47,7 +47,7 @@ To customize the call, edit `backend/call-config.ts`, restart the backend, and p
 
 - `AGENT_IMAGE_URL`, `VOICE_ID`, `CHARACTER_PROMPT`: the avatar's image, voice and character.
 - `AGENT_OVERRIDES`: settings for the agent. That's the voice pipeline (speech to text, LLM, text to speech, or realtime), the language the agent replies in, and transcript translation. It also holds the roleplay prompts that trigger and describe actions.
-- `MODELS`: the video model menu.
+- `MODELS`: the video model menu. `"premium"` is shown as FaceTime and `"standard"` as FaceTime Lite (see step 5).
 - `SUGGESTIONS`: the action pills on the video.
 
 The app loads its part (image, models, pills) from the backend at `GET /api/call-config`, because a Flutter app can't import a TypeScript file. Your own app won't need that route.
@@ -63,7 +63,7 @@ The app loads its part (image, models, pills) from the backend at `GET /api/call
 Copy two folders:
 
 - `lib/lemonslice/` into your app's `lib/`. Import only `lemonslice/lemonslice.dart` from it.
-- `backend/lemonslice/` into your backend, for example as `src/lemonslice-server/`. TypeScript, no dependencies, needs the web `fetch`, `Request` and `Response` (Node 18+). It's the same code as the web package's `/server`.
+- `backend/lemonslice/` into your backend, for example as `src/lemonslice-server/`. TypeScript, no dependencies, needs the web `fetch`, `Request` and `Response` (Node 18+).
 
 Add the packages:
 
@@ -113,12 +113,23 @@ In `ios/Podfile`, set `platform :ios, '15.0'` or higher. The layout is portrait 
 
 ```bash
 LEMONSLICE_API_KEY=sk_lemon_...
-LEMONSLICE_API_URL=https://lemonslice.com/api/liveai/rooms
+
+# Optional. The LemonSlice rooms endpoint. This is the default.
+# LEMONSLICE_API_URL=https://lemonslice.com/api/liveai/rooms
 
 # Optional. Points the room at a specific LiveKit agent.
 # Only needed for custom agent deploys.
 # LEMONSLICE_LIVEKIT_AGENT_NAME=lemonslice-hosted-agent
+
+# Optional. Where LemonSlice sends session.usage and session.ended (see Webhook events).
+# Must be https://. Leave unset to turn webhooks off.
+# WEBHOOK_URL=
+
+# Optional. Only needed when LEMONSLICE_API_URL does not end in /rooms.
+# LEMONSLICE_AVATAR_VARIANT_URL=
 ```
+
+Only the key is required. The example backend reads all of these from `backend/.env`.
 
 Never put the key in the app, in a `--dart-define`, or in git.
 
@@ -131,7 +142,7 @@ import { createAvatarVariantHandler, createRoomHandler } from "./lemonslice-serv
 import { auth } from "./auth";
 
 const apiKey = process.env.LEMONSLICE_API_KEY!;
-const lemonSliceUrl = process.env.LEMONSLICE_API_URL!;
+const lemonSliceUrl = process.env.LEMONSLICE_API_URL || "https://lemonslice.com/api/liveai/rooms";
 
 // Calls bill to your account — only let your own users start one.
 const authorize = async (request: Request) => {
@@ -237,7 +248,16 @@ Any `2xx` acknowledges the event. For `session.usage`, return `{ "terminate": tr
 
 ## 5. Render it
 
-`LemonSliceCall` opens with a pre-call screen. The visitor can choose a voice and video model, then start the session with **Start call**. **FaceTime Lite** uses `cwm-1-lite`; **FaceTime** uses `cwm-1`; **Roleplay** adds on-camera actions. Hanging up ends the session, returns to that screen, and calls `onEnded`.
+`LemonSliceCall` opens with a pre-call screen. The visitor can choose a voice and video model, then start the session with **Start call**. Hanging up ends the session, returns to that screen, and calls `onEnded`.
+
+The visitor sees the menu names. Code and config use the ids:
+
+| Shown in the menu | In `MODELS` (`call-config.ts`) | In Dart | LemonSlice model |
+| --- | --- | --- | --- |
+| **FaceTime** | `"premium"` | `LemonSliceVideoModel.premium` | `cwm-1` |
+| **FaceTime Lite** | `"standard"` | `LemonSliceVideoModel.standard` | `cwm-1-lite` |
+| **Roleplay** (adds on-camera actions) | `"roleplay"` | `LemonSliceVideoModel.roleplay` | `roleplay` |
+| **Voice only** (no avatar video) | `"voice"` | `LemonSliceVideoModel.voice` | `none` |
 
 Give it the whole screen and add a way out. From `lib/call_screen.dart`, trimmed:
 
@@ -274,8 +294,8 @@ LemonSliceCall(
 | `headers` | Optional. Headers for both routes, such as `Authorization`. Called per request, so it can read a fresh token. |
 | `agentImageUrl` | Portrait shown before the video starts. Use the same URL as `agentImageUrl` on the room. |
 | `suggestedVoiceId` | Optional. The room's `voiceId`. Names the **Suggested** voice and lets it play a sample. Changes nothing about the call. |
-| `models` | Optional. Video models in menu order, first is default; one entry hides the menu. Defaults to standard, then premium. `LemonSliceVideoModelOption(model, label:, description:)` renames a row or adds a subtitle. `LemonSliceVideoModel.voice` is voice only (sent as model `none`): no avatar video, the image in a circle. No webhooks are sent for voice-only calls yet. |
-| `suggestions` | Optional. Roleplay only. Pills above the message field; omit for none. `Suggestion(label, chatMessage:, turns:, sticky:, image:, prompt:)`: `chatMessage` is sent in place of the label; `turns` hides the pill after that many visitor messages; `sticky` keeps an action pill after a tap; `image` makes it a scene change ending on that public `https://` image; `prompt` replaces the default scene clip prompt. `Suggestion.fromJson` reads the web package's `{ label, chatMessage?, turns?, sticky?, image?, roleplayPrompt? }`. |
+| `models` | Optional. Video models in menu order, first is default; one entry hides the menu. Defaults to `standard` (FaceTime Lite), then `premium` (FaceTime). `LemonSliceVideoModelOption(model, label:, description:)` renames a row or adds a subtitle. `LemonSliceVideoModel.voice` is voice only (sent as model `none`): no avatar video, the image in a circle. No webhooks are sent for voice-only calls yet. |
+| `suggestions` | Optional. Roleplay only. Pills above the message field; omit for none. `Suggestion(label, chatMessage:, turns:, sticky:, image:, prompt:)`: `chatMessage` is sent in place of the label; `turns` hides the pill after that many visitor messages; `sticky` keeps an action pill after a tap; `image` makes it a scene change ending on that public `https://` image; `prompt` replaces the default scene clip prompt. |
 | `avatarVariants` | Optional. Re-frames the portrait for the video model, once per image, then cached. On by default; `false` uses the image as is. |
 | `avatarVariantUrl` | Optional. Your avatar-variant route, if it isn't next to `startCallUrl`. |
 | `supportsVp9` | Optional. Sent as `supports_vp9`. Off by default. |
