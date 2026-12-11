@@ -5,17 +5,17 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:livekit_client/livekit_client.dart';
 
-/// Worker → app. A scene clip that is done names the image she is on now.
+/// Worker → app. A scene clip that is done names the image the agent is on now.
 const _agentEventsTopic = 'agent/events';
 
-/// The JPEG of a scene she just landed on. The data message only names this stream.
+/// The JPEG of a scene the agent just landed on. The data message only names this stream.
 const _sceneImageTopic = 'ls.scene-image';
 
 /// App → worker: a scene pill was tapped. Sent just before the pill's text goes as a typed line.
 const _sceneRequestTopic = 'ls.scene-request';
 
 /// A pill over the call. Tapping one sends its label (or `chatMessage`) as the visitor's line; if
-/// another action is already in flight, she answers it but does not perform it.
+/// another action is already in flight, the agent answers it but does not perform it.
 @immutable
 class Suggestion {
   const Suggestion(this.label, {this.chatMessage, this.turns, this.sticky = false, this.image, this.prompt});
@@ -61,7 +61,7 @@ class Suggestion {
 }
 
 /// Pills still worth showing. A pill with `turns` leaves after that many visitor messages,
-/// and the pill for the image she is already on is hidden.
+/// and the pill for the image the agent is already on is hidden.
 List<Suggestion> visiblePills(List<Suggestion> suggestions, int visitorTurns, String? sceneImage) => suggestions
     .where((pill) => pill.label.trim().isNotEmpty)
     .where(
@@ -89,9 +89,9 @@ Future<void> requestScene(Room room, Suggestion pill) async {
   );
 }
 
-/// The image she is on: the call's first one, then each finished scene clip's end frame.
+/// The image the agent is on: the call's first one, then each finished scene clip's end frame.
 ///
-/// Only used to hide the pill for the scene she is already in. A frame that arrives as a byte
+/// Only used to hide the pill for the scene the agent is already in. A frame that arrives as a byte
 /// stream is named `stream:<id>`, which never matches a pill, the same as the web's blob URL.
 class SceneImageWatcher extends ChangeNotifier {
   SceneImageWatcher(this._room, this._image) {

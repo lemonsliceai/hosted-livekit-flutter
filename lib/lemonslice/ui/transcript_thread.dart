@@ -5,7 +5,7 @@ import 'theme.dart';
 
 const _fadeHeight = 20.0;
 
-/// The conversation so far. Her lines are plain text, the visitor's are bubbles, and events sit
+/// The conversation so far. The agent's lines are plain text, the visitor's are bubbles, and events sit
 /// centered between them.
 ///
 /// A stock reversed `ListView` with the platform's own scrolling: it is anchored to the newest

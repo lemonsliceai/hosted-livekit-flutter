@@ -38,7 +38,7 @@ Both are easy to leave for later, and both leave the user with a call that looks
    - If there is none, ask the user for one as soon as you start, not at the end. Have them put it in the backend's environment as `LEMONSLICE_API_KEY`.
    - Then prove it works with the free check in Part 1, step 5. A key that is set but wrong fails there too.
    - Never put it in the app, in a `--dart-define` value, or in git. Never print it.
-2. **Suggestion pills on the call screen.** The pills are how a visitor finds out what she can do. The component shows none unless you pass them. Part 2, step 5 is not optional.
+2. **Suggestion pills on the call screen.** The pills are how a visitor finds out what the agent can do. The component shows none unless you pass them. Part 2, step 5 is not optional.
 
 Two more things only the user can give you:
 
@@ -105,7 +105,7 @@ export const avatarVariant = createAvatarVariantHandler({
 How the options work:
 
 - **`authorize(request)`** runs first, on both routes. Return a `Response` to refuse the request. Return nothing to allow it. Use the same check as the rest of the backend, so a call is as private as a chat. Refuse an unknown character here too, as above: `room` has no way to refuse.
-- **`room(request)`** returns the `prompt` (her personality, up to 40,000 characters), the `voiceId` and the `agentImageUrl` for this call. The app's request body has no room for your own fields, so tell characters apart by the URL, as `?character=` does here, or by a header.
+- **`room(request)`** returns the `prompt` (the agent's personality, up to 40,000 characters), the `voiceId` and the `agentImageUrl` for this call. The app's request body has no room for your own fields, so tell characters apart by the URL, as `?character=` does here, or by a header.
 - **What the phone can override.** The request body may carry `model`, `agent_image_url` and `voice_id`, and each one wins over what `room` returns. The app sends `model` (the visitor's pick from the menu), `agent_image_url` (the cropped portrait), and `voice_id` when the visitor picks a voice other than **Suggested**. Suggested sends no voice, so the one from `room` is used. The prompt can only come from `room`.
 - **Agent settings: voice pipeline and languages.** `room` may also return `agentOverrides`, settings for the agent. Every field is forwarded, its name turned from camelCase to snake_case, so a new agent setting needs no change to `backend/lemonslice/`. Three are checked first, and a bad one is refused with a 400 that names the bad value and the choices:
   - `voicePipeline`: cascaded `{ type: "cascaded", stt: { model }, llm: { model }, tts: { model } }` or realtime `{ type: "realtime", model: "fishaudio/live-3" }`, each model one of `VOICE_PIPELINE_MODELS` in `backend/lemonslice/voicePipelines.ts`. Omit it for the default: AssemblyAI STT 3.7 Realtime Agent, Gemma 4 31B and Fish Drama 3.
@@ -189,7 +189,7 @@ Make the same two routes by hand. In each, check the user first, then make one r
 ```json
 {
   "transport_type": "livekit",
-  "prompt": "<her personality>",
+  "prompt": "<the agent's personality>",
   "voice_id": "<voice_id from the app's request, or else the character's Fish Audio voice id>",
   "agent_image_url": "<agent_image_url from the app's request, or else the character's portrait>",
   "supports_vp9": false,
@@ -304,7 +304,7 @@ LemonSliceCall(
 )
 ```
 
-- **`suggestions` is not optional.** The pills are how a visitor finds out what she can do. They show on the Roleplay model only, so list `roleplay` in `models`. First makes it the default.
+- **`suggestions` is not optional.** The pills are how a visitor finds out what the agent can do. They show on the Roleplay model only, so list `roleplay` in `models`. First makes it the default.
 - **A new character is a new widget.** Key it by the character's id, so the old call never shows a new face.
 - **Hide your close button during a call** (`onStarted` to `onEnded`). The call's own controls sit in the top-left corner, and hanging up is the way out.
 - **Do not let a `Scaffold` resize it for the keyboard.** If the screen has a `Scaffold`, set `resizeToAvoidBottomInset: false`. The call moves its sheet with the keyboard itself.
@@ -320,13 +320,13 @@ Push the call screen however the app navigates, as a full-screen page. The examp
 2. The call screen passes `suggestions`, and `roleplay` is in `models`.
 3. `flutter analyze` reports no issues, and `flutter test` passes.
 4. `flutter run` on the iOS simulator opens the app with no red screen.
-5. The call screen shows her portrait and a "Start call" button. Above the button is a "Voice" button, and beside it a "Video model" menu when there is more than one model.
+5. The call screen shows the agent's portrait and a "Start call" button. Above the button is a "Voice" button, and beside it a "Video model" menu when there is more than one model.
 6. The run log has no line containing `[lemonslice]`. Every one of those is an error or a warning.
 
 **These place a real call, which uses LemonSlice credits. Do them only if the user said you may. Otherwise list them for the user.**
 
-7. Tapping "Start call" asks for the microphone once, rings, then shows her video.
-8. She hears you, you hear her, and a typed message gets an answer.
+7. Tapping "Start call" asks for the microphone once, rings, then shows the agent's video.
+8. The agent hears you, you hear the agent, and a typed message gets an answer.
 9. On the Roleplay model, the suggestion pills show above the message field. Tapping one sends it, and that pill goes away.
 10. Hanging up returns to the start screen and calls `onEnded`.
 11. On a real phone, sound works both ways. The simulator hides audio problems.
@@ -338,9 +338,9 @@ Push the call screen however the app navigates, as a full-screen page. The examp
 | `startCallUrl` | `String`, required | Full URL of your start-call route. A relative path does not work: a phone has no page origin. |
 | `avatarVariantUrl` | `String?` | Full URL of your avatar-variant route. Defaults to `avatar-variant` next to `startCallUrl`. |
 | `headers` | `FutureOr<Map<String, String>> Function()?` | Headers sent to both routes, such as `Authorization`. Called for every request, so it can read a fresh token. |
-| `agentImageUrl` | `String?` | Portrait shown before her video arrives. Also the image sent for cropping. |
+| `agentImageUrl` | `String?` | Portrait shown before the agent's video arrives. Also the image sent for cropping. |
 | `suggestedVoiceId` | `String?` | The Fish Audio voice your `room` uses for this character. It names the **Suggested** row when it matches a listed voice, as in "Olivia (Suggested)", and lets that row play a preview. It changes nothing about the call. |
-| `models` | `List<LemonSliceVideoModelOption>?` | Video models in menu order. `LemonSliceVideoModelOption(LemonSliceVideoModel.premium, label: 'HD')` renames one. The first is selected. Defaults to standard then premium. One entry hides the menu. `LemonSliceVideoModel.voice` is voice only (sent as model `none`): no avatar video, her image in a circle, and the call is live once her voice arrives. No webhooks are sent for voice-only calls yet. |
+| `models` | `List<LemonSliceVideoModelOption>?` | Video models in menu order. `LemonSliceVideoModelOption(LemonSliceVideoModel.premium, label: 'HD')` renames one. The first is selected. Defaults to standard then premium. One entry hides the menu. `LemonSliceVideoModel.voice` is voice only (sent as model `none`): no avatar video, the agent's image in a circle, and the call is live once the agent's voice arrives. No webhooks are sent for voice-only calls yet. |
 | `suggestions` | `List<Suggestion>` | Pills above the message field. None by default, so pass them. Shown for the roleplay model only. |
 | `avatarVariants` | `bool` | Prepare a crop of the portrait through the avatar-variant route. Default `true`. Needs `agentImageUrl`. |
 | `supportsVp9` | `bool` | Sent to start-call as `supports_vp9`. Default `false`. |
@@ -355,7 +355,7 @@ The start screen has a **Voice** button beside the video model menu. It opens a 
 
 ### Suggestion pills
 
-Tapping a pill sends its message, and an action pill leaves for the rest of the call unless it is `sticky`. Scene pills stay; the one for the image she is on is hidden. If the message fails to send, the pill comes back. The fields are the web package's, and `Suggestion.fromJson` reads its `{ label, chatMessage?, turns?, sticky?, image?, roleplayPrompt? }`.
+Tapping a pill sends its message, and an action pill leaves for the rest of the call unless it is `sticky`. Scene pills stay; the one for the image the agent is on is hidden. If the message fails to send, the pill comes back. The fields are the web package's, and `Suggestion.fromJson` reads its `{ label, chatMessage?, turns?, sticky?, image?, roleplayPrompt? }`.
 
 | Field | What it does |
 | --- | --- |
@@ -363,7 +363,7 @@ Tapping a pill sends its message, and an action pill leaves for the rest of the 
 | `chatMessage` | Sent in place of the label. |
 | `sticky` | Keeps an action pill after a tap, so it can be tapped again. |
 | `turns` | Also hide the pill after this many visitor messages, tapped or not. Leave it out to keep the pill until it is tapped. |
-| `image` | Makes it a scene change. She moves to this image, which must be a public https URL. |
+| `image` | Makes it a scene change. The agent moves to this image, which must be a public https URL. |
 | `prompt` | Scene pills only. Describes the change, replacing the default description. `roleplayPrompt` in JSON. |
 
 ## What the app sends
@@ -403,7 +403,7 @@ lib/lemonslice/
 | `avatar_variant.dart` | `avatarVariant.ts` | Calls your avatar-variant route and remembers the crops. |
 | `models.dart` | `models.ts` | The video models and their names. |
 | `voice_pipelines.dart` | `voicePipelines.ts` (web) | The voice pipelines and their models, as the start-call request can carry them. The app does not send them. |
-| `transcript.dart` | `useTranscript.ts` | Receives her speech and the visitor's as text, and sends typed messages. |
+| `transcript.dart` | `useTranscript.ts` | Receives the agent's speech and the visitor's as text, and sends typed messages. |
 | `suggestions.dart` | `suggestions.ts` | Which pills to show, and scene changes. |
 | `voices.dart` | `voices.ts` | The voices, their filters, and where each sample is. |
 | `idle_countdown.dart` | `useIdleCountdown.ts` | The idle warning. |
@@ -415,7 +415,7 @@ lib/lemonslice/
 | `lemon_slice_call.dart` | `LemonSliceCall.tsx` | The widget you render. Start screen, ringing, and the room around a live call. |
 | `call_room.dart` | `CallRoom.tsx` + `useAvatarVideo.ts` | Joins the LiveKit room, reads it, and hands plain values to `CallView`. Leaving the tree leaves the room. |
 | `call_view.dart` | `CallScreen.tsx` | The in-call layout. It takes plain values, so it can be shown without a call. Renamed so it is not confused with the example's `CallScreen`. |
-| `call_stage.dart` | `CallStage.tsx` | Her portrait and video, or for voice only her image in a circle. |
+| `call_stage.dart` | `CallStage.tsx` | The agent's portrait and video, or for voice only its image in a circle. |
 | `call_controls.dart` | `CallControls.tsx` | Hang up, mute, transcript, and the round button they share. Tap targets are `CupertinoButton`. |
 | `message_panel.dart` | `MessagePanel.tsx` | The bottom sheet: its heights, gestures and shape. |
 | `transcript_thread.dart` | `TranscriptThread.tsx` | The scrolling transcript. |
@@ -467,7 +467,7 @@ The Expo app's `useKeyboardHeight.ts` has no counterpart: Flutter already moves 
 - **Put `CallControls` after `MessagePanel`.** The panel covers the screen to catch swipes, so anything under it cannot be tapped.
 - **No `Scaffold` resizing, no `SafeArea` around the call.** It reads the safe area and the keyboard itself.
 - **Keep the `TranscriptController` alive for the whole call,** even with no transcript on screen. It also sends typed messages and counts turns for the pills. `CallRoom` already does.
-- **Register stream handlers before `room.connect`.** `CallRoom` builds the transcript, idle and scene listeners first, so nothing she sends at the start is missed.
+- **Register stream handlers before `room.connect`.** `CallRoom` builds the transcript, idle and scene listeners first, so nothing the agent sends at the start is missed.
 - **Leave `core/` and `backend/lemonslice/` alone** unless the LemonSlice protocol changes. They mirror the web package.
 
 ## When something goes wrong

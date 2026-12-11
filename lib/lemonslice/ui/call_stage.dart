@@ -3,10 +3,10 @@ import 'package:livekit_client/livekit_client.dart';
 
 import 'theme.dart';
 
-/// The avatar: her portrait until the video arrives, then the video on top of it.
+/// The avatar: its portrait until the video arrives, then the video on top of it.
 /// Full width, centered, with the canvas showing above and below.
 ///
-/// With [voiceOnly] there is no video: her image sits in a circle in the middle of the screen.
+/// With [voiceOnly] there is no video: the image sits in a circle in the middle of the screen.
 class CallStage extends StatelessWidget {
   const CallStage({super.key, this.imageUrl, this.avatarTrack, this.voiceOnly = false});
 
@@ -64,7 +64,7 @@ class CallStage extends StatelessWidget {
     );
   }
 
-  /// Her image, faded in once it loads.
+  /// The agent's image, faded in once it loads.
   Widget _portrait(String image) => Image.network(
     image,
     key: ValueKey(image),

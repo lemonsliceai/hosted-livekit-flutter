@@ -32,7 +32,7 @@ VideoTrack? avatarVideo(Room room) {
   return null;
 }
 
-/// Whether her voice has arrived in a voice-only call: a microphone track from someone other
+/// Whether the agent's voice has arrived in a voice-only call: a microphone track from someone other
 /// than the visitor and the avatar. In a voice-only call the agent itself speaks.
 bool agentVoice(Room room) {
   for (final participant in room.remoteParticipants.values) {
@@ -47,7 +47,7 @@ bool agentVoice(Room room) {
 }
 
 /// The live call. It joins the room, reads it, and hands plain values to [CallView], which draws
-/// them. Until her video arrives the screen shows the ringing state. Removing it leaves the room.
+/// them. Until the agent's video arrives the screen shows the ringing state. Removing it leaves the room.
 class CallRoom extends StatefulWidget {
   const CallRoom({
     super.key,
@@ -64,14 +64,14 @@ class CallRoom extends StatefulWidget {
 
   final RoomConnection connection;
 
-  /// Shown until her video arrives.
+  /// Shown until the agent's video arrives.
   final String? imageUrl;
 
-  /// The image the call started on, so the pill for her current image is hidden.
+  /// The image the call started on, so the pill for the agent's current image is hidden.
   final String? portraitImage;
   final List<Suggestion> suggestions;
 
-  /// No avatar video. The call is live once her voice arrives.
+  /// No avatar video. The call is live once the agent's voice arrives.
   final bool voiceOnly;
   final VoidCallback onAvatarReady;
 
@@ -107,7 +107,7 @@ class _CallRoomState extends State<CallRoom> {
   @override
   void initState() {
     super.initState();
-    // Every listener is in place before joining, so nothing she sends first is missed.
+    // Every listener is in place before joining, so nothing the agent sends first is missed.
     for (final notifier in [_transcript, _idle, _scene]) {
       notifier.addListener(_rebuild);
     }
@@ -171,7 +171,7 @@ class _CallRoomState extends State<CallRoom> {
   }
 
   Future<void> _select(Suggestion pill) async {
-    // A tapped action pill leaves unless sticky. Scene pills stay; the one for the image she is on is hidden.
+    // A tapped action pill leaves unless sticky. Scene pills stay; the one for the image the agent is on is hidden.
     final leaves = !pill.sticky && pill.image == null;
     if (leaves) setState(() => _used.add(pill.label));
     try {

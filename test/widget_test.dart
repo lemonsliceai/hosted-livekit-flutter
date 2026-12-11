@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Show transcript'), findsWidgets);
 
-    // A tap on her video clears the controls away, and the next one brings them back.
+    // A tap on the video clears the controls away, and the next one brings them back.
     double controlsOpacity() => tester
         .widget<AnimatedOpacity>(
           find.ancestor(of: find.bySemanticsLabel('Hang up'), matching: find.byType(AnimatedOpacity)).first,
@@ -212,7 +212,7 @@ void main() {
     });
   });
 
-  testWidgets('voice only shows her image in a circle on the start screen', (tester) async {
+  testWidgets('voice only shows the agent image in a circle on the start screen', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: LemonSliceCall(

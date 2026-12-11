@@ -56,7 +56,7 @@ const _conversation = [
 /// The value is a comma-separated list. One of `field`, `pills`, `transcript` picks how the
 /// panel starts. Add `nopills`, `muted`, `ringing`, `idle` or `empty` to see those states.
 /// `voices` opens the voice list instead, and `voices:<id>` names that voice as the suggested one.
-/// `voiceonly` shows a voice-only call: her image in a circle.
+/// `voiceonly` shows a voice-only call: the agent's image in a circle.
 class Preview extends StatefulWidget {
   const Preview({super.key, required this.options});
 

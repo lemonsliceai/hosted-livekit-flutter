@@ -255,7 +255,7 @@ class TranscriptController extends ChangeNotifier {
       final value = data['event'];
       final text = value is String ? value.trim() : '';
       if (text.isEmpty) return;
-      // What she did, between the lead-in and the follow-up.
+      // What the agent did, between the lead-in and the follow-up.
       _commit(
         TranscriptMessage(
           id: _nextLocalId(),

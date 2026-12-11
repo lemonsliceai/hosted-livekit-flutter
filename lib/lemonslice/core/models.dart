@@ -6,12 +6,12 @@ enum LemonSliceVideoModel {
   premium('cwm-1', 'FaceTime'),
   roleplay('roleplay', 'Roleplay'),
 
-  /// Voice only: no avatar video, her image in a circle. No webhooks are sent for these calls yet.
+  /// Voice only: no avatar video, the agent's image in a circle. No webhooks are sent for these calls yet.
   voice('none', 'Voice only');
 
   const LemonSliceVideoModel(this.apiId, this.defaultLabel);
 
-  /// No avatar video: the call is live once her voice arrives.
+  /// No avatar video: the call is live once the agent's voice arrives.
   bool get voiceOnly => this == voice;
 
   /// What the model is called on the LemonSlice API.

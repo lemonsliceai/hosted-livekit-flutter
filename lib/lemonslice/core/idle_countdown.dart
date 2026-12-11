@@ -12,7 +12,7 @@ const _agentEventsTopic = 'agent/events';
 /// Countdown until the call ends for being quiet.
 ///
 /// The agent sends one `idle_shutdown_warning` with `seconds_remaining`. This counts down from
-/// that locally. `idle_shutdown_warning_dismissed` hides it, which happens when she speaks again.
+/// that locally. `idle_shutdown_warning_dismissed` hides it, which happens when the agent speaks again.
 class IdleCountdown extends ChangeNotifier {
   IdleCountdown(Room room, {required this.onElapsed}) {
     _listener = room.createListener()..on<DataReceivedEvent>(_onData);

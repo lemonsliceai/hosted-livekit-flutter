@@ -40,9 +40,9 @@ backend/                  the backend, on port 4001
 test/                     tests; no network, no call
 ```
 
-**How the app gets its settings.** In the web repo, the page and the backend both import `call-config.ts`. A Flutter app cannot import a TypeScript file, so at launch it asks the backend for its part, at `GET /api/call-config`. That part is her image, the video model menu and the suggestion pills. Her prompt, voice, voice pipeline and languages never leave the backend.
+**How the app gets its settings.** In the web repo, the page and the backend both import `call-config.ts`. A Flutter app cannot import a TypeScript file, so at launch it asks the backend for its part, at `GET /api/call-config`. That part is the agent's image, the video model menu and the suggestion pills. The prompt, voice, voice pipeline and languages never leave the backend.
 
-In your own app there is no `/api/call-config`: pass her image and pills to `LemonSliceCall` from wherever your app keeps its characters.
+In your own app there is no `/api/call-config`: pass the agent's image and pills to `LemonSliceCall` from wherever your app keeps its characters.
 
 ## Run it
 
@@ -62,7 +62,7 @@ You need Flutter 3.38 or later, Xcode with CocoaPods, and Node 20 or later.
    flutter run
    ```
 
-3. Tap **Video call**, then **Start call**. A real call uses LemonSlice credits. To change anything about her, edit `backend/call-config.ts`, restart the backend, and relaunch the app (or press `R` in `flutter run`).
+3. Tap **Video call**, then **Start call**. A real call uses LemonSlice credits. To change anything about the agent, edit `backend/call-config.ts`, restart the backend, and relaunch the app (or press `R` in `flutter run`).
 
 ### On a real phone
 
@@ -103,11 +103,11 @@ The value is a comma-separated list:
 | `field`, `pills` or `transcript` | How the sheet starts. Pick one. |
 | `nopills` | No suggestion pills. |
 | `muted` | Microphone off. |
-| `ringing` | Before her video arrives. |
+| `ringing` | Before the agent's video arrives. |
 | `idle` | The idle warning. |
 | `empty` | No messages. |
 | `voices` or `voices:<id>` | Opens the voice sheet, optionally with that voice as Suggested. |
-| `voiceonly` | A voice-only call: her image in a circle. |
+| `voiceonly` | A voice-only call: the agent's image in a circle. |
 
 Run without the define to get the real app back.
 

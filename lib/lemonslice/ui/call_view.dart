@@ -11,7 +11,7 @@ import 'glass.dart';
 import 'message_panel.dart';
 import 'theme.dart';
 
-/// The call as it looks: her video, the controls, and the message panel. It takes plain
+/// The call as it looks: the agent's video, the controls, and the message panel. It takes plain
 /// values and knows nothing about the room, so it can be shown with made-up data.
 /// `CallRoom` feeds it from a live call. (In the Expo app this is `ui/CallScreen.tsx`.)
 class CallView extends StatefulWidget {
@@ -33,11 +33,11 @@ class CallView extends StatefulWidget {
     required this.onHangUp,
   });
 
-  /// Shown until her video arrives.
+  /// Shown until the agent's video arrives.
   final String? imageUrl;
   final VideoTrack? avatarTrack;
 
-  /// No avatar video: her image in a circle.
+  /// No avatar video: the agent's image in a circle.
   final bool voiceOnly;
 
   /// False while the call rings. The message panel appears once it is true.
@@ -67,7 +67,7 @@ class _CallViewState extends State<CallView> {
   late bool _transcriptOpen = widget.startPanel == PanelStart.transcript;
   int _sendFailures = 0;
 
-  // A tap on her video clears the controls and the message panel away. The next tap brings them back.
+  // A tap on the video clears the controls and the message panel away. The next tap brings them back.
   bool _hidden = false;
 
   // A failed send shows a notice. The composer keeps the text so it can be sent again.
@@ -93,7 +93,7 @@ class _CallViewState extends State<CallView> {
   Widget build(BuildContext context) {
     final insets = MediaQuery.paddingOf(context);
     final top = insets.top > edge ? insets.top : edge;
-    // The panel rides on top of the keyboard, and she moves up by half as much, so she stays
+    // The panel rides on top of the keyboard, and the agent moves up by half as much, so it stays
     // centered in the space the keyboard leaves. Flutter moves the inset with the keyboard frame by frame.
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
 
