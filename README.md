@@ -233,19 +233,9 @@ Each handler takes a web `Request` and returns a web `Response`:
 | Bun, Deno, Cloudflare Workers | Pass the incoming `Request` straight in. |
 | Express, Fastify, Node's `http` | Build a `Request` from `req` first, as `backend/main.ts` does. |
 
-### Avatar variants
+### The `room` settings
 
-An avatar variant is a re-framed copy of your avatar image, made so the avatar sits well in the video. There are two: `portrait` for FaceTime, FaceTime Lite and Voice only, and `bust` for Roleplay.
-
-- **Made once per image.** The first time an image is used, LemonSlice generates its variants and stores them. This can take up to three minutes.
-- **Instant after that.** Every later call with the same image fetches the stored variants right away, for every visitor.
-- **In the background.** The app requests them when the pre-call screen opens, not when **Start call** is pressed. If a variant isn't ready yet, **Start call** waits for it.
-
-Because the first request is slow, let the `avatar-variant` route run for up to three minutes. On Vercel, `export const maxDuration = 300;` in its route file.
-
-To skip variants and send the image as is, pass `avatarVariants: false` to `LemonSliceCall`.
-
-To vary the avatar per visitor, pass a function instead:
+`room` in the code above sets the avatar. To vary it per visitor, pass a function instead:
 
 ```ts
 room: async (request) => {
@@ -256,7 +246,7 @@ room: async (request) => {
 
 The app's request body has no room for your own fields, so tell characters apart by the URL (`?character=...`) or a header.
 
-| `/room` param | description |
+| `room` field | description |
 | --- | --- |
 | `prompt` | Prompt for the LLM to be used as the avatar's knowledge base. Max 40,000 characters. |
 | `voiceId` | Optional. Fish Audio voice ID. Leave it out to have LemonSlice pick a Fish voice that fits the image. |
@@ -268,6 +258,18 @@ The app's request body has no room for your own fields, so tell characters apart
 | `agentOverrides.subtitlesTranslateTo` | Optional. A BCP 47 tag such as `ja`: the agent's transcript lines and captions are translated into it. Omit for none. |
 
 The app sends `model` (the visitor's menu pick), `agent_image_url` (the cropped portrait), and `voice_id` only when the visitor picks a voice other than **Suggested**. Each wins over the room's value.
+
+### Avatar variants
+
+An avatar variant is a re-framed copy of your avatar image, made so the avatar sits well in the video. There are two: `portrait` for FaceTime, FaceTime Lite and Voice only, and `bust` for Roleplay.
+
+- **Made once per image.** The first time an image is used, LemonSlice generates its variants and stores them. This takes around 20–30 seconds.
+- **Instant after that.** Every later call with the same image fetches the stored variants right away, for every visitor.
+- **In the background.** The app requests them when the pre-call screen opens, not when **Start call** is pressed. If a variant isn't ready yet, **Start call** waits for it.
+
+Because that first request takes around 20–30 seconds, make sure the `avatar-variant` route isn't cut off sooner. On Vercel, `export const maxDuration = 60;` in its route file.
+
+To skip variants and send the image as is, pass `avatarVariants: false` to `LemonSliceCall`.
 
 ### Webhook events
 
