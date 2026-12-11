@@ -6,7 +6,7 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/cupertino.dart';
 
-import 'call_config.dart';
+import 'backend.dart';
 import 'lemonslice/lemonslice.dart';
 
 /// The call. `LemonSliceCall` gets the whole screen, and the app adds only a way back out.

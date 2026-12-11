@@ -4,8 +4,9 @@ import 'package:http/http.dart' as http;
 
 import 'lemonslice/lemonslice.dart';
 
-// The call is set up in `backend/call-config.ts`, the one config, as `call-config.ts` is in the
-// web example. The backend uses all of it; the app loads its part from the backend at launch.
+// The app's link to the backend. Not a config file: the call is set up in `backend/call-config.ts`, the one
+// config, as `call-config.ts` is in the web example. The backend uses all of it; the app loads its part from
+// the backend at launch.
 
 /// Where your backend lives. It serves the two routes from `server/`.
 /// The simulator can reach your Mac on localhost. A real phone needs your Mac's LAN address or a deployed URL:

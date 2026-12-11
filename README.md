@@ -27,7 +27,7 @@ Laid out like the web example in `hosted-livekit-ui`: one **Video call** button 
 | `server/` | The backend handlers for the two routes the call needs. TypeScript with no dependencies. They go in your backend, not the app. |
 | `backend/` | The example backend: `server/` served by a small Node server on port 4001. `.env` holds the API key. Your own backend replaces it. |
 | `backend/call-config.ts` | The one config, as in the web example: her image, prompt, voice, agent overrides, voice pipeline, languages, video models and suggestion pills. The backend uses all of it, and serves the app's part at `GET /api/call-config`. |
-| `lib/call_config.dart` | The backend address, and `CallConfig`, which the app loads from the backend at launch. |
+| `lib/backend.dart` | The app's link to the backend: its address (`LEMONSLICE_URL`), and `loadCallConfig()`, which fetches the app's part of `backend/call-config.ts` at launch. Not a config file. |
 | `lib/call_screen.dart` | The call screen. This is the one to copy: `LemonSliceCall` full screen, plus a close button. |
 | `lib/main.dart` | The **Video call** button. It pushes the call screen as a full-screen page. |
 | `lib/preview.dart` | The in-call screen with made-up data, for working on the UI without a call. |

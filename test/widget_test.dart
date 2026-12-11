@@ -17,7 +17,7 @@ import 'package:hosted_livekit_flutter/lemonslice/ui/floating_lines.dart';
 import 'package:hosted_livekit_flutter/lemonslice/ui/lemon_slice_call.dart';
 import 'package:hosted_livekit_flutter/lemonslice/ui/transcript_thread.dart';
 import 'package:hosted_livekit_flutter/lemonslice/ui/voice_pipeline_debug.dart';
-import 'package:hosted_livekit_flutter/call_config.dart';
+import 'package:hosted_livekit_flutter/backend.dart';
 import 'package:hosted_livekit_flutter/main.dart';
 import 'package:hosted_livekit_flutter/preview.dart';
 
