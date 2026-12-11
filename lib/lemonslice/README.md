@@ -299,7 +299,7 @@ LemonSliceCall(
 )
 ```
 
-- **`suggestions` is not optional.** The pills are how a visitor finds out what she can do. They show on the Roleplay model only, so put `roleplay` first in `models`, as here.
+- **`suggestions` is not optional.** The pills are how a visitor finds out what she can do. They show on the Roleplay model only, so list `roleplay` in `models`. First makes it the default.
 - **A new character is a new widget.** Key it by the character's id, so the old call never shows a new face.
 - **Hide your close button during a call** (`onStarted` to `onEnded`). The call's own controls sit in the top-left corner, and hanging up is the way out.
 - **Do not let a `Scaffold` resize it for the keyboard.** If the screen has a `Scaffold`, set `resizeToAvoidBottomInset: false`. The call moves its sheet with the keyboard itself.
@@ -312,7 +312,7 @@ Push the call screen however the app navigates, as a full-screen page. The examp
 ## Check it worked
 
 1. The backend check in Part 1, step 5 answers `200`. That proves the API key is set and LemonSlice accepts it. Anything else means the call will not start.
-2. The call screen passes `suggestions`, and `roleplay` is first in `models`.
+2. The call screen passes `suggestions`, and `roleplay` is in `models`.
 3. `flutter analyze` reports no issues, and `flutter test` passes.
 4. `flutter run` on the iOS simulator opens the app with no red screen.
 5. The call screen shows her portrait and a "Start call" button. Above the button is a "Voice" button, and beside it a "Video model" menu when there is more than one model.

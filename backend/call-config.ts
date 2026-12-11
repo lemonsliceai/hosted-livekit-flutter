@@ -72,10 +72,10 @@ export const TRANSLATE_TO = "";
 // offered. For a subtitle, use { model: "roleplay", description: "..." } instead.
 // "voice" is voice only: no avatar video, the image in a circle.
 export const MODELS: (string | { model: string; label?: string; description?: string })[] = [
-  "roleplay",
   "premium",
   "standard",
   "voice",
+  "roleplay",
 ];
 
 // Roleplay only. Suggestions for actions. Empty shows none.
