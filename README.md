@@ -122,14 +122,7 @@ In `ios/Podfile`, set `platform :ios, '15.0'` or higher. The layout is portrait 
 
 ## 3. Set your key — server side only
 
-Keys go in a `.env` file on your backend. In the example, copy `backend/.env.example` to `backend/.env` and fill in `LEMONSLICE_API_KEY`:
-
-```bash
-cd backend
-cp .env.example .env
-```
-
-The values:
+Keys go in a `.env` file on your backend. In the example that is `backend/.env`, the copy of `backend/.env.example` you made in step 1. The values:
 
 ```bash
 LEMONSLICE_API_KEY=sk_lemon_...
@@ -176,7 +169,8 @@ export const startCall = createRoomHandler({
   authorize,
 
   // Optional: receive usage and session-end events (see below).
-  webhookUrl: "https://your-app.com/api/lemonslice/webhook",
+  // For example https://your-app.com/api/lemonslice/webhook
+  webhookUrl: process.env.WEBHOOK_URL,
 
   // Optional. Sent as livekit_agent_name_override. Leave unset for the default agent.
   livekitAgentNameOverride: process.env.LEMONSLICE_LIVEKIT_AGENT_NAME,
@@ -229,7 +223,7 @@ export const avatarVariant = createAvatarVariantHandler({
 
 Mount both as `POST` routes. This example mounts them next to each other, at `/api/lemonslice/start-call` and `/api/lemonslice/avatar-variant`.
 
-**Heads up when porting:** `LemonSliceCall` is only given `startCallUrl`. By default it finds the avatar-variant route by swapping the final `start-call` in that URL for `avatar-variant`. So in your backend, either mount the two routes next to each other the same way, or pass the route's full URL to `LemonSliceCall` as `avatarVariantUrl`.
+**Heads up when porting:** `LemonSliceCall` is only given `startCallUrl`. By default it finds the avatar-variant route by replacing the last part of that URL's path (here `start-call`) with `avatar-variant`. So in your backend, either mount the two routes next to each other the same way, or pass the route's full URL to `LemonSliceCall` as `avatarVariantUrl`.
 
 Each handler takes a web `Request` and returns a web `Response`:
 
@@ -271,7 +265,7 @@ The app sends `model` (the visitor's menu pick), `agent_image_url` (the cropped 
 An avatar variant is a re-framed copy of your avatar image, made so the avatar sits well in the video. There are two: `portrait` for FaceTime, FaceTime Lite and Voice only, and `bust` for Roleplay.
 
 - **Made once per image.** The first time an image is used, LemonSlice generates its variants and stores them. This takes around 20–30 seconds.
-- **Instant after that.** Every later call with the same image fetches the stored variants right away, for every visitor.
+- **Instant after that.** Every later call with the same image fetches the stored variants right away.
 - **In the background.** The app requests them when the pre-call screen opens, not when **Start call** is pressed. If a variant isn't ready yet, **Start call** waits for it.
 
 Because that first request takes around 20–30 seconds, make sure the `avatar-variant` route isn't cut off sooner. On Vercel, `export const maxDuration = 300;` in its route file.
@@ -401,7 +395,7 @@ Two things to keep when editing `ui/`:
 
 ## Getting updates
 
-LemonSlice pushes updates to this repo. To keep up with them, fork it on GitHub and work from your fork.
+LemonSlice pushes updates to this repo. To keep up with them, fork it on GitHub and clone your fork instead of this repo.
 
 Set up once, in your fork's checkout:
 
