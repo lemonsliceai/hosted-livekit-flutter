@@ -1,136 +1,320 @@
-# LemonSlice hosted call for Flutter (iOS)
+# LemonSlice hosted call for Flutter
 
-A full-screen video call with a LemonSlice avatar, for Flutter apps. The visitor picks a voice and a video model, starts the call, talks or types, and hangs up.
+A Flutter widget that puts a talking LemonSlice avatar in your iOS app.
 
-This repo is one working reference: a Flutter app and its backend. Run it, then copy what you need into your own app. It is the Flutter version of `hosted-livekit-ui`.
-
-- **To add the call to your own app,** read [`lib/lemonslice/README.md`](lib/lemonslice/README.md). It has the step-by-step setup, the props, and fixes for common problems.
-- **To run it,** see "Run it" below.
-- **Coding agents** should start with [`AGENTS.md`](AGENTS.md).
-
-## How a call works
+This repo exposes both the Roleplay and FaceTime experiences.
 
 ```
-Flutter app ──1──▶ your backend ──2──▶ LemonSlice
-     ▲                  │
-     └────────3─────────┘
-Flutter app ════4════ LemonSlice avatar  (live video and audio)
+LemonSliceCall  ──▶  your /start-call route  ──▶  LemonSlice
 ```
 
-1. The visitor taps **Start call**. The app sends a request to your backend's start-call route. The app never holds the LemonSlice API key.
-2. Your backend adds the API key and asks LemonSlice to create a call room. This is the code in `backend/lemonslice/`.
-3. Your backend passes the room's address and access token back to the app.
-4. The app joins the room directly. The avatar joins too, and from here they talk to each other; your backend is no longer involved.
+**You need:** a LemonSlice API key, Flutter 3.38+, Xcode 16+ with CocoaPods, and Node 20+ for the example backend.
 
-## Layout
+---
+
+## 1. See it in action (spin up the example)
+
+```bash
+cd backend
+cp .env.example .env    # paste your LEMONSLICE_API_KEY
+npm run dev             # installs itself, then serves on port 4001
+```
+
+In another terminal, from the repo root:
+
+```bash
+open -a Simulator       # if no simulator is booted
+flutter run
+```
+
+Tap **Video call**, then **Start call**. A real call uses LemonSlice credits.
 
 ```
-lib/                      the Flutter app
-  lemonslice/             the call (self-contained; imports nothing else from lib/)
+lib/                      the app
+  lemonslice/             the call. Copy this into your app.
   call_screen.dart        LemonSliceCall full screen, plus a close button
-  api.dart                calls the backend: its URL, and loading settings from it
+  api.dart                the backend's URL, and loading settings from it
   main.dart               home screen: one Video call button
-  preview.dart            the in-call screen with made-up data, no call
-ios/                      Info.plist (mic/camera text, local network), Podfile (iOS 15)
-backend/                  the backend, on port 4001
-  lemonslice/             the handlers: start a call, crop the portrait
+  preview.dart            the in-call screen with made-up data
+backend/                  the backend
+  lemonslice/             the route handlers. Copy this into your backend.
   main.ts                 a small Node server that mounts them
-  call-config.ts          every setting: image, prompt, voice, models, pills, AGENT_OVERRIDES
-  .env                    LEMONSLICE_API_KEY (git ignores it; copy .env.example)
-test/                     tests; no network, no call
+  call-config.ts          every setting
+  .env                    LEMONSLICE_API_KEY
 ```
 
-**How the app gets its settings.** In the web repo, the page and the backend both import `call-config.ts`. A Flutter app cannot import a TypeScript file, so at launch it asks the backend for its part, at `GET /api/call-config`. That part is the agent's image, the video model menu and the suggestion pills. The prompt, voice, voice pipeline and languages never leave the backend.
+To customize the call, edit `backend/call-config.ts`, restart the backend, and press `R` in `flutter run`:
 
-In your own app there is no `/api/call-config`: pass the agent's image and pills to `LemonSliceCall` from wherever your app keeps its characters.
+- `AGENT_IMAGE_URL`, `VOICE_ID`, `CHARACTER_PROMPT`: the avatar's image, voice and character.
+- `AGENT_OVERRIDES`: settings for the agent. That's the voice pipeline (speech to text, LLM, text to speech, or realtime), the language the agent replies in, and transcript translation. It also holds the roleplay prompts that trigger and describe actions.
+- `MODELS`: the video model menu.
+- `SUGGESTIONS`: the action pills on the video.
 
-## Run it
+The app loads its part (image, models, pills) from the backend at `GET /api/call-config`, because a Flutter app can't import a TypeScript file. Your own app won't need that route.
 
-You need Flutter 3.38 or later, Xcode with CocoaPods, and Node 20 or later.
+**On a real phone,** point the app at your Mac: `flutter run --dart-define=LEMONSLICE_URL=http://<your Mac's address>:4001`. Test sound on a phone; the simulator hides audio problems.
 
-1. Start the backend. Put your LemonSlice API key in `backend/.env` first (copy `backend/.env.example`). It serves the two routes on port 4001, and installs what it needs the first time.
+**Without a call,** `flutter run --dart-define=LEMONSLICE_PREVIEW=transcript` shows the in-call screen with a canned conversation: no backend, no credits. Combine with commas: `field`, `pills` or `transcript` (how the sheet starts), `nopills`, `muted`, `ringing`, `idle`, `empty`, `voices` (or `voices:<id>`), `voiceonly`.
 
-   ```sh
-   cd backend && npm run dev
-   ```
+**Skip the home screen** in debug builds with `--dart-define=LEMONSLICE_START=call`.
 
-   Leave it running.
+## 2. Install it into your app
 
-2. In another terminal, run the app. `flutter run` fetches the Dart packages and runs `pod install` itself. It uses the booted iOS simulator; if none is running, start one first with `open -a Simulator`.
+Copy two folders:
 
-   ```sh
-   flutter run
-   ```
+- `lib/lemonslice/` into your app's `lib/`. Import only `lemonslice/lemonslice.dart` from it.
+- `backend/lemonslice/` into your backend, for example as `src/lemonslice-server/`. TypeScript, no dependencies, needs the web `fetch`, `Request` and `Response` (Node 18+). It's the same code as the web package's `/server`.
 
-3. Tap **Video call**, then **Start call**. A real call uses LemonSlice credits. To change anything about the agent, edit `backend/call-config.ts`, restart the backend, and relaunch the app (or press `R` in `flutter run`).
+Add the packages:
 
-### On a real phone
-
-The simulator reaches your Mac at `localhost`. A phone does not, so tell the app where the backend is:
-
-```sh
-flutter run --dart-define=LEMONSLICE_URL=http://<your Mac's network address>:4001
+```bash
+flutter pub add livekit_client just_audio audio_session http cupertino_icons
 ```
 
-To install on the phone, open `ios/Runner.xcworkspace` in Xcode (not the `.xcodeproj`), pick your team under Signing & Capabilities, then `flutter run` with the phone connected. Test sound on a real phone: the simulator hides audio problems.
+List the tones and the italic font in `pubspec.yaml`:
 
-The bundle id is `ai.lemonslice.hostedcall.flutter`, so it installs beside the Expo example instead of over it.
-
-### Change the voice pipeline or languages
-
-Edit `voicePipeline`, `replyLanguage` and `subtitlesTranslateTo` in `AGENT_OVERRIDES` in `backend/call-config.ts`, then restart the backend. The app has no menu for them; the web repo's Debug menu is left out on purpose.
-
-### Open on the call screen
-
-Debug runs only:
-
-```sh
-flutter run --dart-define=LEMONSLICE_START=call
+```yaml
+flutter:
+  assets:
+    - lib/lemonslice/assets/ring.m4a
+    - lib/lemonslice/assets/hangup.mp3
+  fonts:
+    - family: LsInterItalic
+      fonts:
+        - asset: lib/lemonslice/assets/fonts/Inter-Italic.ttf
+          style: italic
 ```
 
-### Work on the UI without a call
+If the folder sits elsewhere, change these paths and the ones in `lib/lemonslice/ui/sounds.dart`.
 
-`lib/preview.dart` shows the in-call screen with a canned conversation: no backend, no call, no credits.
+In `ios/Runner/Info.plist`:
 
-```sh
-flutter run --dart-define=LEMONSLICE_PREVIEW=transcript
+```xml
+<key>NSMicrophoneUsageDescription</key>
+<string>Your microphone is used to talk with the avatar during a call.</string>
+<key>NSCameraUsageDescription</key>
+<string>The camera is not used. Calls use your microphone only.</string>
+
+<!-- Only for a development backend over plain http on your network -->
+<key>NSAppTransportSecurity</key>
+<dict>
+  <key>NSAllowsLocalNetworking</key>
+  <true/>
+</dict>
+<key>NSLocalNetworkUsageDescription</key>
+<string>Used to reach a development backend on your network.</string>
 ```
 
-The value is a comma-separated list:
+App Store review wants the camera text because WebRTC links the camera API. The call never opens the camera.
 
-| Value | What it does |
+In `ios/Podfile`, set `platform :ios, '15.0'` or higher. The layout is portrait only: list only `UIInterfaceOrientationPortrait` under `UISupportedInterfaceOrientations`.
+
+## 3. Set your key — server side only
+
+```bash
+LEMONSLICE_API_KEY=sk_lemon_...
+LEMONSLICE_API_URL=https://lemonslice.com/api/liveai/rooms
+
+# Optional. Points the room at a specific LiveKit agent.
+# Only needed for custom agent deploys.
+# LEMONSLICE_LIVEKIT_AGENT_NAME=lemonslice-hosted-agent
+```
+
+Never put the key in the app, in a `--dart-define`, or in git.
+
+## 4. Add the endpoints on your backend server
+
+The app calls two routes: `start-call` creates the call, and `avatar-variant` crops the portrait for each video model. Copy them from `backend/main.ts`, which reads its values from `backend/call-config.ts`:
+
+```ts
+import { createAvatarVariantHandler, createRoomHandler } from "./lemonslice-server";
+import { auth } from "./auth";
+
+const apiKey = process.env.LEMONSLICE_API_KEY!;
+const lemonSliceUrl = process.env.LEMONSLICE_API_URL!;
+
+// Calls bill to your account — only let your own users start one.
+const authorize = async (request: Request) => {
+  const session = await auth(request);
+  if (!session) return Response.json({ error: "Unauthorized" }, { status: 401 });
+};
+
+export const startCall = createRoomHandler({
+  apiKey,
+  lemonSliceUrl,
+  authorize,
+
+  // Optional: receive usage and session-end events (see below).
+  webhookUrl: "https://your-app.com/api/lemonslice/webhook",
+
+  // Optional. Sent as livekit_agent_name_override. Leave unset for the default agent.
+  livekitAgentNameOverride: process.env.LEMONSLICE_LIVEKIT_AGENT_NAME,
+
+  room: {
+    prompt: "You are June, a small-town baker who moved to the city after calling off your wedding.",
+    voiceId: "0984f8581bbb4e5e980a990abb865874",
+    agentImageUrl: "https://cdn.example.com/avatar.png",
+
+    // Optional settings for the agent. Every field is forwarded to it.
+    agentOverrides: {
+      // Omit for the default (shown). Models must be from VOICE_PIPELINE_MODELS.
+      voicePipeline: {
+        type: "cascaded", // speech to text, then LLM, then text to speech
+        stt: { model: "assemblyai/assemblyai-stt-3-7-realtime-agent" },
+        // stt: { model: "deepgram/flux-general-multi" },
+        llm: { model: "google/gemma-4-31b-it" },
+        // llm: { model: "qwen/qwen3.6-flash" }, // through OpenRouter
+        // llm: { model: "qwen/qwen3.8-flash" }, // through OpenRouter
+        tts: { model: "fishaudio/drama-3" },
+        // tts: { model: "fishaudio/s2.1-pro" },
+      },
+      // Or realtime speech to speech:
+      // voicePipeline: { type: "realtime", model: "fishaudio/live-3" },
+
+      // "auto" (default): the agent replies in the visitor's language. A language tag such as
+      // "ja": the agent always replies in it.
+      replyLanguage: "auto",
+
+      // Translate the agent's transcript lines into this language. Omit to leave them as is.
+      // subtitlesTranslateTo: "ja",
+
+      // Early access, Roleplay only (ask us for the guide). Empty keeps the backend's default prompt.
+      actionDetectorPrompt: "",
+      directorPrompt: "",
+      actionDescriptionSuffix: "",
+    },
+  },
+});
+
+export const avatarVariant = createAvatarVariantHandler({ apiKey, lemonSliceUrl, authorize });
+```
+
+Mount both as `POST` routes, side by side: the app finds `avatar-variant` by replacing the last part of the start-call URL. Each handler takes a web `Request` and returns a web `Response`:
+
+| Backend | How to mount |
 | --- | --- |
-| `field`, `pills` or `transcript` | How the sheet starts. Pick one. |
-| `nopills` | No suggestion pills. |
-| `muted` | Microphone off. |
-| `ringing` | Before the agent's video arrives. |
-| `idle` | The idle warning. |
-| `empty` | No messages. |
-| `voices` or `voices:<id>` | Opens the voice sheet, optionally with that voice as Suggested. |
-| `voiceonly` | A voice-only call: the agent's image in a circle. |
+| Next.js App Router | `export const POST = startCall;` in `app/api/lemonslice/start-call/route.ts` |
+| Hono | `app.post("/api/lemonslice/start-call", (c) => startCall(c.req.raw));` |
+| Bun, Deno, Cloudflare Workers | Pass the incoming `Request` straight in. |
+| Express, Fastify, Node's `http` | Build a `Request` from `req` first, as `backend/main.ts` does. |
 
-Run without the define to get the real app back.
+Let `avatar-variant` run for up to three minutes: the first crop of a portrait is slow. On Vercel, `export const maxDuration = 300;` in its route file.
 
-## Checks
+To vary the avatar per visitor, pass a function instead:
 
-```sh
-flutter analyze
-flutter test
+```ts
+room: async (request) => {
+  const user = await auth(request);
+  return { prompt: promptFor(user), voiceId: user.voiceId, agentImageUrl: user.imageUrl };
+},
 ```
 
-The tests never reach the network. What has and has not been tried is at the end of [`lib/lemonslice/README.md`](lib/lemonslice/README.md).
+The app's request body has no room for your own fields, so tell characters apart by the URL (`?character=...`) or a header.
 
-## Notes
-
-- **iPhone only.** `TARGETED_DEVICE_FAMILY` is 1. The layout allows for an iPad's width but has not been run on one.
-- **Dark only, portrait only.**
-- **iOS only for now.** There is no `android/` folder. Nothing in `lib/` is iOS-only, but the Android side (permissions, audio) has not been set up.
-
-## Parity with `hosted-livekit-expo`
-
-| | |
+| `/room` param | description |
 | --- | --- |
-| **Ahead of the Expo app** | Voice only (`LemonSliceVideoModel.voice`), and the voice pipeline and language settings on the backend, as in the web package. `backend/lemonslice/` matches the web package's `src/server/`, so it is newer than the Expo repo's. |
-| **The same** | The backend: one backend serves the web, Expo and Flutter calls. What the app sends to it. The video models and their names. The voices, their descriptions, filter and samples, and `suggestedVoiceId`. Suggestion pills, including scene pills. The portrait crop for the chosen model. The transcript, typed messages, the idle warning, the ring and hang-up tones, and the moderation hooks. The layout, sizes, colors and gestures of every screen. |
-| **Different on purpose** | No Debug menu for the voice pipeline: it is set only in `backend/call-config.ts`. Surfaces are a blur with a hairline edge, not Liquid Glass. The voice sheet and model menu are Flutter widgets, not SwiftUI. Icons are `CupertinoIcons`, not SF Symbols. The full list is under "Different from the Expo app" in [`lib/lemonslice/README.md`](lib/lemonslice/README.md). |
-| **Not here yet** | The warning the web shows on the start screen when a portrait has no face. |
+| `prompt` | Prompt for the LLM to be used as the avatar's knowledge base. Max 40,000 characters. |
+| `voiceId` | Optional. Fish Audio voice ID. Leave it out to have LemonSlice pick a Fish voice that fits the image. |
+| `agentImageUrl` | Public `https://` image of the avatar. |
+| `webhookUrl` | Optional. Overrides the handler's `webhookUrl` for this visitor. |
+| `agentOverrides` | Optional. Settings for the agent; every field is forwarded to it, its name turned from camelCase to snake_case. The voice fields below are checked first, and a bad one is refused with a 400 that names the choices. Early access, Roleplay only: `actionDetectorPrompt`, `directorPrompt` and `actionDescriptionSuffix`, each up to 40,000 characters; an empty string keeps the default. |
+| `agentOverrides.voicePipeline` | Optional. `{ type: "cascaded", stt: { model }, llm: { model }, tts: { model } }` or `{ type: "realtime", model: "fishaudio/live-3" }`, each model one of `VOICE_PIPELINE_MODELS` in `backend/lemonslice/voicePipelines.ts`. Default: STT `assemblyai/assemblyai-stt-3-7-realtime-agent`, LLM `google/gemma-4-31b-it`, TTS `fishaudio/drama-3`. |
+| `agentOverrides.replyLanguage` | Optional. A BCP 47 tag such as `ja` the agent always replies in. `"auto"` or omitted: the visitor's language. |
+| `agentOverrides.subtitlesTranslateTo` | Optional. A BCP 47 tag such as `ja`: the agent's transcript lines and captions are translated into it. Omit for none. |
+
+The app sends `model` (the visitor's menu pick), `agent_image_url` (the cropped portrait), and `voice_id` only when the visitor picks a voice other than **Suggested**. Each wins over the room's value.
+
+### Webhook events
+
+If `webhookUrl` is set (it must be `https://`), LemonSlice POSTs JSON to it for each call:
+
+| Event | When |
+| --- | --- |
+| `session.usage` | Every 60 seconds, with `session_id` and `credits_used_total` |
+| `session.ended` | Once, with `credits_used_total` and `full_transcript` |
+
+Any `2xx` acknowledges the event. For `session.usage`, return `{ "terminate": true }` to end the call right away — useful for cutting a visitor off at your own credit limit.
+
+## 5. Render it
+
+`LemonSliceCall` opens with a pre-call screen. The visitor can choose a voice and video model, then start the session with **Start call**. **FaceTime Lite** uses `cwm-1-lite`; **FaceTime** uses `cwm-1`; **Roleplay** adds on-camera actions. Hanging up ends the session, returns to that screen, and calls `onEnded`.
+
+Give it the whole screen and add a way out. From `lib/call_screen.dart`, trimmed:
+
+```dart
+import 'lemonslice/lemonslice.dart';
+
+LemonSliceCall(
+  key: ValueKey(character.id),
+  startCallUrl: 'https://api.example.com/api/lemonslice/start-call?character=${character.id}',
+  headers: () async => {'Authorization': 'Bearer ${await auth.token()}'},
+  agentImageUrl: character.imageUrl,
+  models: const [
+    LemonSliceVideoModelOption(LemonSliceVideoModel.roleplay),
+    LemonSliceVideoModelOption(LemonSliceVideoModel.premium),
+    LemonSliceVideoModelOption(LemonSliceVideoModel.standard),
+  ],
+  suggestions: const [
+    Suggestion('Hug your pet cat.', chatMessage: 'Hug your pet cat. Snuggle him close.'),
+    Suggestion('Show me a dance move.', turns: 5),
+  ],
+  onStarted: () => setState(() => inCall = true),
+  onEnded: () => setState(() => inCall = false),
+)
+```
+
+- **Key it by character,** so switching characters never shows the old call.
+- **Hide your close button during a call** (between `onStarted` and `onEnded`). The call's controls use that corner.
+- **Don't let a `Scaffold` resize it for the keyboard** (`resizeToAvoidBottomInset: false`), and don't wrap it in a `SafeArea`. It handles both itself.
+- **Don't navigate away in `onEnded`.** It also runs when a call fails to start, and the screen then shows why.
+
+| Prop | |
+| --- | --- |
+| `startCallUrl` | Full URL of your start-call endpoint from step 4. |
+| `headers` | Optional. Headers for both routes, such as `Authorization`. Called per request, so it can read a fresh token. |
+| `agentImageUrl` | Portrait shown before the video starts. Use the same URL as `agentImageUrl` on the room. |
+| `suggestedVoiceId` | Optional. The room's `voiceId`. Names the **Suggested** voice and lets it play a sample. Changes nothing about the call. |
+| `models` | Optional. Video models in menu order, first is default; one entry hides the menu. Defaults to standard, then premium. `LemonSliceVideoModelOption(model, label:, description:)` renames a row or adds a subtitle. `LemonSliceVideoModel.voice` is voice only (sent as model `none`): no avatar video, the image in a circle. No webhooks are sent for voice-only calls yet. |
+| `suggestions` | Optional. Roleplay only. Pills above the message field; omit for none. `Suggestion(label, chatMessage:, turns:, sticky:, image:, prompt:)`: `chatMessage` is sent in place of the label; `turns` hides the pill after that many visitor messages; `sticky` keeps an action pill after a tap; `image` makes it a scene change ending on that public `https://` image; `prompt` replaces the default scene clip prompt. `Suggestion.fromJson` reads the web package's `{ label, chatMessage?, turns?, sticky?, image?, roleplayPrompt? }`. |
+| `avatarVariants` | Optional. Re-frames the portrait for the video model, once per image, then cached. On by default; `false` uses the image as is. |
+| `avatarVariantUrl` | Optional. Your avatar-variant route, if it isn't next to `startCallUrl`. |
+| `supportsVp9` | Optional. Sent as `supports_vp9`. Off by default. |
+| `onStarted` | Optional. Called when **Start call** is pressed. |
+| `onEnded` | Optional. Called when the call ends, and when it fails to start. |
+
+That's it. You're done.
+
+---
+
+## Making it look the way you want
+
+| Edit | |
+| --- | --- |
+| `lib/lemonslice/ui/theme.dart` | Colors (`LsTheme`), the text size (`lsText`), spacing, fade time, video shape. |
+| `lib/lemonslice/ui/` | Layout, buttons, icons, words on screen. |
+| `lib/lemonslice/assets/` | Ring and hang-up tones. |
+| `lib/lemonslice/core/`, `backend/lemonslice/` | Interface files. No edits necessary. |
+
+Two things to keep when editing `ui/`:
+
+- **`handleAudioSessionActivation: false` on the tone players in `sounds.dart`.** Without it the iOS audio session switches off when a tone stops, and the call goes silent both ways on a real phone.
+- **`CallControls` after `MessagePanel`.** The panel covers the screen to catch swipes, so anything under it can't be tapped.
+
+## Moderation
+
+`lib/lemonslice/moderation.dart` provides hooks for real-time moderation of user and agent speech:
+
+- `onUserTranscript(transcript, sessionId)`
+- `onAgentTranscript(transcript, sessionId)`
+
+If your moderation service determines that a call needs to be terminated, call the LemonSlice [Control a session](https://lemonslice.com/docs/api-reference/control-session) endpoint from your server with the LemonSlice `session_id` and a `terminate` event:
+
+```bash
+curl --request POST \
+  --url https://lemonslice.com/api/liveai/sessions/{session_id}/control \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-Key: <api-key>' \
+  --data '{
+    "event": "terminate"
+  }'
+```

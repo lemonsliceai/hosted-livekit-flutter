@@ -10,11 +10,11 @@ It is the Flutter port of `hosted-livekit-expo`. When a feature lands in one, it
 
 ## Which job are you doing?
 
-**Adding the call to another app.** Follow [`lib/lemonslice/README.md`](lib/lemonslice/README.md): "Before you start", then "Part 1: the backend", then "Part 2: the app", then "Check it worked". Use this repo's `lib/call_screen.dart`, `ios/Runner/Info.plist`, `ios/Podfile` and `pubspec.yaml` as the working reference. `lib/main.dart` is only a button that opens it: do not copy it.
+**Adding the call to another app.** Follow [`README.md`](README.md), steps 2 to 5. Use this repo's `lib/call_screen.dart`, `ios/Runner/Info.plist`, `ios/Podfile` and `pubspec.yaml` as the working reference. `lib/main.dart` is only a button that opens it: do not copy it.
 
-Two parts of that guide are the ones most often left undone, and neither is optional: a LemonSlice API key that is set on the backend and proven to work, and suggestion pills on the call screen.
+Two parts are the ones most often left undone: a LemonSlice API key set on the backend, and suggestion pills on the call screen.
 
-**Changing the call itself.** Work in `lib/lemonslice/ui/`. Read "How it is put together" and "Rules that keep it working" in the same README first.
+**Changing the call itself.** Work in `lib/lemonslice/ui/`. Read "Making it look the way you want" in the README first.
 
 ## Rules
 
@@ -23,10 +23,10 @@ Two parts of that guide are the ones most often left undone, and neither is opti
 - **Settings go in `backend/call-config.ts`.** Routes are mounted in `backend/main.ts`.
 - **Voice and personality are set on the server too.** The app sends a portrait, and a voice only when the visitor picks one other than Suggested.
 - **Do not edit `lib/lemonslice/core/` or `backend/lemonslice/`** unless the LemonSlice protocol changed. They mirror the web repo (`backend/lemonslice/` is its `src/server/` plus `src/core/voicePipelines.ts`).
-- **Keep `handleAudioSessionActivation: false` on the tone players.** See "Rules that keep it working".
+- **Keep `handleAudioSessionActivation: false` on the tone players.** See "Making it look the way you want".
 - **Keep `lib/lemonslice/` self-contained.** It must not import from outside itself. Outside code imports `lemonslice/lemonslice.dart` only; `preview.dart` is the one exception, because it draws the internal `CallView`.
 - **Keep the example plain, with one config.** It is laid out like the web example: a **Video call** button, `call_screen.dart`, and `backend/call-config.ts` for every setting. The app loads its part from `GET /api/call-config`. Put a new setting in `call-config.ts` (and that route), never in a second file.
-- **Keep the docs true.** If you change behavior, props or setup steps, update `lib/lemonslice/README.md` in the same change.
+- **Keep the docs true.** If you change behavior, props or setup steps, update `README.md` in the same change.
 
 ## Commands
 

@@ -6,7 +6,7 @@ Written at the end of the chat that made this port, for whoever picks it up next
 
 - Ported `~/dev/hosted-livekit-expo` to Flutter: `src/lemonslice/` → `lib/lemonslice/`, placeholders → `lib/placeholder/`,
   `App.tsx`/`CallScreen.tsx`/`Preview.tsx` → `lib/main.dart`/`lib/call_screen.dart`/`lib/preview.dart`. `server/` copied unchanged.
-- `core/` is a line-by-line port. The file-by-file mapping is in `lib/lemonslice/README.md` under "How it is put together".
+- `core/` is a line-by-line port. Each file's header says what it ports.
 - Verified in a Linux container with Flutter 3.50.2: `flutter analyze` clean, `flutter test` 13/13 passing, every screen
   rendered off-screen and checked by eye.
 
@@ -60,9 +60,10 @@ Written at the end of the chat that made this port, for whoever picks it up next
 2. Click through: grid → chat → video button → start screen (Voice sheet with previews, model menu).
 3. `flutter run --dart-define=LEMONSLICE_PREVIEW=transcript` and try `pills`, `field`, `ringing,idle`, `voices`.
 4. With the user's OK and a backend on :3001, one real call on a phone: video, sound both ways, typing, pills, hang up.
-5. Update "What has been tested" in `lib/lemonslice/README.md` with what was actually run.
+5. Note what was actually run here, in HANDOFF.md.
 
 - Example reworked to match the web example: one **Video call** button (`lib/main.dart`) that pushes `CallScreen`, with every setting in `backend/call-config.ts` (the app loads its part from `GET /api/call-config`; the picker switch is `VOICE_PIPELINE_PICKER` in `backend/.env`). Pills gained `chatMessage` and `sticky`. `lib/placeholder/` and `lib/characters.dart` are gone, and so is `?character=` on the start-call URL.
 - Synced with the web package's "Developer ergonomics" change: `voicePipeline`, `replyLanguage` and `subtitlesTranslateTo` now live in `AGENT_OVERRIDES` (no more `VOICE_PIPELINE`, `REPLY_LANGUAGE`, `TRANSLATE_TO`), `ttsModel` is gone, and a bad pipeline gets a 400 naming the choices. The handlers match `src/server/` + `src/core/voicePipelines.ts` again. `VoicePipelineSettings.translateTo` is now `subtitlesTranslateTo`. Running the example is two commands: `cd backend && npm run dev` (installs itself) and `flutter run` (does pub get and pod install).
 - `server/` moved to `backend/lemonslice/`, and `lib/backend.dart` was renamed `lib/api.dart`.
 - The Debug menu (`voicePipelinePicker`, `ui/voice_pipeline_debug.dart`, `VOICE_PIPELINE_PICKER`) is removed from the Flutter app. The pipeline and languages are set only in `backend/call-config.ts`.
+- `lib/lemonslice/README.md` was merged into the root `README.md`, laid out like hosted-livekit-ui's. Built and launched on the iOS simulator (iPhone 17 Pro, Flutter 3.50.1); no real call yet.
