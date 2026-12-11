@@ -146,7 +146,7 @@ Never put the key in the app, in a `--dart-define`, or in git.
 
 ## 4. Add the endpoints on your backend server
 
-The app calls two routes: `start-call` creates the call, and `avatar-variant` crops the portrait for each video model. Copy them from `backend/main.ts`, which reads its values from `backend/call-config.ts`:
+The app calls two routes: `start-call` creates the call, and `avatar-variant` prepares well-framed versions of the avatar image (see [Avatar variants](#avatar-variants)). Copy them from `backend/main.ts`, which reads its values from `backend/call-config.ts`:
 
 ```ts
 import { createAvatarVariantHandler, createRoomHandler } from "./lemonslice-server";
@@ -211,7 +211,9 @@ export const startCall = createRoomHandler({
 export const avatarVariant = createAvatarVariantHandler({ apiKey, lemonSliceUrl, authorize });
 ```
 
-Mount both as `POST` routes, side by side: the app finds `avatar-variant` by replacing the last part of the start-call URL. Each handler takes a web `Request` and returns a web `Response`:
+Mount both as `POST` routes under the same path, for example `/api/lemonslice/start-call` and `/api/lemonslice/avatar-variant`. The app is only given `startCallUrl`; it gets the other URL by swapping the final `start-call` for `avatar-variant`. If your route lives somewhere else, pass `avatarVariantUrl` to `LemonSliceCall`.
+
+Each handler takes a web `Request` and returns a web `Response`:
 
 | Backend | How to mount |
 | --- | --- |
@@ -220,7 +222,17 @@ Mount both as `POST` routes, side by side: the app finds `avatar-variant` by rep
 | Bun, Deno, Cloudflare Workers | Pass the incoming `Request` straight in. |
 | Express, Fastify, Node's `http` | Build a `Request` from `req` first, as `backend/main.ts` does. |
 
-Let `avatar-variant` run for up to three minutes: the first crop of a portrait is slow. On Vercel, `export const maxDuration = 300;` in its route file.
+### Avatar variants
+
+An avatar variant is a re-framed copy of your avatar image, made so the avatar sits well in the video. There are two: `portrait` for FaceTime, FaceTime Lite and Voice only, and `bust` for Roleplay.
+
+- **Made once per image.** The first time an image is used, LemonSlice generates its variants and stores them. This can take up to three minutes.
+- **Instant after that.** Every later call with the same image fetches the stored variants right away, for every visitor.
+- **In the background.** The app requests them when the pre-call screen opens, not when **Start call** is pressed. If a variant isn't ready yet, **Start call** waits for it.
+
+Because the first request is slow, let the `avatar-variant` route run for up to three minutes. On Vercel, `export const maxDuration = 300;` in its route file.
+
+To skip variants and send the image as is, pass `avatarVariants: false` to `LemonSliceCall`.
 
 To vary the avatar per visitor, pass a function instead:
 
@@ -307,7 +319,7 @@ LemonSliceCall(
 | `suggestedVoiceId` | Optional. The room's `voiceId`. Names the **Suggested** voice and lets it play a sample. Changes nothing about the call. |
 | `models` | Optional. Video models in menu order, first is default; one entry hides the menu. Defaults to `standard` (FaceTime Lite), then `premium` (FaceTime). `LemonSliceVideoModelOption(model, label:, description:)` renames a row or adds a subtitle. `LemonSliceVideoModel.voice` is voice only (sent as model `none`): no avatar video, the image in a circle. No webhooks are sent for voice-only calls yet. |
 | `suggestions` | Optional. Roleplay only. Pills above the message field; omit for none. `Suggestion(label, chatMessage:, turns:, sticky:, image:, prompt:)`: `chatMessage` is sent in place of the label; `turns` hides the pill after that many visitor messages; `sticky` keeps an action pill after a tap; `image` makes it a scene change ending on that public `https://` image; `prompt` replaces the default scene clip prompt. |
-| `avatarVariants` | Optional. Re-frames the portrait for the video model, once per image, then cached. On by default; `false` uses the image as is. |
+| `avatarVariants` | Optional. Uses [avatar variants](#avatar-variants): the image re-framed for the video model, made once per image and stored. On by default; `false` uses the image as is. |
 | `avatarVariantUrl` | Optional. Your avatar-variant route, if it isn't next to `startCallUrl`. |
 | `supportsVp9` | Optional. Sent as `supports_vp9`. Off by default. |
 | `onStarted` | Optional. Called when **Start call** is pressed. |
