@@ -1,13 +1,12 @@
 import type { AgentOverrides } from "./lemonslice/index";
 
-// Update this file to customize the session (including agent image, dialogue prompt, etc).
-// The backend uses all of it; the app loads its part (image, models, pills)
-// from GET /api/call-config, so this is the only config.
+// The agent: its image, voice, prompt and settings. What the app shows (model menu, pills) is in
+// `lib/call_config.dart`.
 
-// Public PNG/JPG of the character, used as the reference image for the video.
+// Public PNG/JPG of the character, used as the reference image for the video. Keep it the same as
+// agentImageUrl in lib/call_config.dart.
 export const AGENT_IMAGE_URL =
   "https://6ammc3n5zzf5ljnz.public.blob.vercel-storage.com/inf2-image-uploads/image-GWtrBABzAKQUQW1END8bNe8ohJwkvQ.png";
-
 
 // Fish Audio voice id.
 export const VOICE_ID = "0984f8581bbb4e5e980a990abb865874";
@@ -61,27 +60,3 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   // Cut at 800 characters. Description + suffix is cut at 1,600.
   actionDescriptionSuffix: "",
 };
-
-// Video model menu, in order; the first is selected by default. The ids stay "premium" and
-// "standard"; the app displays them as FaceTime and FaceTime Lite. Roleplay has to be listed to be
-// offered. For a subtitle, use { model: "roleplay", description: "..." } instead.
-// "voice" is voice only: no avatar video, the image in a circle.
-export const MODELS: (string | { model: string; label?: string; description?: string })[] = [
-  "premium",
-  "standard",
-  "voice",
-  "roleplay",
-];
-
-// Roleplay only. Suggestions for actions. Empty shows none.
-// { label, chatMessage?, turns?, sticky?, image?, roleplayPrompt? }: `label` is on the pill and
-// is sent as a chat message unless `chatMessage` is set. Then, `chatMessage` is sent instead.
-// `turns` hides the pill after that many visitor messages (omit to keep it for the call).
-// `sticky` keeps an action pill after a tap so it can be tapped again (by default it leaves).
-// `image` makes it a scene change: the action ends on that public https image, which stays as
-// the agent's reference. `roleplayPrompt` replaces the default scene clip prompt (scene pills only).
-export const SUGGESTIONS = [
-  { label: "Hug your pet cat.", chatMessage: "Hug your pet cat. Snuggle him close to your chest, and give him a kiss on the head." },
-  { label: "Show me a dance move.", chatMessage: "Show me a dance move. Give me something playful with a twirl." },
-  { label: "Give me a rose please.", chatMessage: "Give me a rose please. I will take the rose from your hand." },
-];
