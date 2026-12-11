@@ -69,6 +69,8 @@ The app loads its part (image, models, pills) from the backend at `GET /api/call
 
 ## 2. Install it into your app
 
+Using a coding agent? Point it at this repo's `README.md` and `AGENTS.md`.
+
 Copy two folders:
 
 - `lib/lemonslice/` into your app's `lib/`. Import only `lemonslice/lemonslice.dart` from it.
