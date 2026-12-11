@@ -3,10 +3,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lemonslice_call/ui/theme.dart';
 
 import 'api.dart';
 import 'call_screen.dart';
-import 'lemonslice/ui/theme.dart';
 import 'preview.dart';
 
 /// Set in a debug run to see the in-call screen without a call. See `preview.dart`.

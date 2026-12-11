@@ -1,8 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-
-import 'lemonslice/lemonslice.dart';
+import 'package:lemonslice_call/lemonslice.dart';
 
 // App code that calls the backend (`backend/`). Settings live in `backend/call-config.ts`; the app loads
 // its part from the backend at launch.

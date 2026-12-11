@@ -3,22 +3,22 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:hosted_livekit_flutter/lemonslice/core/avatar_variant.dart';
-import 'package:hosted_livekit_flutter/lemonslice/core/models.dart';
-import 'package:hosted_livekit_flutter/lemonslice/core/room.dart';
-import 'package:hosted_livekit_flutter/lemonslice/core/suggestions.dart';
-import 'package:hosted_livekit_flutter/lemonslice/core/transcript.dart';
-import 'package:hosted_livekit_flutter/lemonslice/core/voice_pipelines.dart';
-import 'package:hosted_livekit_flutter/lemonslice/core/voices.dart';
-import 'package:hosted_livekit_flutter/lemonslice/ui/call_stage.dart';
-import 'package:hosted_livekit_flutter/lemonslice/ui/floating_lines.dart';
-import 'package:hosted_livekit_flutter/lemonslice/ui/lemon_slice_call.dart';
-import 'package:hosted_livekit_flutter/lemonslice/ui/transcript_thread.dart';
 import 'package:hosted_livekit_flutter/api.dart';
 import 'package:hosted_livekit_flutter/main.dart';
 import 'package:hosted_livekit_flutter/preview.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:lemonslice_call/core/avatar_variant.dart';
+import 'package:lemonslice_call/core/models.dart';
+import 'package:lemonslice_call/core/room.dart';
+import 'package:lemonslice_call/core/suggestions.dart';
+import 'package:lemonslice_call/core/transcript.dart';
+import 'package:lemonslice_call/core/voice_pipelines.dart';
+import 'package:lemonslice_call/core/voices.dart';
+import 'package:lemonslice_call/ui/call_stage.dart';
+import 'package:lemonslice_call/ui/floating_lines.dart';
+import 'package:lemonslice_call/ui/lemon_slice_call.dart';
+import 'package:lemonslice_call/ui/transcript_thread.dart';
 
 TranscriptMessage _line(
   String id,

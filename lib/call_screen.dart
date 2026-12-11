@@ -1,13 +1,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // THE REAL PART. This is the screen to copy into your app.
-// It is the only screen in the example that uses `lib/lemonslice/`.
+// It is the only screen in the example that uses the `lemonslice_call` package.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/cupertino.dart';
+import 'package:lemonslice_call/lemonslice.dart';
 
 import 'api.dart';
-import 'lemonslice/lemonslice.dart';
 
 /// The call. `LemonSliceCall` gets the whole screen, and the app adds only a way back out.
 /// Everything it shows comes from `backend/call-config.ts`, through `CallConfig`.

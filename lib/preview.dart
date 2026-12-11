@@ -1,11 +1,10 @@
 import 'package:flutter/widgets.dart';
-
-import 'lemonslice/core/suggestions.dart';
-import 'lemonslice/core/transcript.dart';
-import 'lemonslice/ui/call_controls.dart';
-import 'lemonslice/ui/call_view.dart';
-import 'lemonslice/ui/message_panel.dart';
-import 'lemonslice/ui/pickers.dart';
+import 'package:lemonslice_call/core/suggestions.dart';
+import 'package:lemonslice_call/core/transcript.dart';
+import 'package:lemonslice_call/ui/call_controls.dart';
+import 'package:lemonslice_call/ui/call_view.dart';
+import 'package:lemonslice_call/ui/message_panel.dart';
+import 'package:lemonslice_call/ui/pickers.dart';
 
 const _imageUrl =
     'https://6ammc3n5zzf5ljnz.public.blob.vercel-storage.com/inf2-image-uploads/image-GWtrBABzAKQUQW1END8bNe8ohJwkvQ.png';

@@ -1,4 +1,4 @@
-/// The LemonSlice hosted call. Import this file only: everything else in the folder is internal.
+/// The LemonSlice hosted call. Import this file only: everything else in the package is internal.
 library;
 
 export 'core/models.dart' show LemonSliceVideoModel, LemonSliceVideoModelOption;

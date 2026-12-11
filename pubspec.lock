@@ -34,7 +34,7 @@ packages:
     source: hosted
     version: "2.13.1"
   audio_session:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: audio_session
       sha256: f9e7711a0e24ca8b40f5d7ac374c3c6e55016f3157912badd18199cdbbca5c4d
@@ -225,7 +225,7 @@ packages:
     source: sdk
     version: "0.0.0"
   flutter_webrtc:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: flutter_webrtc
       sha256: be21e23bface65e18ed01ee912c6f2d5619f3fcee630755a2d76a2c22509d1af
@@ -289,7 +289,7 @@ packages:
     source: hosted
     version: "4.12.0"
   just_audio:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: just_audio
       sha256: e60aa97b233ddea025e13dfac59195207f528fa5e9e4a4a49a8c0766701e5fe6
@@ -336,6 +336,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.2"
+  lemonslice_call:
+    dependency: "direct main"
+    description:
+      path: "packages/lemonslice_call"
+      relative: true
+    source: path
+    version: "0.1.0"
   lints:
     dependency: transitive
     description:
@@ -353,7 +360,7 @@ packages:
     source: hosted
     version: "1.0.1"
   livekit_client:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: livekit_client
       sha256: "5b3c3063417bc2bf31dc6f019276a75bc30b9a9b5235bcd5e6b262de4ccdef45"

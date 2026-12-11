@@ -30,8 +30,8 @@ flutter run
 Tap **Video call**, then **Start call**. A real call uses LemonSlice credits.
 
 ```
-lib/                      the app
-  lemonslice/             the call. Copy this into your app.
+packages/lemonslice_call/ the call, as a package. Your app installs this.
+lib/                      the example app
   call_screen.dart        LemonSliceCall full screen, plus a close button
   api.dart                the backend's URL, and loading settings from it
   main.dart               home screen: one Video call button
@@ -60,32 +60,22 @@ The app loads its part (image, models, pills) from the backend at `GET /api/call
 
 ## 2. Install it into your app
 
-Copy two folders:
-
-- `lib/lemonslice/` into your app's `lib/`. Import only `lemonslice/lemonslice.dart` from it.
-- `backend/lemonslice/` into your backend, for example as `src/lemonslice-server/`. TypeScript, no dependencies, needs the web `fetch`, `Request` and `Response` (Node 18+). It's the same code as the web package's `/server`.
-
-Add the packages:
-
-```bash
-flutter pub add livekit_client flutter_webrtc:1.7.0 just_audio audio_session http cupertino_icons
-```
-
-List the tones and the italic font in `pubspec.yaml`:
+Add the call to your app's `pubspec.yaml`:
 
 ```yaml
-flutter:
-  assets:
-    - lib/lemonslice/assets/ring.m4a
-    - lib/lemonslice/assets/hangup.mp3
-  fonts:
-    - family: LsInterItalic
-      fonts:
-        - asset: lib/lemonslice/assets/fonts/Inter-Italic.ttf
-          style: italic
+dependencies:
+  lemonslice_call:
+    git:
+      url: https://github.com/lemonsliceai/hosted-livekit-flutter.git
+      path: packages/lemonslice_call
+      ref: main
 ```
 
-If the folder sits elsewhere, change these paths and the ones in `lib/lemonslice/ui/sounds.dart`.
+Then run `flutter pub get`. The package brings its own dependencies, tones and font. `ref` is a branch, tag or commit. If you forked this repo, use your fork's URL.
+
+Import only `package:lemonslice_call/lemonslice.dart` from it.
+
+Copy `backend/lemonslice/` into your backend, for example as `src/lemonslice-server/`. TypeScript, no dependencies, needs the web `fetch`, `Request` and `Response` (Node 18+). It's the same code as the web package's `/server`.
 
 In `ios/Runner/Info.plist`:
 
@@ -242,7 +232,7 @@ Any `2xx` acknowledges the event. For `session.usage`, return `{ "terminate": tr
 Give it the whole screen and add a way out. From `lib/call_screen.dart`, trimmed:
 
 ```dart
-import 'lemonslice/lemonslice.dart';
+import 'package:lemonslice_call/lemonslice.dart';
 
 LemonSliceCall(
   key: ValueKey(character.id),
@@ -288,21 +278,35 @@ That's it. You're done.
 
 ## Making it look the way you want
 
+The look lives in the package. To change it, fork this repo, edit `packages/lemonslice_call/` in your fork, and use your fork's URL in step 2.
+
 | Edit | |
 | --- | --- |
-| `lib/lemonslice/ui/theme.dart` | Colors (`LsTheme`), the text size (`lsText`), spacing, fade time, video shape. |
-| `lib/lemonslice/ui/` | Layout, buttons, icons, words on screen. |
-| `lib/lemonslice/assets/` | Ring and hang-up tones. |
-| `lib/lemonslice/core/`, `backend/lemonslice/` | Interface files. No edits necessary. |
+| `packages/lemonslice_call/lib/ui/theme.dart` | Colors (`LsTheme`), the text size (`lsText`), spacing, fade time, video shape. |
+| `packages/lemonslice_call/lib/ui/` | Layout, buttons, icons, words on screen. |
+| `packages/lemonslice_call/assets/` | Ring and hang-up tones. |
+| `packages/lemonslice_call/lib/core/`, `backend/lemonslice/` | Interface files. No edits necessary. |
 
 Two things to keep when editing `ui/`:
 
 - **`handleAudioSessionActivation: false` on the tone players in `sounds.dart`.** Without it the iOS audio session switches off when a tone stops, and the call goes silent both ways on a real phone.
 - **`CallControls` after `MessagePanel`.** The panel covers the screen to catch swipes, so anything under it can't be tapped.
 
+## Getting updates
+
+LemonSlice pushes updates to this repo. To get the latest call in your app:
+
+```bash
+flutter pub upgrade lemonslice_call
+```
+
+If `ref` is a tag or commit, change it first. If you use a fork, pull this repo's `main` into it first.
+
+Then copy `backend/lemonslice/` into your backend again, as in step 2.
+
 ## Moderation
 
-`lib/lemonslice/moderation.dart` provides hooks for real-time moderation of user and agent speech:
+`packages/lemonslice_call/lib/moderation.dart` provides hooks for real-time moderation of user and agent speech:
 
 - `onUserTranscript(transcript, sessionId)`
 - `onAgentTranscript(transcript, sessionId)`

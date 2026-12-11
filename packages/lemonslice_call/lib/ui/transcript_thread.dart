@@ -128,7 +128,12 @@ class _ActionLine extends StatelessWidget {
     return Text(
       text,
       textAlign: TextAlign.center,
-      style: lsText.copyWith(color: LsTheme.fgMuted, fontFamily: 'LsInterItalic', fontStyle: FontStyle.italic),
+      style: lsText.copyWith(
+        color: LsTheme.fgMuted,
+        fontFamily: 'LsInterItalic',
+        package: 'lemonslice_call',
+        fontStyle: FontStyle.italic,
+      ),
     );
   }
 }

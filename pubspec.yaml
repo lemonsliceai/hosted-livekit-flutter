@@ -8,14 +8,13 @@ environment:
   flutter: ">=3.38.0"
 
 dependencies:
-  audio_session: ^0.2.4
   cupertino_icons: ^1.0.9
   flutter:
     sdk: flutter
-  flutter_webrtc: 1.7.0
   http: ^1.6.0
-  just_audio: ^0.10.6
-  livekit_client: ^2.15.0
+  # The call. Your own app installs it with a git dependency instead: see README step 2.
+  lemonslice_call:
+    path: packages/lemonslice_call
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -23,13 +22,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # The ring and hang-up tones. Keep these with the lemonslice folder when you copy it.
-  assets:
-    - lib/lemonslice/assets/ring.m4a
-    - lib/lemonslice/assets/hangup.mp3
-  # Inter Italic, for narrated actions in the transcript. Keep it with the lemonslice folder too.
-  fonts:
-    - family: LsInterItalic
-      fonts:
-        - asset: lib/lemonslice/assets/fonts/Inter-Italic.ttf
-          style: italic
