@@ -211,7 +211,9 @@ export const startCall = createRoomHandler({
 export const avatarVariant = createAvatarVariantHandler({ apiKey, lemonSliceUrl, authorize });
 ```
 
-Mount both as `POST` routes under the same path, for example `/api/lemonslice/start-call` and `/api/lemonslice/avatar-variant`. The app is only given `startCallUrl`; it gets the other URL by swapping the final `start-call` for `avatar-variant`. If your route lives somewhere else, pass `avatarVariantUrl` to `LemonSliceCall`.
+Mount both as `POST` routes. This example mounts them next to each other, at `/api/lemonslice/start-call` and `/api/lemonslice/avatar-variant`.
+
+**Heads up when porting:** `LemonSliceCall` is only given `startCallUrl`. By default it finds the avatar-variant route by swapping the final `start-call` in that URL for `avatar-variant`. So in your backend, either mount the two routes next to each other the same way, or pass the route's full URL to `LemonSliceCall` as `avatarVariantUrl`.
 
 Each handler takes a web `Request` and returns a web `Response`:
 
@@ -264,10 +266,46 @@ If `webhookUrl` is set (it must be `https://`), LemonSlice POSTs JSON to it for 
 
 | Event | When |
 | --- | --- |
-| `session.usage` | Every 60 seconds, with `session_id` and `credits_used_total` |
-| `session.ended` | Once, with `credits_used_total` and `full_transcript` |
+| `session.usage` | Every 60 seconds |
+| `session.ended` | Once, when the session ends |
+
+Each event carries the `session_id` returned when the call started, so you can match it to your user.
+
+**What we POST**
+
+```jsonc
+// session.usage
+{
+  "event": "session.usage",
+  "session_id": "0f4c1a9e-5b77-4d21-9d0e-8c3b1f2a6e55",
+  "credits_used_total": 12.5,
+  "total_billable_duration_sec": 76.4,
+  "occurred_at": "2026-10-15T18:03:21.512165+00:00"
+}
+
+// session.ended
+{
+  "event": "session.ended",
+  "session_id": "0f4c1a9e-5b77-4d21-9d0e-8c3b1f2a6e55",
+  "credits_used_total": 41.75,
+  "total_billable_duration_sec": 254.2,
+  "full_transcript": [
+    { "role": "user",   "text": "Hey, what can you do?",      "occurred_at": "2026-10-15T18:02:05.118431+00:00" },
+    { "role": "avatar", "text": "I can walk you through it.", "occurred_at": "2026-10-15T18:02:07.904772+00:00" }
+  ]
+}
+```
+
+**What we expect back**
 
 Any `2xx` acknowledges the event. For `session.usage`, return `{ "terminate": true }` to end the call right away — useful for cutting a visitor off at your own credit limit.
+
+| Event | Timeout | If you don't ack |
+| --- | --- | --- |
+| `session.usage` | 10s | Failed messages will be skipped |
+| `session.ended` | 20s | Will arrive at least once |
+
+No webhooks are sent for Voice only calls yet.
 
 ## 5. Render it
 
