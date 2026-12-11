@@ -4,6 +4,8 @@ A Flutter widget that puts a talking LemonSlice avatar in your iOS app.
 
 This repo exposes both the Roleplay and FaceTime experiences.
 
+Building for the web instead? Use [hosted-livekit-ui](https://github.com/lemonsliceai/hosted-livekit-ui), the web version of this call. This repo's setup is modeled on it.
+
 ```
 LemonSliceCall  ──▶  your /start-call route  ──▶  LemonSlice
 ```
@@ -111,6 +113,15 @@ In `ios/Podfile`, set `platform :ios, '15.0'` or higher. The layout is portrait 
 
 ## 3. Set your key — server side only
 
+Keys go in a `.env` file on your backend. In the example, copy `backend/.env.example` to `backend/.env` and fill in `LEMONSLICE_API_KEY`:
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+The values:
+
 ```bash
 LEMONSLICE_API_KEY=sk_lemon_...
 
@@ -129,7 +140,7 @@ LEMONSLICE_API_KEY=sk_lemon_...
 # LEMONSLICE_AVATAR_VARIANT_URL=
 ```
 
-Only the key is required. The example backend reads all of these from `backend/.env`.
+Only the key is required. Git ignores `backend/.env`; keep it that way in your own backend.
 
 Never put the key in the app, in a `--dart-define`, or in git.
 

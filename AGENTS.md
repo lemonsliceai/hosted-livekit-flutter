@@ -30,6 +30,7 @@ Two parts are the ones most often left undone: a LemonSlice API key set on the b
 ## Commands
 
 ```sh
+(cd backend && cp .env.example .env)   # once, then fill in LEMONSLICE_API_KEY
 (cd backend && npm run dev)      # the backend, on port 4001 (installs itself)
 flutter run                      # simulator or a connected phone (runs pub get and pod install)
 flutter analyze
