@@ -75,8 +75,9 @@ class LemonSliceCall extends StatefulWidget {
   /// only when that crop is not ready yet. Set false to skip crop prep.
   final bool avatarVariants;
 
-  /// Sent to the start-call route as `supports_vp9`. Leave it off unless your devices decode VP9 well.
-  final bool supportsVp9;
+  /// Sent to the start-call route as `supports_vp9`. Off by default. `null` asks the device whether its
+  /// WebRTC decodes VP9, as the web package does. iPhones decode it in software, so test on a phone first.
+  final bool? supportsVp9;
 
   @override
   State<LemonSliceCall> createState() => _LemonSliceCallState();

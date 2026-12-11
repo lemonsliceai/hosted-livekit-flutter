@@ -68,7 +68,7 @@ Copy two folders:
 Add the packages:
 
 ```bash
-flutter pub add livekit_client just_audio audio_session http cupertino_icons
+flutter pub add livekit_client flutter_webrtc:1.7.0 just_audio audio_session http cupertino_icons
 ```
 
 List the tones and the italic font in `pubspec.yaml`:
@@ -278,7 +278,7 @@ LemonSliceCall(
 | `suggestions` | Optional. Roleplay only. Pills above the message field; omit for none. `Suggestion(label, chatMessage:, turns:, sticky:, image:, prompt:)`: `chatMessage` is sent in place of the label; `turns` hides the pill after that many visitor messages; `sticky` keeps an action pill after a tap; `image` makes it a scene change ending on that public `https://` image; `prompt` replaces the default scene clip prompt. `Suggestion.fromJson` reads the web package's `{ label, chatMessage?, turns?, sticky?, image?, roleplayPrompt? }`. |
 | `avatarVariants` | Optional. Re-frames the portrait for the video model, once per image, then cached. On by default; `false` uses the image as is. |
 | `avatarVariantUrl` | Optional. Your avatar-variant route, if it isn't next to `startCallUrl`. |
-| `supportsVp9` | Optional. Sent as `supports_vp9`. Off by default. |
+| `supportsVp9` | Optional. Sent as `supports_vp9`. Off by default. `null` asks the device whether it can decode VP9, as the web package does. iPhones decode VP9 in software, so compare on a real phone before turning it on. |
 | `onStarted` | Optional. Called when **Start call** is pressed. |
 | `onEnded` | Optional. Called when the call ends, and when it fails to start. |
 

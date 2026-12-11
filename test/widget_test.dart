@@ -209,6 +209,22 @@ void main() {
       expect(bodies[1].keys, isNot(contains('voice_pipeline')));
       expect(bodies[1].keys, isNot(contains('subtitles_translate_to')));
       expect(bodies[1].keys, isNot(contains('reply_language')));
+      expect(bodies[0]['supports_vp9'], isFalse);
+    });
+
+    test('supportsVp9: null asks the device, and says no when it cannot ask', () async {
+      final bodies = <Map<String, dynamic>>[];
+      final client = MockClient((request) async {
+        bodies.add(jsonDecode(request.body) as Map<String, dynamic>);
+        return http.Response(jsonEncode({'token': 't', 'room_url': 'wss://example'}), 200);
+      });
+      for (final supportsVp9 in [true, null]) {
+        final request = RoomRequest(startCallUrl: 'http://localhost/start-call', supportsVp9: supportsVp9);
+        await http.runWithClient(() => createRoom(request, const StartCallOptions()), () => client);
+      }
+      expect(bodies[0]['supports_vp9'], isTrue);
+      // Tests have no WebRTC plugin, so asking the device fails and falls back to VP8.
+      expect(bodies[1]['supports_vp9'], isFalse);
     });
   });
 

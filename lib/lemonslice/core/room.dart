@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter_webrtc/flutter_webrtc.dart' show getRtpReceiverCapabilities;
 import 'package:http/http.dart' as http;
 
 import 'voice_pipelines.dart';
@@ -66,8 +67,20 @@ class RoomRequest {
   /// Sent with every request to your backend. A phone has no cookies, so auth goes here.
   final RequestHeaders? headers;
 
-  /// Sent to the room as `supports_vp9`. Off by default.
-  final bool supportsVp9;
+  /// Sent to the room as `supports_vp9`. Off by default. `null` asks the device, as the web package
+  /// does with livekit-client's `supportsVP9()`.
+  final bool? supportsVp9;
+}
+
+/// Whether this device's WebRTC can decode VP9: the phone's version of livekit-client's `supportsVP9()`.
+/// Decoding is not the same as decoding well: iPhones decode VP9 in software.
+Future<bool> deviceDecodesVp9() async {
+  try {
+    final capabilities = await getRtpReceiverCapabilities('video');
+    return capabilities.codecs?.any((codec) => codec.mimeType.toLowerCase() == 'video/vp9') ?? false;
+  } catch (_) {
+    return false;
+  }
 }
 
 Future<Map<String, String>> resolveHeaders(RequestHeaders? headers) async {
@@ -112,7 +125,7 @@ Future<RoomConnection> createRoom(RoomRequest request, StartCallOptions options,
   final client = token.client();
   try {
     final body = <String, Object>{
-      'supports_vp9': request.supportsVp9,
+      'supports_vp9': request.supportsVp9 ?? await deviceDecodesVp9(),
       if (options.voiceId != null && options.voiceId!.isNotEmpty) 'voice_id': options.voiceId!,
       if (options.model != null && options.model!.isNotEmpty) 'model': options.model!,
       if (options.agentImageUrl != null && options.agentImageUrl!.isNotEmpty)
