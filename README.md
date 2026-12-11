@@ -267,7 +267,7 @@ An avatar variant is a re-framed copy of your avatar image, made so the avatar s
 - **Instant after that.** Every later call with the same image fetches the stored variants right away, for every visitor.
 - **In the background.** The app requests them when the pre-call screen opens, not when **Start call** is pressed. If a variant isn't ready yet, **Start call** waits for it.
 
-Because that first request takes around 20–30 seconds, make sure the `avatar-variant` route isn't cut off sooner. On Vercel, `export const maxDuration = 60;` in its route file.
+Because that first request takes around 20–30 seconds, make sure the `avatar-variant` route isn't cut off sooner. On Vercel, `export const maxDuration = 300;` in its route file.
 
 To skip variants and send the image as is, pass `avatarVariants: false` to `LemonSliceCall`.
 
