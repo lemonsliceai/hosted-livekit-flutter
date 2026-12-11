@@ -33,26 +33,24 @@ Tap **Video call**, then **Start call**. A real call uses LemonSlice credits.
 lib/                      the app
   lemonslice/             the call. Copy this into your app.
   call_screen.dart        LemonSliceCall full screen, plus a close button
-  call_config.dart        what the call screen shows: image, model menu, pills, backend URL
+  api.dart                the backend's URL, and loading settings from it
   main.dart               home screen: one Video call button
   preview.dart            the in-call screen with made-up data
 backend/                  the backend
   lemonslice/             the route handlers. Copy this into your backend.
   main.ts                 a small Node server that mounts them
-  call-config.ts          the agent: image, voice, prompt, settings
+  call-config.ts          every setting
   .env                    LEMONSLICE_API_KEY
 ```
 
-To customize the agent, edit `backend/call-config.ts` and restart the backend:
+To customize the call, edit `backend/call-config.ts`, restart the backend, and press `R` in `flutter run`:
 
 - `AGENT_IMAGE_URL`, `VOICE_ID`, `CHARACTER_PROMPT`: the avatar's image, voice and character.
 - `AGENT_OVERRIDES`: settings for the agent. That's the voice pipeline (speech to text, LLM, text to speech, or realtime), the language the agent replies in, and transcript translation. It also holds the roleplay prompts that trigger and describe actions.
+- `MODELS`: the video model menu.
+- `SUGGESTIONS`: the action pills on the video.
 
-To customize the call screen, edit `lib/call_config.dart` and press `R` in `flutter run`:
-
-- `agentImageUrl`: the portrait. Keep it the same as `AGENT_IMAGE_URL`.
-- `models`: the video model menu.
-- `suggestions`: the action pills on the video.
+The app loads its part (image, models, pills) from the backend at `GET /api/call-config`, because a Flutter app can't import a TypeScript file. Your own app won't need that route.
 
 **On a real phone,** point the app at your Mac: `flutter run --dart-define=LEMONSLICE_URL=http://<your Mac's address>:4001`. Test sound on a phone; the simulator hides audio problems.
 

@@ -16,6 +16,7 @@ import 'package:hosted_livekit_flutter/lemonslice/ui/call_stage.dart';
 import 'package:hosted_livekit_flutter/lemonslice/ui/floating_lines.dart';
 import 'package:hosted_livekit_flutter/lemonslice/ui/lemon_slice_call.dart';
 import 'package:hosted_livekit_flutter/lemonslice/ui/transcript_thread.dart';
+import 'package:hosted_livekit_flutter/api.dart';
 import 'package:hosted_livekit_flutter/main.dart';
 import 'package:hosted_livekit_flutter/preview.dart';
 
@@ -225,11 +226,47 @@ void main() {
     expect(find.descendant(of: find.byType(CallStage), matching: find.byType(ClipOval)), findsOneWidget);
   });
 
+  // What GET /api/call-config sends: backend/call-config.ts as JSON.
+  final sampleConfig = <String, dynamic>{
+    'agentImageUrl': 'https://example.com/june.png',
+    'models': [
+      'roleplay',
+      {'model': 'premium', 'description': 'Lifelike'},
+      'voice',
+      'nope',
+    ],
+    'suggestions': [
+      {'label': 'Hug your pet cat.', 'chatMessage': 'Hug your pet cat. Snuggle him close.'},
+      {'label': 'Wave', 'sticky': true, 'turns': 3},
+      {'label': 'Beach', 'image': 'https://example.com/beach.jpg', 'roleplayPrompt': 'Walk to the sea.'},
+      {'label': ''},
+    ],
+  };
+
+  group('call config', () {
+    test("reads backend/call-config.ts as the web package's shapes", () {
+      final config = CallConfig.fromJson(sampleConfig);
+      expect(config.agentImageUrl, 'https://example.com/june.png');
+      expect(config.models.map((option) => option.model), [
+        LemonSliceVideoModel.roleplay,
+        LemonSliceVideoModel.premium,
+        LemonSliceVideoModel.voice,
+      ]);
+      expect(config.models[1].description, 'Lifelike');
+      expect(config.suggestions.map((pill) => pill.label), ['Hug your pet cat.', 'Wave', 'Beach']);
+      expect(config.suggestions[0].message, 'Hug your pet cat. Snuggle him close.');
+      expect(config.suggestions[1].message, 'Wave');
+      expect(config.suggestions[1].sticky, isTrue);
+      expect(config.suggestions[1].turns, 3);
+      expect(config.suggestions[2].prompt, 'Walk to the sea.');
+    });
+  });
+
   testWidgets('Video call opens the call, and its close button comes back', (tester) async {
     tester.view.physicalSize = const Size(1206, 2622);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: Home()));
+    await tester.pumpWidget(MaterialApp(home: Home(loadConfig: () async => CallConfig.fromJson(sampleConfig))));
     await tester.pump();
     await tester.tap(find.text('Video call'));
     await tester.pumpAndSettle();
@@ -240,6 +277,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LemonSliceCall), findsNothing);
     expect(find.text('Video call'), findsOneWidget);
+  });
+
+  testWidgets('without the backend, the home screen says so and tries again', (tester) async {
+    var attempts = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Home(
+          loadConfig: () async {
+            attempts++;
+            throw Exception('Connection refused');
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.textContaining('Could not reach the backend'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+    expect(attempts, 2);
   });
 
   testWidgets('the start screen offers voice, model and Start call', (tester) async {

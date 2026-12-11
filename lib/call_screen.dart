@@ -6,16 +6,18 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/cupertino.dart';
 
-import 'call_config.dart';
+import 'api.dart';
 import 'lemonslice/lemonslice.dart';
 
 /// The call. `LemonSliceCall` gets the whole screen, and the app adds only a way back out.
-/// What it shows is set in `call_config.dart`.
+/// Everything it shows comes from `backend/call-config.ts`, through `CallConfig`.
 ///
 /// The close button shows before a call and after one. During a call it steps aside, because
 /// the call's own controls sit in that corner and hanging up is how the visitor leaves.
 class CallScreen extends StatefulWidget {
-  const CallScreen({super.key, required this.onClose});
+  const CallScreen({super.key, required this.config, required this.onClose});
+
+  final CallConfig config;
 
   final VoidCallback onClose;
 
@@ -29,6 +31,7 @@ class _CallScreenState extends State<CallScreen> {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
+    final config = widget.config;
     return ColoredBox(
       color: const Color(0xFF0A0A0A),
       child: Stack(
@@ -38,9 +41,9 @@ class _CallScreenState extends State<CallScreen> {
             startCallUrl: startCallUrl,
             // In your app, send the user's session to your backend. The example backend checks nothing.
             // headers: () async => {'Authorization': 'Bearer ${await getToken()}'},
-            agentImageUrl: agentImageUrl,
-            models: models,
-            suggestions: suggestions,
+            agentImageUrl: config.agentImageUrl,
+            models: config.models,
+            suggestions: config.suggestions,
             onStarted: () => setState(() => _inCall = true),
             // Also runs when a call fails to start. The start screen then shows why, so stay on it.
             onEnded: () => setState(() => _inCall = false),

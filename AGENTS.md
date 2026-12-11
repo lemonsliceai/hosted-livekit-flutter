@@ -4,7 +4,7 @@ This repo is one working reference: a Flutter (iOS) app and its backend.
 
 - `lib/` is the app. The call is `lib/lemonslice/`: a full-screen video call with a LemonSlice avatar.
 - `backend/` is the backend. It holds the LemonSlice API key and serves the routes the call needs. The handlers are
-  in `backend/lemonslice/`; `backend/main.ts` mounts them; `backend/call-config.ts` sets up the agent.
+  in `backend/lemonslice/`; `backend/main.ts` mounts them; `backend/call-config.ts` is every setting.
 
 It is the Flutter port of `hosted-livekit-expo`. When a feature lands in one, it belongs in the other.
 
@@ -20,12 +20,12 @@ Two parts are the ones most often left undone: a LemonSlice API key set on the b
 
 - **A real call costs money.** Tapping "Start call" uses LemonSlice credits. Do not start calls to test unless the user said you may. To look at the in-call screen, use the preview (`--dart-define=LEMONSLICE_PREVIEW=...`) described in [`README.md`](README.md).
 - **The API key stays on the server.** It lives in `backend/.env`, which git ignores. Never put a LemonSlice key in the app, in a `--dart-define`, or in git.
-- **Two settings files, split by who uses them.** The agent (image, voice, prompt, `AGENT_OVERRIDES`) in `backend/call-config.ts`; the call screen (image, model menu, pills, backend URL) in `lib/call_config.dart`. Routes are mounted in `backend/main.ts`.
+- **Settings go in `backend/call-config.ts`.** Routes are mounted in `backend/main.ts`.
 - **Voice and personality are set on the server too.** The app sends a portrait, and a voice only when the visitor picks one other than Suggested.
 - **Do not edit `lib/lemonslice/core/` or `backend/lemonslice/`** unless the LemonSlice protocol changed. They mirror the web repo (`backend/lemonslice/` is its `src/server/` plus `src/core/voicePipelines.ts`).
 - **Keep `handleAudioSessionActivation: false` on the tone players.** See "Making it look the way you want".
 - **Keep `lib/lemonslice/` self-contained.** It must not import from outside itself. Outside code imports `lemonslice/lemonslice.dart` only; `preview.dart` is the one exception, because it draws the internal `CallView`.
-- **Keep the example plain.** It is laid out like the web example: a **Video call** button and `call_screen.dart`. Put a new setting in whichever config file uses it, never in a third.
+- **Keep the example plain, with one config.** It is laid out like the web example: a **Video call** button, `call_screen.dart`, and `backend/call-config.ts` for every setting. The app loads its part from `GET /api/call-config`. Put a new setting in `call-config.ts` (and that route), never in a second file.
 - **Keep the docs true.** If you change behavior, props or setup steps, update `README.md` in the same change.
 
 ## Commands

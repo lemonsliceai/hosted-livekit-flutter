@@ -67,4 +67,3 @@ Written at the end of the chat that made this port, for whoever picks it up next
 - `server/` moved to `backend/lemonslice/`, and `lib/backend.dart` was renamed `lib/api.dart`.
 - The Debug menu (`voicePipelinePicker`, `ui/voice_pipeline_debug.dart`, `VOICE_PIPELINE_PICKER`) is removed from the Flutter app. The pipeline and languages are set only in `backend/call-config.ts`.
 - `lib/lemonslice/README.md` was merged into the root `README.md`, laid out like hosted-livekit-ui's. Built and launched on the iOS simulator (iPhone 17 Pro, Flutter 3.50.1); no real call yet.
-- `GET /api/call-config` is gone. The call screen's settings (image, models, pills, backend URL) are in `lib/call_config.dart` (was `lib/api.dart`); the agent's stay in `backend/call-config.ts`. The app opens without the backend.
