@@ -3,7 +3,7 @@
 //
 //   cd backend && npm install && npm run dev
 //
-// Settings: the key in `.env` (copy `.env.example`), the character in `call-config.ts`.
+// Settings: the key in `.env` (copy `.env.example`), everything else in `call-config.ts`.
 
 import { createServer } from "node:http";
 import { createAvatarVariantHandler, createRoomHandler } from "../server/index";
@@ -11,7 +11,9 @@ import {
   AGENT_IMAGE_URL,
   AGENT_OVERRIDES,
   CHARACTER_PROMPT,
+  MODELS,
   REPLY_LANGUAGE,
+  SUGGESTIONS,
   TRANSLATE_TO,
   VOICE_ID,
   VOICE_PIPELINE,
@@ -20,8 +22,21 @@ import {
 const apiKey = process.env.LEMONSLICE_API_KEY ?? "";
 const lemonSliceUrl = process.env.LEMONSLICE_API_URL || "https://lemonslice.com/api/liveai/rooms";
 const port = Number(process.env.PORT || 4001);
+const voicePipelinePicker = process.env.VOICE_PIPELINE_PICKER === "1";
 
 const routes: Record<string, (request: Request) => Promise<Response>> = {
+  // The app's part of call-config.ts: what the web example's page imports from it. Example
+  // only; in your app these come from wherever your characters live.
+  "/api/call-config": async () =>
+    Response.json({
+      agentImageUrl: AGENT_IMAGE_URL,
+      models: MODELS,
+      suggestions: SUGGESTIONS,
+      voicePipelinePicker,
+      voicePipeline: VOICE_PIPELINE,
+      translateTo: TRANSLATE_TO,
+      replyLanguage: REPLY_LANGUAGE,
+    }),
   "/api/lemonslice/start-call": createRoomHandler({
     apiKey,
     lemonSliceUrl,
@@ -37,7 +52,7 @@ const routes: Record<string, (request: Request) => Promise<Response>> = {
     webhookUrl: process.env.WEBHOOK_URL,
     livekitAgentNameOverride: process.env.LEMONSLICE_LIVEKIT_AGENT_NAME,
     // Debug: accept the app's voice pipeline pick (its Debug menu).
-    allowVoicePipelinePick: process.env.VOICE_PIPELINE_PICKER === "1",
+    allowVoicePipelinePick: voicePipelinePicker,
     // Check your own user session here before letting a visitor start a call:
     // authorize: async (request) => { if (!(await getUser(request))) return new Response(null, { status: 401 }); },
   }),

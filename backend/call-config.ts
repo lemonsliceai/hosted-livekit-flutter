@@ -1,7 +1,8 @@
 import type { AgentOverrides, VoicePipeline } from "../server/index";
 
-// Update this file to customize the session: her voice, personality and voice pipeline.
-// The app's side (image shown before the call, models, pills) is lib/call_config.dart.
+// Update this file to customize the session (including agent image, dialogue prompt, etc).
+// The backend uses all of it; the app loads its part (image, models, pills, Debug menu start)
+// from GET /api/call-config, so this is the only config.
 
 // Public PNG/JPG of the character, used as the reference image for the video.
 export const AGENT_IMAGE_URL =
@@ -37,8 +38,8 @@ export const AGENT_OVERRIDES: AgentOverrides = {
 };
 
 // Voice pipeline for every call. Models must be from VOICE_PIPELINE_MODELS
-// (in ../server/voicePipelines.ts). The app's Debug menu starts on
-// lib/call_config.dart's voicePipeline, so keep the two the same.
+// (in ../server/voicePipelines.ts). With the Debug picker on, the picker starts
+// on this and sends whatever it shows.
 export const VOICE_PIPELINE: VoicePipeline = {
   type: "cascaded", // speech to text, then LLM, then text to speech
   stt: { model: "assemblyai/assemblyai-stt-3-7-realtime-agent" }, // detects the visitor's language
@@ -65,3 +66,27 @@ export const REPLY_LANGUAGE = "auto";
 // "ja", "en", "zh-Hans", "zh-Hant", "ko", "es", "pt", "id", "vi", "th", "ru", "my", "fil"
 export const TRANSLATE_TO = "";
 // export const TRANSLATE_TO = "ja";
+
+// Video model menu, in order; the first is selected by default. The ids stay "premium" and
+// "standard"; the app displays them as FaceTime and FaceTime Lite. Roleplay has to be listed to be
+// offered. For a subtitle, use { model: "roleplay", description: "..." } instead.
+// "voice" is voice only: no avatar video, the image in a circle.
+export const MODELS: (string | { model: string; label?: string; description?: string })[] = [
+  "roleplay",
+  "premium",
+  "standard",
+  "voice",
+];
+
+// Roleplay only. Suggestions for actions. Empty shows none.
+// { label, chatMessage?, turns?, sticky?, image?, roleplayPrompt? }: `label` is on the pill and
+// is sent as a chat message unless `chatMessage` is set. Then, `chatMessage` is sent instead.
+// `turns` hides the pill after that many visitor messages (omit to keep it for the call).
+// `sticky` keeps an action pill after a tap so it can be tapped again (by default it leaves).
+// `image` makes it a scene change: the action ends on that public https image, which stays as
+// her reference. `roleplayPrompt` replaces the default scene clip prompt (scene pills only).
+export const SUGGESTIONS = [
+  { label: "Hug your pet cat.", chatMessage: "Hug your pet cat. Snuggle him close to your chest, and give him a kiss on the head." },
+  { label: "Show me a dance move.", chatMessage: "Show me a dance move. Give me something playful with a twirl." },
+  { label: "Give me a rose please.", chatMessage: "Give me a rose please. I will take the rose from your hand." },
+];

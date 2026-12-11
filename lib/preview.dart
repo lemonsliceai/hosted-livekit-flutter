@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'call_config.dart' as config;
+import 'lemonslice/core/suggestions.dart';
 import 'lemonslice/core/transcript.dart';
 import 'lemonslice/core/voice_pipelines.dart';
 import 'lemonslice/ui/call_controls.dart';
@@ -8,6 +8,15 @@ import 'lemonslice/ui/call_view.dart';
 import 'lemonslice/ui/message_panel.dart';
 import 'lemonslice/ui/pickers.dart';
 import 'lemonslice/ui/voice_pipeline_debug.dart';
+
+const _imageUrl =
+    'https://6ammc3n5zzf5ljnz.public.blob.vercel-storage.com/inf2-image-uploads/image-GWtrBABzAKQUQW1END8bNe8ohJwkvQ.png';
+
+const _pills = [
+  Suggestion('Hug your pet cat.'),
+  Suggestion('Show me a dance move.'),
+  Suggestion('Give me a rose please.'),
+];
 
 const _conversation = [
   TranscriptMessage(
@@ -117,13 +126,13 @@ class _PreviewState extends State<Preview> {
     return ColoredBox(
       color: const Color(0xFF0A0A0A),
       child: CallView(
-        imageUrl: config.agentImageUrl,
+        imageUrl: _imageUrl,
         avatarTrack: null,
         voiceOnly: _flags.contains('voiceonly'),
         live: !_flags.contains('ringing'),
         mic: _muted ? MicState.off : MicState.on,
         messages: _messages,
-        pills: _flags.contains('nopills') ? const [] : config.suggestions,
+        pills: _flags.contains('nopills') ? const [] : _pills,
         idleSeconds: _flags.contains('idle') ? 12 : null,
         startPanel: start,
         onToggleMic: () => setState(() => _muted = !_muted),

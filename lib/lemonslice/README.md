@@ -4,7 +4,7 @@ A full-screen video call with a LemonSlice avatar, as one Flutter widget: `Lemon
 
 It is the Flutter counterpart of `hosted-livekit-expo`'s `src/lemonslice/`, and it talks to the same backend routes. The logic in `core/` is a line-by-line port; the look in `ui/` follows the Expo app, drawn with Flutter widgets.
 
-**If you are a coding agent adding this to an app:** read "Before you start", do "Part 1" and "Part 2" in order, then run "Check it worked". The repo around this folder is a working example: its `lib/call_screen.dart`, `lib/call_config.dart`, `ios/Runner/Info.plist` and `pubspec.yaml` show each step done.
+**If you are a coding agent adding this to an app:** read "Before you start", do "Part 1" and "Part 2" in order, then run "Check it worked". The repo around this folder is a working example: its `lib/call_screen.dart`, `ios/Runner/Info.plist` and `pubspec.yaml` show each step done.
 
 ## Requirements
 
@@ -352,14 +352,16 @@ The start screen has a **Voice** button beside the video model menu. It opens a 
 
 ### Suggestion pills
 
-Tapping a pill sends its label as the visitor's message, and the pill leaves for the rest of the call. If the message fails to send, the pill comes back.
+Tapping a pill sends its message, and an action pill leaves for the rest of the call unless it is `sticky`. Scene pills stay; the one for the image she is on is hidden. If the message fails to send, the pill comes back. The fields are the web package's, and `Suggestion.fromJson` reads its `{ label, chatMessage?, turns?, sticky?, image?, roleplayPrompt? }`.
 
 | Field | What it does |
 | --- | --- |
-| `label` | Shown on the pill, and sent as the visitor's message when tapped. |
+| `label` | Shown on the pill, and sent as the visitor's message when tapped unless `chatMessage` is set. |
+| `chatMessage` | Sent in place of the label. |
+| `sticky` | Keeps an action pill after a tap, so it can be tapped again. |
 | `turns` | Also hide the pill after this many visitor messages, tapped or not. Leave it out to keep the pill until it is tapped. |
 | `image` | Makes it a scene change. She moves to this image, which must be a public https URL. |
-| `prompt` | Scene pills only. Describes the change, replacing the default description. |
+| `prompt` | Scene pills only. Describes the change, replacing the default description. `roleplayPrompt` in JSON. |
 
 ## What the app sends
 

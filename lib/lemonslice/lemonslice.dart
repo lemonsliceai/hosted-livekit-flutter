@@ -6,6 +6,7 @@ export 'core/room.dart' show RequestHeaders;
 export 'core/suggestions.dart' show Suggestion;
 export 'core/voice_pipelines.dart'
     show
+        parseVoicePipeline,
         CascadedPipeline,
         RealtimePipeline,
         VoicePipeline,

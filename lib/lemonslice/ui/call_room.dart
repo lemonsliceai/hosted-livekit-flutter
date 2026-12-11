@@ -171,12 +171,14 @@ class _CallRoomState extends State<CallRoom> {
   }
 
   Future<void> _select(Suggestion pill) async {
-    setState(() => _used.add(pill.label));
+    // A tapped action pill leaves unless sticky. Scene pills stay; the one for the image she is on is hidden.
+    final leaves = !pill.sticky && pill.image == null;
+    if (leaves) setState(() => _used.add(pill.label));
     try {
       // The request first, then the line it announces. One action at a time on the agent:
       // tapped during another action, this is answered, not done.
       await requestScene(_room, pill);
-      await _transcript.send(pill.label.trim());
+      await _transcript.send(pill.message);
     } catch (_) {
       // It was not sent, so the pill comes back to be tapped again.
       if (mounted) setState(() => _used.remove(pill.label));

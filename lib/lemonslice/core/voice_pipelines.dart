@@ -144,3 +144,19 @@ VoicePipeline defaultPipeline(VoicePipelineType type) => switch (type) {
 
 /// What a call runs on when no pipeline is sent.
 final VoicePipeline defaultVoicePipeline = defaultPipeline(VoicePipelineType.cascaded);
+
+/// The server's `VoicePipeline` JSON, as `toJson` writes it. Null if it is not one.
+VoicePipeline? parseVoicePipeline(Object? json) {
+  if (json is! Map) return null;
+  String? model(Object? value) => value is String && value.trim().isNotEmpty ? value.trim() : null;
+  String? stage(Object? value) => value is Map ? model(value['model']) : null;
+  switch (json['type']) {
+    case 'realtime':
+      final id = model(json['model']);
+      return id == null ? null : RealtimePipeline(model: id);
+    case 'cascaded':
+      final stt = stage(json['stt']), llm = stage(json['llm']), tts = stage(json['tts']);
+      return stt == null || llm == null || tts == null ? null : CascadedPipeline(stt: stt, llm: llm, tts: tts);
+  }
+  return null;
+}

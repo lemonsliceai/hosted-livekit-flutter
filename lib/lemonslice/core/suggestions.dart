@@ -14,14 +14,41 @@ const _sceneImageTopic = 'ls.scene-image';
 /// App → worker: a scene pill was tapped. Sent just before the pill's text goes as a typed line.
 const _sceneRequestTopic = 'ls.scene-request';
 
-/// A pill over the call. Tapping one sends its label as the visitor's line; if another action is
-/// already in flight, she answers it but does not perform it.
+/// A pill over the call. Tapping one sends its label (or `chatMessage`) as the visitor's line; if
+/// another action is already in flight, she answers it but does not perform it.
 @immutable
 class Suggestion {
-  const Suggestion(this.label, {this.turns, this.image, this.prompt});
+  const Suggestion(this.label, {this.chatMessage, this.turns, this.sticky = false, this.image, this.prompt});
 
-  /// Shown on the pill and sent as the visitor's line.
+  /// The web package's `{ label, chatMessage?, turns?, sticky?, image?, roleplayPrompt? }`.
+  /// Null if it has no label.
+  static Suggestion? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final label = json['label'];
+    if (label is! String || label.trim().isEmpty) return null;
+    String? text(Object? value) => value is String && value.trim().isNotEmpty ? value : null;
+    final turns = json['turns'];
+    return Suggestion(
+      label,
+      chatMessage: text(json['chatMessage']),
+      turns: turns is num ? turns.toInt() : null,
+      sticky: json['sticky'] == true,
+      image: text(json['image']),
+      prompt: text(json['roleplayPrompt']) ?? text(json['prompt']),
+    );
+  }
+
+  /// Shown on the pill. Sent as the visitor's line unless `chatMessage` is set.
   final String label;
+
+  /// Sent in place of the label.
+  final String? chatMessage;
+
+  /// Keeps an action pill after a tap, so it can be tapped again. By default it leaves.
+  final bool sticky;
+
+  /// The line a tap sends.
+  String get message => chatMessage?.trim().isNotEmpty == true ? chatMessage!.trim() : label.trim();
 
   /// Hide after this many visitor messages (spoken, typed, or a tapped pill). Null keeps it for the call.
   final int? turns;
@@ -44,14 +71,14 @@ List<Suggestion> visiblePills(List<Suggestion> suggestions, int visitorTurns, St
     )
     .toList();
 
-/// Tell the agent a scene pill was tapped. Send the pill's label as a typed line right after:
+/// Tell the agent a scene pill was tapped. Send the pill's message as a typed line right after:
 /// both ride the same reliable channel, so the request lands first.
 Future<void> requestScene(Room room, Suggestion pill) async {
   final image = pill.image;
   if (image == null) return;
   final request = {
     'type': 'scene',
-    'text': pill.label.trim(),
+    'text': pill.message,
     'image': image,
     if (pill.prompt != null) 'prompt': pill.prompt,
   };

@@ -2,7 +2,7 @@
 
 The hosted LemonSlice call from `hosted-livekit-expo`, rebuilt in Flutter. Pick a voice and a video model, start the call, talk or type, hang up.
 
-This repo is a small example app around two folders. `lib/lemonslice/` is the call: copy it into your app and adapt it. `server/` is the two backend routes the call needs: copy it into your backend. The example is one **Video call** button that opens the call, set up in `lib/call_config.dart`, and `backend/`, which runs `server/` so the example works on its own. It is laid out like the web example in `hosted-livekit-ui`.
+This repo is a small example app around two folders. `lib/lemonslice/` is the call: copy it into your app and adapt it. `server/` is the two backend routes the call needs: copy it into your backend. The example is laid out like the web example in `hosted-livekit-ui`: one **Video call** button that opens the call, and one `call-config.ts` for everything, in `backend/`, which runs `server/` so the example works on its own.
 
 - **To add the call to your own app,** read [`lib/lemonslice/README.md`](lib/lemonslice/README.md). It has the steps for the backend and for the app, the props, and what to do when something fails.
 - **To run this example,** read on.
@@ -25,8 +25,9 @@ Laid out like the web example in `hosted-livekit-ui`: one **Video call** button 
 | --- | --- |
 | `lib/lemonslice/` | The call. Self-contained: it imports nothing from the rest of the repo. Copy it into your app. |
 | `server/` | The backend handlers for the two routes the call needs. TypeScript with no dependencies. They go in your backend, not the app. |
-| `backend/` | The example backend: `server/` served by a small Node server on port 4001. `.env` holds the API key, `call-config.ts` her voice, personality and voice pipeline. Your own backend replaces it. |
-| `lib/call_config.dart` | Everything the app sets about the call: the backend address, her image, the video models, the suggestion pills, and where the Debug menu starts. Like `call-config.ts` in the web example. |
+| `backend/` | The example backend: `server/` served by a small Node server on port 4001. `.env` holds the API key. Your own backend replaces it. |
+| `backend/call-config.ts` | The one config, as in the web example: her image, prompt, voice, agent overrides, voice pipeline, languages, video models and suggestion pills. The backend uses all of it, and serves the app's part at `GET /api/call-config`. |
+| `lib/call_config.dart` | The backend address, and `CallConfig`, which the app loads from the backend at launch. |
 | `lib/call_screen.dart` | The call screen. This is the one to copy: `LemonSliceCall` full screen, plus a close button. |
 | `lib/main.dart` | The **Video call** button. It pushes the call screen as a full-screen page. |
 | `lib/preview.dart` | The in-call screen with made-up data, for working on the UI without a call. |
@@ -34,7 +35,7 @@ Laid out like the web example in `hosted-livekit-ui`: one **Video call** button 
 | `ios/Podfile` | `platform :ios, '15.0'`. |
 | `test/widget_test.dart` | Unit tests for `core/` and widget tests for the screens. No network, no call. |
 
-Her voice and personality are not in the app. They are set on the backend: here, in `backend/call-config.ts`.
+In the web example the page and the API route import the same `call-config.ts`. A Flutter app cannot import TypeScript, so it fetches its part from the backend instead. In your own app, her image and pills come from wherever your characters live; only `LemonSliceCall`'s props matter.
 
 ## Run the example
 
@@ -59,7 +60,7 @@ You need Flutter 3.38 or later, Xcode with CocoaPods, and Node 20 or later.
    flutter run
    ```
 
-3. Tap **Video call**, then **Start call**. A real call uses LemonSlice credits. To change her image, the models or the pills, edit `lib/call_config.dart`.
+3. Tap **Video call**, then **Start call**. A real call uses LemonSlice credits. To change anything about her, edit `backend/call-config.ts`, restart the backend, and relaunch the app (or press `R` in `flutter run`).
 
 ### On a real phone
 
@@ -75,11 +76,9 @@ The bundle id is `ai.lemonslice.hostedcall.flutter`, so it installs beside the E
 
 ### Pick the voice pipeline (debug)
 
-```sh
-flutter run --dart-define=LEMONSLICE_VOICE_PIPELINE_PICKER=1
-```
+Set `VOICE_PIPELINE_PICKER=1` in `backend/.env` and restart the backend: one switch, as `NEXT_PUBLIC_VOICE_PIPELINE_PICKER` is in the web example.
 
-A **Debug** pill appears in the top corner of the start screen. It opens a menu for cascaded (STT, LLM, TTS) or realtime (speech to speech), each model, the reply language and the transcript translation. It starts on `voicePipeline`, `replyLanguage` and `translateTo` in `lib/call_config.dart`. The backend uses the pick only with `allowVoicePipelinePick: true` on `createRoomHandler`: set `VOICE_PIPELINE_PICKER=1` in `backend/.env` and restart it.
+A **Debug** pill appears in the top corner of the start screen. It opens a menu for cascaded (STT, LLM, TTS) or realtime (speech to speech), each model, the reply language and the transcript translation. It starts on `VOICE_PIPELINE`, `REPLY_LANGUAGE` and `TRANSLATE_TO` in `backend/call-config.ts`, and the same switch sets `allowVoicePipelinePick: true` on `createRoomHandler`, so the backend uses the pick.
 
 ### Open on the call screen
 
