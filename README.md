@@ -4,6 +4,8 @@ A Flutter widget that puts a talking LemonSlice avatar in your iOS app.
 
 This repo exposes both the Roleplay and FaceTime experiences.
 
+Building for the web instead? Use [hosted-livekit-ui](https://github.com/lemonsliceai/hosted-livekit-ui), the web version of this call. This repo's setup is modeled on it.
+
 ```
 LemonSliceCall  ──▶  your /start-call route  ──▶  LemonSlice
 ```
@@ -13,6 +15,13 @@ LemonSliceCall  ──▶  your /start-call route  ──▶  LemonSlice
 ---
 
 ## 1. See it in action (spin up the example)
+
+```bash
+git clone https://github.com/lemonsliceai/hosted-livekit-flutter.git
+cd hosted-livekit-flutter
+```
+
+Start the backend:
 
 ```bash
 cd backend
@@ -47,7 +56,7 @@ To customize the call, edit `backend/call-config.ts`, restart the backend, and p
 
 - `AGENT_IMAGE_URL`, `VOICE_ID`, `CHARACTER_PROMPT`: the avatar's image, voice and character.
 - `AGENT_OVERRIDES`: settings for the agent. That's the voice pipeline (speech to text, LLM, text to speech, or realtime), the language the agent replies in, and transcript translation. It also holds the roleplay prompts that trigger and describe actions.
-- `MODELS`: the video model menu.
+- `MODELS`: the video model menu. `"premium"` is shown as FaceTime and `"standard"` as FaceTime Lite (see step 5).
 - `SUGGESTIONS`: the action pills on the video.
 
 The app loads its part (image, models, pills) from the backend at `GET /api/call-config`, because a Flutter app can't import a TypeScript file. Your own app won't need that route.
@@ -59,6 +68,8 @@ The app loads its part (image, models, pills) from the backend at `GET /api/call
 **Skip the home screen** in debug builds with `--dart-define=LEMONSLICE_START=call`.
 
 ## 2. Install it into your app
+
+Using a coding agent? Point it at this repo's `README.md` and `AGENTS.md`.
 
 Add the call to your app's `pubspec.yaml`:
 
@@ -75,7 +86,7 @@ Then run `flutter pub get`. The package brings its own dependencies, tones and f
 
 Import only `package:lemonslice_call/lemonslice.dart` from it.
 
-Copy `backend/lemonslice/` into your backend, for example as `src/lemonslice-server/`. TypeScript, no dependencies, needs the web `fetch`, `Request` and `Response` (Node 18+). It's the same code as the web package's `/server`.
+Copy `backend/lemonslice/` into your backend, for example as `src/lemonslice-server/`. TypeScript, no dependencies, needs the web `fetch`, `Request` and `Response` (Node 18+).
 
 In `ios/Runner/Info.plist`:
 
@@ -101,27 +112,40 @@ In `ios/Podfile`, set `platform :ios, '15.0'` or higher. The layout is portrait 
 
 ## 3. Set your key — server side only
 
+Keys go in a `.env` file on your backend. In the example that is `backend/.env`, the copy of `backend/.env.example` you made in step 1. The values:
+
 ```bash
 LEMONSLICE_API_KEY=sk_lemon_...
-LEMONSLICE_API_URL=https://lemonslice.com/api/liveai/rooms
+
+# Optional. The LemonSlice rooms endpoint. This is the default.
+# LEMONSLICE_API_URL=https://lemonslice.com/api/liveai/rooms
 
 # Optional. Points the room at a specific LiveKit agent.
 # Only needed for custom agent deploys.
 # LEMONSLICE_LIVEKIT_AGENT_NAME=lemonslice-hosted-agent
+
+# Optional. Where LemonSlice sends session.usage and session.ended (see Webhook events).
+# Must be https://. Leave unset to turn webhooks off.
+# WEBHOOK_URL=
+
+# Optional. Only needed when LEMONSLICE_API_URL does not end in /rooms.
+# LEMONSLICE_AVATAR_VARIANT_URL=
 ```
+
+Only the key is required. Git ignores `backend/.env`; keep it that way in your own backend.
 
 Never put the key in the app, in a `--dart-define`, or in git.
 
 ## 4. Add the endpoints on your backend server
 
-The app calls two routes: `start-call` creates the call, and `avatar-variant` crops the portrait for each video model. Copy them from `backend/main.ts`, which reads its values from `backend/call-config.ts`:
+The app calls two routes: `start-call` creates the call, and `avatar-variant` prepares well-framed versions of the avatar image (see [Avatar variants](#avatar-variants)). Copy them from `backend/main.ts`, which reads its values from `backend/call-config.ts`:
 
 ```ts
 import { createAvatarVariantHandler, createRoomHandler } from "./lemonslice-server";
 import { auth } from "./auth";
 
 const apiKey = process.env.LEMONSLICE_API_KEY!;
-const lemonSliceUrl = process.env.LEMONSLICE_API_URL!;
+const lemonSliceUrl = process.env.LEMONSLICE_API_URL || "https://lemonslice.com/api/liveai/rooms";
 
 // Calls bill to your account — only let your own users start one.
 const authorize = async (request: Request) => {
@@ -135,7 +159,8 @@ export const startCall = createRoomHandler({
   authorize,
 
   // Optional: receive usage and session-end events (see below).
-  webhookUrl: "https://your-app.com/api/lemonslice/webhook",
+  // For example https://your-app.com/api/lemonslice/webhook
+  webhookUrl: process.env.WEBHOOK_URL,
 
   // Optional. Sent as livekit_agent_name_override. Leave unset for the default agent.
   livekitAgentNameOverride: process.env.LEMONSLICE_LIVEKIT_AGENT_NAME,
@@ -176,10 +201,21 @@ export const startCall = createRoomHandler({
   },
 });
 
-export const avatarVariant = createAvatarVariantHandler({ apiKey, lemonSliceUrl, authorize });
+export const avatarVariant = createAvatarVariantHandler({
+  apiKey,
+  lemonSliceUrl,
+  authorize,
+
+  // Optional. Only needed when LEMONSLICE_API_URL does not end in /rooms.
+  avatarVariantUrl: process.env.LEMONSLICE_AVATAR_VARIANT_URL,
+});
 ```
 
-Mount both as `POST` routes, side by side: the app finds `avatar-variant` by replacing the last part of the start-call URL. Each handler takes a web `Request` and returns a web `Response`:
+Mount both as `POST` routes. This example mounts them next to each other, at `/api/lemonslice/start-call` and `/api/lemonslice/avatar-variant`.
+
+**Heads up when porting:** `LemonSliceCall` is only given `startCallUrl`. By default it finds the avatar-variant route by replacing the last part of that URL's path (here `start-call`) with `avatar-variant`. So in your backend, either mount the two routes next to each other the same way, or pass the route's full URL to `LemonSliceCall` as `avatarVariantUrl`.
+
+Each handler takes a web `Request` and returns a web `Response`:
 
 | Backend | How to mount |
 | --- | --- |
@@ -188,9 +224,9 @@ Mount both as `POST` routes, side by side: the app finds `avatar-variant` by rep
 | Bun, Deno, Cloudflare Workers | Pass the incoming `Request` straight in. |
 | Express, Fastify, Node's `http` | Build a `Request` from `req` first, as `backend/main.ts` does. |
 
-Let `avatar-variant` run for up to three minutes: the first crop of a portrait is slow. On Vercel, `export const maxDuration = 300;` in its route file.
+### The `room` settings
 
-To vary the avatar per visitor, pass a function instead:
+`room` in the code above sets the avatar. To vary it per visitor, pass a function instead:
 
 ```ts
 room: async (request) => {
@@ -201,7 +237,7 @@ room: async (request) => {
 
 The app's request body has no room for your own fields, so tell characters apart by the URL (`?character=...`) or a header.
 
-| `/room` param | description |
+| `room` field | description |
 | --- | --- |
 | `prompt` | Prompt for the LLM to be used as the avatar's knowledge base. Max 40,000 characters. |
 | `voiceId` | Optional. Fish Audio voice ID. Leave it out to have LemonSlice pick a Fish voice that fits the image. |
@@ -214,20 +250,77 @@ The app's request body has no room for your own fields, so tell characters apart
 
 The app sends `model` (the visitor's menu pick), `agent_image_url` (the cropped portrait), and `voice_id` only when the visitor picks a voice other than **Suggested**. Each wins over the room's value.
 
+### Avatar variants
+
+An avatar variant is a re-framed copy of your avatar image, made so the avatar sits well in the video. There are two: `portrait` for FaceTime, FaceTime Lite and Voice only, and `bust` for Roleplay.
+
+- **Made once per image.** The first time an image is used, LemonSlice generates its variants and stores them. This takes around 20–30 seconds.
+- **Instant after that.** Every later call with the same image fetches the stored variants right away.
+- **In the background.** The app requests them when the pre-call screen opens, not when **Start call** is pressed. If a variant isn't ready yet, **Start call** waits for it.
+
+Because that first request takes around 20–30 seconds, make sure the `avatar-variant` route isn't cut off sooner. On Vercel, `export const maxDuration = 300;` in its route file.
+
+To skip variants and send the image as is, pass `avatarVariants: false` to `LemonSliceCall`.
+
 ### Webhook events
 
 If `webhookUrl` is set (it must be `https://`), LemonSlice POSTs JSON to it for each call:
 
 | Event | When |
 | --- | --- |
-| `session.usage` | Every 60 seconds, with `session_id` and `credits_used_total` |
-| `session.ended` | Once, with `credits_used_total` and `full_transcript` |
+| `session.usage` | Every 60 seconds |
+| `session.ended` | Once, when the session ends |
+
+Each event carries the `session_id` returned when the call started, so you can match it to your user.
+
+**What we POST**
+
+```jsonc
+// session.usage
+{
+  "event": "session.usage",
+  "session_id": "0f4c1a9e-5b77-4d21-9d0e-8c3b1f2a6e55",
+  "credits_used_total": 12.5,
+  "total_billable_duration_sec": 76.4,
+  "occurred_at": "2026-10-15T18:03:21.512165+00:00"
+}
+
+// session.ended
+{
+  "event": "session.ended",
+  "session_id": "0f4c1a9e-5b77-4d21-9d0e-8c3b1f2a6e55",
+  "credits_used_total": 41.75,
+  "total_billable_duration_sec": 254.2,
+  "full_transcript": [
+    { "role": "user",   "text": "Hey, what can you do?",      "occurred_at": "2026-10-15T18:02:05.118431+00:00" },
+    { "role": "avatar", "text": "I can walk you through it.", "occurred_at": "2026-10-15T18:02:07.904772+00:00" }
+  ]
+}
+```
+
+**What we expect back**
 
 Any `2xx` acknowledges the event. For `session.usage`, return `{ "terminate": true }` to end the call right away — useful for cutting a visitor off at your own credit limit.
 
+| Event | Timeout | If you don't ack |
+| --- | --- | --- |
+| `session.usage` | 10s | Failed messages will be skipped |
+| `session.ended` | 20s | Will arrive at least once |
+
+No webhooks are sent for Voice only calls yet.
+
 ## 5. Render it
 
-`LemonSliceCall` opens with a pre-call screen. The visitor can choose a voice and video model, then start the session with **Start call**. **FaceTime Lite** uses `cwm-1-lite`; **FaceTime** uses `cwm-1`; **Roleplay** adds on-camera actions. Hanging up ends the session, returns to that screen, and calls `onEnded`.
+`LemonSliceCall` opens with a pre-call screen. The visitor can choose a voice and video model, then start the session with **Start call**. Hanging up ends the session, returns to that screen, and calls `onEnded`.
+
+The visitor sees the menu names. Code and config use the ids:
+
+| Shown in the menu | In `MODELS` (`call-config.ts`) | In Dart | LemonSlice model |
+| --- | --- | --- | --- |
+| **FaceTime** | `"premium"` | `LemonSliceVideoModel.premium` | `cwm-1` |
+| **FaceTime Lite** | `"standard"` | `LemonSliceVideoModel.standard` | `cwm-1-lite` |
+| **Roleplay** (adds on-camera actions) | `"roleplay"` | `LemonSliceVideoModel.roleplay` | `roleplay` |
+| **Voice only** (no avatar video) | `"voice"` | `LemonSliceVideoModel.voice` | `none` |
 
 Give it the whole screen and add a way out. From `lib/call_screen.dart`, trimmed:
 
@@ -264,9 +357,9 @@ LemonSliceCall(
 | `headers` | Optional. Headers for both routes, such as `Authorization`. Called per request, so it can read a fresh token. |
 | `agentImageUrl` | Portrait shown before the video starts. Use the same URL as `agentImageUrl` on the room. |
 | `suggestedVoiceId` | Optional. The room's `voiceId`. Names the **Suggested** voice and lets it play a sample. Changes nothing about the call. |
-| `models` | Optional. Video models in menu order, first is default; one entry hides the menu. Defaults to standard, then premium. `LemonSliceVideoModelOption(model, label:, description:)` renames a row or adds a subtitle. `LemonSliceVideoModel.voice` is voice only (sent as model `none`): no avatar video, the image in a circle. No webhooks are sent for voice-only calls yet. |
-| `suggestions` | Optional. Roleplay only. Pills above the message field; omit for none. `Suggestion(label, chatMessage:, turns:, sticky:, image:, prompt:)`: `chatMessage` is sent in place of the label; `turns` hides the pill after that many visitor messages; `sticky` keeps an action pill after a tap; `image` makes it a scene change ending on that public `https://` image; `prompt` replaces the default scene clip prompt. `Suggestion.fromJson` reads the web package's `{ label, chatMessage?, turns?, sticky?, image?, roleplayPrompt? }`. |
-| `avatarVariants` | Optional. Re-frames the portrait for the video model, once per image, then cached. On by default; `false` uses the image as is. |
+| `models` | Optional. Video models in menu order, first is default; one entry hides the menu. Defaults to `standard` (FaceTime Lite), then `premium` (FaceTime). `LemonSliceVideoModelOption(model, label:, description:)` renames a row or adds a subtitle. `LemonSliceVideoModel.voice` is voice only (sent as model `none`): no avatar video, the image in a circle. No webhooks are sent for voice-only calls yet. |
+| `suggestions` | Optional. Roleplay only. Pills above the message field; omit for none. `Suggestion(label, chatMessage:, turns:, sticky:, image:, prompt:)`: `chatMessage` is sent in place of the label; `turns` hides the pill after that many visitor messages; `sticky` keeps an action pill after a tap; `image` makes it a scene change ending on that public `https://` image; `prompt` replaces the default scene clip prompt. |
+| `avatarVariants` | Optional. Uses [avatar variants](#avatar-variants): the image re-framed for the video model, made once per image and stored. On by default; `false` uses the image as is. |
 | `avatarVariantUrl` | Optional. Your avatar-variant route, if it isn't next to `startCallUrl`. |
 | `supportsVp9` | Optional. Sent as `supports_vp9`. Off by default. `null` asks the device whether it can decode VP9, as the web package does. iPhones decode VP9 in software, so compare on a real phone before turning it on. |
 | `onStarted` | Optional. Called when **Start call** is pressed. |
@@ -300,9 +393,24 @@ LemonSlice pushes updates to this repo. To get the latest call in your app:
 flutter pub upgrade lemonslice_call
 ```
 
-If `ref` is a tag or commit, change it first. If you use a fork, pull this repo's `main` into it first.
+If `ref` is a tag or commit, change it first.
 
-Then copy `backend/lemonslice/` into your backend again, as in step 2.
+If your app points at your fork, pull the update into the fork first. Set up once, in the fork's checkout:
+
+```bash
+git remote add upstream https://github.com/lemonsliceai/hosted-livekit-flutter.git
+```
+
+Then, for each update:
+
+```bash
+git pull upstream main
+git push
+```
+
+Git merges the update with your edits to `packages/lemonslice_call/`.
+
+Either way, copy `backend/lemonslice/` into your backend again, as in step 2.
 
 ## Moderation
 

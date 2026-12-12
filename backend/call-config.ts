@@ -49,7 +49,7 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   // subtitlesTranslateTo: "ja",
 
   // Roleplay only. Customize backend prompts. Empty keeps the backend's defaults.
-  // See call-config-examples.ts in the web example for examples. Each is capped at 40,000 characters.
+  // Each is capped at 40,000 characters.
   // Used to detect if a user is requesting an action. Yes/no question scored against each
   // user line.
   actionDetectorPrompt: "",
