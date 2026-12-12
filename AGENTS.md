@@ -1,45 +1,45 @@
 # For coding agents
 
-This repo is one working reference: a Flutter (iOS) app and its backend.
+This repo is a Flutter package and an example that uses it.
 
-- `packages/lemonslice_call/` is the call: a full-screen video call with a LemonSlice avatar, as a Flutter package.
-- `lib/` is the example app. It uses the package through a `path:` dependency.
-- `backend/` is the backend. It holds the LemonSlice API key and serves the routes the call needs. The handlers are
-  in `backend/lemonslice/`; `backend/main.ts` mounts them; `backend/call-config.ts` is every setting.
+- The repo root is the package, `lemonslice_call`: a full-screen video call with a LemonSlice avatar, for iOS. Code in `lib/`, tones and font in `assets/`, tests in `test/`. Apps install it with a git dependency.
+- `server/` is the route handlers the call needs, in TypeScript. Apps copy this folder into their backend.
+- `example/` is a demo app (`example/lib/`, `example/ios/`) and its backend (`example/backend/`). It uses the package through `path: ..` and mounts the handlers from `server/`. It is never installed into another app.
 
 ## Which job are you doing?
 
-**Adding the call to another app.** Follow [`README.md`](README.md), steps 2 to 5. Use this repo's `lib/call_screen.dart`, `ios/Runner/Info.plist` and `ios/Podfile` as the working reference. `lib/main.dart` is only a button that opens it: do not copy it.
+**Adding the call to another app.** Follow [`README.md`](README.md), steps 2 to 5. Use `example/lib/call_screen.dart`, `example/ios/Runner/Info.plist` and `example/ios/Podfile` as the working reference. `example/lib/main.dart` is only a button that opens it: do not copy it.
 
 Two parts are the ones most often left undone: a LemonSlice API key set on the backend, and suggestion pills on the call screen.
 
-**Changing the call itself.** Work in `packages/lemonslice_call/lib/ui/`. Read "Making it look the way you want" in the README first.
+**Changing the call itself.** Work in `lib/ui/`, and look at the result in the example's preview. Read "Making it look the way you want" in the README first.
 
 ## Rules
 
 - **A real call costs money.** Tapping "Start call" uses LemonSlice credits. Do not start calls to test unless the user said you may. To look at the in-call screen, use the preview (`--dart-define=LEMONSLICE_PREVIEW=...`) described in [`README.md`](README.md).
-- **The API key stays on the server.** It lives in `backend/.env`, which git ignores. Never put a LemonSlice key in the app, in a `--dart-define`, or in git.
-- **Settings go in `backend/call-config.ts`.** Routes are mounted in `backend/main.ts`.
+- **The API key stays on the server.** It lives in `example/backend/.env`, which git ignores. Never put a LemonSlice key in the app, in a `--dart-define`, or in git.
+- **The example's settings go in `example/backend/call-config.ts`.** Routes are mounted in `example/backend/main.ts`.
 - **Model names.** The menu shows FaceTime, FaceTime Lite, Roleplay and Voice only. In code and config these are `premium`, `standard`, `roleplay` and `voice`.
 - **Voice and personality are set on the server too.** The app sends a portrait, and a voice only when the visitor picks one other than Suggested.
-- **Do not edit `packages/lemonslice_call/lib/core/` or `backend/lemonslice/`** unless the LemonSlice protocol changed. They are the interface to LemonSlice, and updates from LemonSlice replace them.
+- **Do not edit `lib/core/` or `server/`** unless the LemonSlice protocol changed. They are the interface to LemonSlice, and updates from LemonSlice replace them.
 - **Keep `handleAudioSessionActivation: false` on the tone players.** See "Making it look the way you want".
-- **Keep `packages/lemonslice_call/` self-contained.** It must not import from the example app. Every package, asset and font it needs goes in its own `pubspec.yaml`; assets load as `packages/lemonslice_call/assets/...`. Outside code imports `package:lemonslice_call/lemonslice.dart` only; `main.dart`, `preview.dart` and the tests are the exceptions, because they use internal files.
-- **Keep the example plain, with one config.** It is a **Video call** button, `call_screen.dart`, and `backend/call-config.ts` for every setting. The app loads its part from `GET /api/call-config`. Put a new setting in `call-config.ts` (and that route), never in a second file.
-- **Keep the docs true.** If you change behavior, props or setup steps, update `README.md` in the same change.
+- **Keep the package self-contained.** Nothing in `lib/` imports from `example/`. Every package, asset and font it needs goes in the root `pubspec.yaml`; assets load as `packages/lemonslice_call/assets/...`. Apps import `package:lemonslice_call/lemonslice.dart` only; the example's `main.dart` and `preview.dart` and the tests also use internal files.
+- **The package's public surface is `lib/lemonslice.dart`.** Apps that installed it break if a name there changes. Say so in `CHANGELOG.md` when one does.
+- **Keep the example plain, with one config.** It is a **Video call** button, `call_screen.dart`, and `example/backend/call-config.ts` for every setting. The app loads its part from `GET /api/call-config`. Put a new setting in `call-config.ts` (and that route), never in a second file.
+- **Keep the docs true.** If you change behavior, props or setup steps, update `README.md` in the same change, and add a line to `CHANGELOG.md`.
 
 ## Commands
 
 ```sh
-(cd backend && cp -n .env.example .env)   # once, then fill in LEMONSLICE_API_KEY
-(cd backend && npm run dev)      # the backend, on port 4001 (installs itself)
-flutter run                      # simulator or a connected phone (runs pub get and pod install)
-flutter analyze
-flutter test
-dart format lib test packages
+(cd example/backend && cp -n .env.example .env)   # once, then fill in LEMONSLICE_API_KEY
+(cd example/backend && npm run dev)   # the backend, on port 4001 (installs itself)
+(cd example && flutter run)           # simulator or a connected phone (runs pub get and pod install)
+flutter analyze && flutter test                           # the package
+(cd example && flutter analyze && flutter test)           # the example, and that the package's assets load
+dart format lib test example/lib example/test
 ```
 
-Run `flutter analyze` and `flutter test` before saying a task is done. The tests cover `core/` and the screens with made-up data; nothing tests a live call. Say plainly what you ran and what you only read.
+Run `flutter analyze` and `flutter test` in both places before saying a task is done. The tests cover `core/` and the screens with made-up data; nothing tests a live call. Say plainly what you ran and what you only read.
 
 ## Conventions in this code
 

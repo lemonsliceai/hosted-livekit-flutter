@@ -1,0 +1,13 @@
+# Changelog
+
+What changed for apps that install `lemonslice_call`.
+
+## Unreleased
+
+- The call is a Flutter package at the repo root. Install it with a git dependency (README step 2) instead of
+  copying `lib/lemonslice/`. Imports become `package:lemonslice_call/lemonslice.dart`. The tones and the italic
+  font come with the package, so remove them from your own `pubspec.yaml`.
+- Moderation is two callbacks on `LemonSliceCall`, `onUserTranscript` and `onAgentTranscript`, in place of
+  editing `moderation.dart`.
+- The route handlers moved from `backend/lemonslice/` to `server/`. The example app and its backend moved to
+  `example/`.

@@ -6,7 +6,8 @@ formatter:
 analyzer:
   exclude:
     - build/**
-    - ios/**
+    # The example is its own project, with its own analysis options.
+    - example/**
 
 linter:
   rules:

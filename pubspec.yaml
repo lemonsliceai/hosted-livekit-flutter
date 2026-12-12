@@ -1,24 +1,36 @@
-name: hosted_livekit_flutter
-description: "The LemonSlice hosted call for iOS, in Flutter. The counterpart of hosted-livekit-expo."
+name: lemonslice_call
+description: "The LemonSlice hosted call for iOS: a full-screen video call with a LemonSlice avatar."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.0
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
   flutter: ">=3.38.0"
 
 dependencies:
+  audio_session: ^0.2.4
   cupertino_icons: ^1.0.9
   flutter:
     sdk: flutter
+  # livekit_client pins the exact version. This only has to allow it.
+  flutter_webrtc: ^1.7.0
   http: ^1.6.0
-  # The call. Your own app installs it with a git dependency instead: see README step 2.
-  lemonslice_call:
-    path: packages/lemonslice_call
+  just_audio: ^0.10.6
+  livekit_client: ^2.15.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
 
 flutter:
-  uses-material-design: true
+  # The ring and hang-up tones. An app that installs this package gets them as
+  # `packages/lemonslice_call/assets/...`, which is how `ui/sounds.dart` loads them.
+  assets:
+    - assets/ring.m4a
+    - assets/hangup.mp3
+  # Inter Italic, for narrated actions in the transcript.
+  fonts:
+    - family: LsInterItalic
+      fonts:
+        - asset: assets/fonts/Inter-Italic.ttf
+          style: italic

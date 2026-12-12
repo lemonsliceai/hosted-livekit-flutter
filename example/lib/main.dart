@@ -105,7 +105,7 @@ class _HomeState extends State<Home> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(32, 16, 32, 0),
                 child: Text(
-                  'Could not reach the backend at $backendUrl.\nStart it with: cd backend && npm run dev',
+                  'Could not reach the backend at $backendUrl.\nStart it with: cd example/backend && npm run dev',
                   textAlign: TextAlign.center,
                   style: lsText.copyWith(color: LsTheme.fgMuted),
                 ),

@@ -1,6 +1,12 @@
 # LemonSlice hosted call for Flutter
 
-A Flutter widget that puts a talking LemonSlice avatar in your iOS app.
+A Flutter package, `lemonslice_call`, that puts a talking LemonSlice avatar in your iOS app, and an example app that uses it.
+
+```
+lib/, assets/, pubspec.yaml   the package. Your app installs this.
+server/                       the route handlers. Copy this into your backend.
+example/                      a demo app and its backend. It is never installed into your app.
+```
 
 This repo exposes both the Roleplay and FaceTime experiences.
 
@@ -24,14 +30,15 @@ cd hosted-livekit-flutter
 Start the backend:
 
 ```bash
-cd backend
+cd example/backend
 cp .env.example .env    # paste your LEMONSLICE_API_KEY
 npm run dev             # installs itself, then serves on port 4001
 ```
 
-In another terminal, from the repo root:
+In another terminal:
 
 ```bash
+cd example
 open -a Simulator       # if no simulator is booted
 flutter run
 ```
@@ -39,20 +46,19 @@ flutter run
 Tap **Video call**, then **Start call**. A real call uses LemonSlice credits.
 
 ```
-packages/lemonslice_call/ the call, as a package. Your app installs this.
-lib/                      the example app
-  call_screen.dart        LemonSliceCall full screen, plus a close button
-  api.dart                the backend's URL, and loading settings from it
-  main.dart               home screen: one Video call button
-  preview.dart            the in-call screen with made-up data
-backend/                  the backend
-  lemonslice/             the route handlers. Copy this into your backend.
-  main.ts                 a small Node server that mounts them
-  call-config.ts          every setting
-  .env                    LEMONSLICE_API_KEY
+example/
+  lib/
+    call_screen.dart      LemonSliceCall full screen, plus a close button
+    api.dart              the backend's URL, and loading settings from it
+    main.dart             home screen: one Video call button
+    preview.dart          the in-call screen with made-up data
+  backend/
+    main.ts               a small Node server that mounts the handlers in server/
+    call-config.ts        every setting
+    .env                  LEMONSLICE_API_KEY
 ```
 
-To customize the call, edit `backend/call-config.ts`, restart the backend, and press `R` in `flutter run`:
+To customize the call, edit `example/backend/call-config.ts`, restart the backend, and press `R` in `flutter run`:
 
 - `AGENT_IMAGE_URL`, `VOICE_ID`, `CHARACTER_PROMPT`: the avatar's image, voice and character.
 - `AGENT_OVERRIDES`: settings for the agent. That's the voice pipeline (speech to text, LLM, text to speech, or realtime), the language the agent replies in, and transcript translation. It also holds the roleplay prompts that trigger and describe actions.
@@ -71,22 +77,41 @@ The app loads its part (image, models, pills) from the backend at `GET /api/call
 
 Using a coding agent? Point it at this repo's `README.md` and `AGENTS.md`.
 
-Add the call to your app's `pubspec.yaml`:
+### 1. Fork this repo
+
+Fork it on GitHub, into your account or organization. Your fork is where you change how the call looks, and how you pull updates from LemonSlice. A private fork works; your CI then needs git access to it.
+
+Not changing anything? Skip the fork and use `https://github.com/lemonsliceai/hosted-livekit-flutter.git` below.
+
+### 2. Add the package
+
+In your app's `pubspec.yaml`:
 
 ```yaml
 dependencies:
   lemonslice_call:
     git:
-      url: https://github.com/lemonsliceai/hosted-livekit-flutter.git
-      path: packages/lemonslice_call
+      url: https://github.com/<your-org>/<your-fork>.git
       ref: main
 ```
 
-Then run `flutter pub get`. The package brings its own dependencies, tones and font. `ref` is a branch, tag or commit. If you forked this repo, use your fork's URL.
+Then run `flutter pub get`. The package brings its own dependencies, tones and font. `ref` is a branch, tag or commit.
 
 Import only `package:lemonslice_call/lemonslice.dart` from it.
 
-Copy `backend/lemonslice/` into your backend, for example as `src/lemonslice-server/`. TypeScript, no dependencies, needs the web `fetch`, `Request` and `Response` (Node 18+).
+While you are editing the package, point your app at your local clone instead, so changes show on hot restart:
+
+```yaml
+dependencies:
+  lemonslice_call:
+    path: ../hosted-livekit-flutter
+```
+
+### 3. Copy the route handlers
+
+Copy `server/` into your backend, for example as `src/lemonslice-server/`. TypeScript, no dependencies, needs the web `fetch`, `Request` and `Response` (Node 18+).
+
+### 4. Set up iOS
 
 In `ios/Runner/Info.plist`:
 
@@ -112,7 +137,7 @@ In `ios/Podfile`, set `platform :ios, '15.0'` or higher. The layout is portrait 
 
 ## 3. Set your key — server side only
 
-Keys go in a `.env` file on your backend. In the example that is `backend/.env`, the copy of `backend/.env.example` you made in step 1. The values:
+Keys go in a `.env` file on your backend. In the example that is `example/backend/.env`, the copy of `.env.example` you made in step 1. The values:
 
 ```bash
 LEMONSLICE_API_KEY=sk_lemon_...
@@ -132,13 +157,13 @@ LEMONSLICE_API_KEY=sk_lemon_...
 # LEMONSLICE_AVATAR_VARIANT_URL=
 ```
 
-Only the key is required. Git ignores `backend/.env`; keep it that way in your own backend.
+Only the key is required. Git ignores `example/backend/.env`; keep it that way in your own backend.
 
 Never put the key in the app, in a `--dart-define`, or in git.
 
 ## 4. Add the endpoints on your backend server
 
-The app calls two routes: `start-call` creates the call, and `avatar-variant` prepares well-framed versions of the avatar image (see [Avatar variants](#avatar-variants)). Copy them from `backend/main.ts`, which reads its values from `backend/call-config.ts`:
+The app calls two routes: `start-call` creates the call, and `avatar-variant` prepares well-framed versions of the avatar image (see [Avatar variants](#avatar-variants)). Copy them from `example/backend/main.ts`, which reads its values from `backend/call-config.ts`:
 
 ```ts
 import { createAvatarVariantHandler, createRoomHandler } from "./lemonslice-server";
@@ -222,7 +247,7 @@ Each handler takes a web `Request` and returns a web `Response`:
 | Next.js App Router | `export const POST = startCall;` in `app/api/lemonslice/start-call/route.ts` |
 | Hono | `app.post("/api/lemonslice/start-call", (c) => startCall(c.req.raw));` |
 | Bun, Deno, Cloudflare Workers | Pass the incoming `Request` straight in. |
-| Express, Fastify, Node's `http` | Build a `Request` from `req` first, as `backend/main.ts` does. |
+| Express, Fastify, Node's `http` | Build a `Request` from `req` first, as `example/backend/main.ts` does. |
 
 ### The `room` settings
 
@@ -244,7 +269,7 @@ The app's request body has no room for your own fields, so tell characters apart
 | `agentImageUrl` | Public `https://` image of the avatar. |
 | `webhookUrl` | Optional. Overrides the handler's `webhookUrl` for this visitor. |
 | `agentOverrides` | Optional. Settings for the agent; every field is forwarded to it, its name turned from camelCase to snake_case. The voice fields below are checked first, and a bad one is refused with a 400 that names the choices. Early access, Roleplay only: `actionDetectorPrompt`, `directorPrompt` and `actionDescriptionSuffix`, each up to 40,000 characters; an empty string keeps the default. |
-| `agentOverrides.voicePipeline` | Optional. `{ type: "cascaded", stt: { model }, llm: { model }, tts: { model } }` or `{ type: "realtime", model: "fishaudio/live-3" }`, each model one of `VOICE_PIPELINE_MODELS` in `backend/lemonslice/voicePipelines.ts`. Default: STT `assemblyai/assemblyai-stt-3-7-realtime-agent`, LLM `google/gemma-4-31b-it`, TTS `fishaudio/drama-3`. |
+| `agentOverrides.voicePipeline` | Optional. `{ type: "cascaded", stt: { model }, llm: { model }, tts: { model } }` or `{ type: "realtime", model: "fishaudio/live-3" }`, each model one of `VOICE_PIPELINE_MODELS` in `server/voicePipelines.ts`. Default: STT `assemblyai/assemblyai-stt-3-7-realtime-agent`, LLM `google/gemma-4-31b-it`, TTS `fishaudio/drama-3`. |
 | `agentOverrides.replyLanguage` | Optional. A BCP 47 tag such as `ja` the agent always replies in. `"auto"` or omitted: the visitor's language. |
 | `agentOverrides.subtitlesTranslateTo` | Optional. A BCP 47 tag such as `ja`: the agent's transcript lines and captions are translated into it. Omit for none. |
 
@@ -322,7 +347,7 @@ The visitor sees the menu names. Code and config use the ids:
 | **Roleplay** (adds on-camera actions) | `"roleplay"` | `LemonSliceVideoModel.roleplay` | `roleplay` |
 | **Voice only** (no avatar video) | `"voice"` | `LemonSliceVideoModel.voice` | `none` |
 
-Give it the whole screen and add a way out. From `lib/call_screen.dart`, trimmed:
+Give it the whole screen and add a way out. From `example/lib/call_screen.dart`, trimmed:
 
 ```dart
 import 'package:lemonslice_call/lemonslice.dart';
@@ -372,14 +397,16 @@ That's it. You're done.
 
 ## Making it look the way you want
 
-The look lives in the package. To change it, fork this repo, edit `packages/lemonslice_call/` in your fork, and use your fork's URL in step 2.
+The look lives in the package. Edit it in your fork, and your app picks it up through the git dependency.
 
 | Edit | |
 | --- | --- |
-| `packages/lemonslice_call/lib/ui/theme.dart` | Colors (`LsTheme`), the text size (`lsText`), spacing, fade time, video shape. |
-| `packages/lemonslice_call/lib/ui/` | Layout, buttons, icons, words on screen. |
-| `packages/lemonslice_call/assets/` | Ring and hang-up tones. |
-| `packages/lemonslice_call/lib/core/`, `backend/lemonslice/` | Interface files. No edits necessary. |
+| `lib/ui/theme.dart` | Colors (`LsTheme`), the text size (`lsText`), spacing, fade time, video shape. |
+| `lib/ui/` | Layout, buttons, icons, words on screen. |
+| `assets/` | Ring and hang-up tones. |
+| `lib/core/`, `server/` | Interface files. No edits necessary. |
+
+To see an edit, run the example with the preview: `cd example && flutter run --dart-define=LEMONSLICE_PREVIEW=transcript`.
 
 Two things to keep when editing `ui/`:
 
@@ -388,15 +415,7 @@ Two things to keep when editing `ui/`:
 
 ## Getting updates
 
-LemonSlice pushes updates to this repo. To get the latest call in your app:
-
-```bash
-flutter pub upgrade lemonslice_call
-```
-
-If `ref` is a tag or commit, change it first.
-
-If your app points at your fork, pull the update into the fork first. Set up once, in the fork's checkout:
+LemonSlice pushes updates to this repo. Pull them into your fork. Set up once, in the fork's checkout:
 
 ```bash
 git remote add upstream https://github.com/lemonsliceai/hosted-livekit-flutter.git
@@ -409,9 +428,17 @@ git pull upstream main
 git push
 ```
 
-Git merges the update with your edits to `packages/lemonslice_call/`.
+Git merges the update with your edits. [`CHANGELOG.md`](CHANGELOG.md) says what changed.
 
-Either way, copy `backend/lemonslice/` into your backend again, as in step 2.
+Then, in your app:
+
+```bash
+flutter pub upgrade lemonslice_call
+```
+
+If `ref` is a tag or commit, change it first. Without a fork, this command is the whole update.
+
+Last, copy `server/` into your backend again.
 
 ## Moderation
 

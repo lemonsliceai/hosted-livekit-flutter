@@ -339,7 +339,7 @@ packages:
   lemonslice_call:
     dependency: "direct main"
     description:
-      path: "packages/lemonslice_call"
+      path: ".."
       relative: true
     source: path
     version: "0.1.0"

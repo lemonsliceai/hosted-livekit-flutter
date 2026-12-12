@@ -1,12 +1,12 @@
-// The backend: a small Node server for the routes the call needs. The handlers are in `lemonslice/`;
+// The backend: a small Node server for the routes the call needs. The handlers are in `server/`, at the repo root;
 // this file only mounts them.
 //
-//   cd backend && npm run dev   (installs what it needs first)
+//   cd example/backend && npm run dev   (installs what it needs first)
 //
 // Settings: the key in `.env` (copy `.env.example`), everything else in `call-config.ts`.
 
 import { createServer } from "node:http";
-import { createAvatarVariantHandler, createRoomHandler } from "./lemonslice/index";
+import { createAvatarVariantHandler, createRoomHandler } from "../../server/index";
 import { AGENT_IMAGE_URL, AGENT_OVERRIDES, CHARACTER_PROMPT, MODELS, SUGGESTIONS, VOICE_ID } from "./call-config";
 
 const apiKey = process.env.LEMONSLICE_API_KEY ?? "";
@@ -68,5 +68,5 @@ createServer(async (req, res) => {
   res.end(Buffer.from(await response.arrayBuffer()));
 }).listen(port, () => {
   console.log(`LemonSlice backend on http://localhost:${port}`);
-  if (!apiKey) console.warn("LEMONSLICE_API_KEY is not set: copy backend/.env.example to backend/.env and fill it in.");
+  if (!apiKey) console.warn("LEMONSLICE_API_KEY is not set: copy example/backend/.env.example to example/backend/.env and fill it in.");
 });

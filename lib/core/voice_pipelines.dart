@@ -6,7 +6,7 @@
 /// - cascaded: speech to text, then an LLM, then text to speech.
 ///
 /// The server's `createRoomHandler` only forwards model ids listed in [VoicePipelineModels], so a
-/// model has to be added there (and in `backend/lemonslice/voicePipelines.ts`) before it is offered.
+/// model has to be added there (and in `server/voicePipelines.ts`) before it is offered.
 sealed class VoicePipeline {
   const VoicePipeline();
 

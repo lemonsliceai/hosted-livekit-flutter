@@ -1,4 +1,4 @@
-import type { AgentOverrides } from "./lemonslice/index";
+import type { AgentOverrides } from "../../server/index";
 
 // Update this file to customize the session (including agent image, dialogue prompt, etc).
 // The backend uses all of it; the app loads its part (image, models, pills)
@@ -23,7 +23,7 @@ export const CHARACTER_PROMPT =
 
 // Settings for the agent. Every field is forwarded to it.
 export const AGENT_OVERRIDES: AgentOverrides = {
-  // Models must be from VOICE_PIPELINE_MODELS (in lemonslice/voicePipelines.ts).
+  // Models must be from VOICE_PIPELINE_MODELS (in server/voicePipelines.ts).
   voicePipeline: {
     type: "cascaded", // speech to text, then LLM, then text to speech
     stt: { model: "assemblyai/assemblyai-stt-3-7-realtime-agent" }, // detects the visitor's language
