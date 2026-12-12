@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // THE REAL PART. This is the screen to copy into your app.
-// It is the only screen in the example that uses the `lemonslice_call` package.
+// It is the only screen in the example that shows `LemonSliceCall`.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ignore_for_file: deprecated_member_use

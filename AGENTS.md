@@ -36,7 +36,7 @@ Two parts are the ones most often left undone: a LemonSlice API key set on the b
 flutter run                      # simulator or a connected phone (runs pub get and pod install)
 flutter analyze
 flutter test
-dart format lib test
+dart format lib test packages
 ```
 
 Run `flutter analyze` and `flutter test` before saying a task is done. The tests cover `core/` and the screens with made-up data; nothing tests a live call. Say plainly what you ran and what you only read.

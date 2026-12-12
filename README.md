@@ -364,6 +364,7 @@ LemonSliceCall(
 | `supportsVp9` | Optional. Sent as `supports_vp9`. Off by default. `null` asks the device whether it can decode VP9, as the web package does. iPhones decode VP9 in software, so compare on a real phone before turning it on. |
 | `onStarted` | Optional. Called when **Start call** is pressed. |
 | `onEnded` | Optional. Called when the call ends, and when it fails to start. |
+| `onUserTranscript`, `onAgentTranscript` | Optional. Called with each final line of the conversation, for [moderation](#moderation). |
 
 That's it. You're done.
 
@@ -414,10 +415,15 @@ Either way, copy `backend/lemonslice/` into your backend again, as in step 2.
 
 ## Moderation
 
-`packages/lemonslice_call/lib/moderation.dart` provides hooks for real-time moderation of user and agent speech:
+`LemonSliceCall` takes two callbacks for real-time moderation of user and agent speech. Each final line reaches one of them once, with the LemonSlice session id:
 
-- `onUserTranscript(transcript, sessionId)`
-- `onAgentTranscript(transcript, sessionId)`
+```dart
+LemonSliceCall(
+  // ...
+  onUserTranscript: (transcript, sessionId) => moderate(transcript, sessionId),
+  onAgentTranscript: (transcript, sessionId) => moderate(transcript, sessionId),
+)
+```
 
 If your moderation service determines that a call needs to be terminated, call the LemonSlice [Control a session](https://lemonslice.com/docs/api-reference/control-session) endpoint from your server with the LemonSlice `session_id` and a `terminate` event:
 

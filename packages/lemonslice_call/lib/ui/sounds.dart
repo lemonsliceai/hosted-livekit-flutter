@@ -9,8 +9,9 @@ const _volume = 0.5;
 /// Long enough for the hang-up tone to finish before its player is released.
 const _hangupRelease = Duration(seconds: 3);
 
-const _ring = 'packages/lemonslice_call/assets/ring.m4a';
-const _hangup = 'packages/lemonslice_call/assets/hangup.mp3';
+/// Asset keys of the tones. They are declared in this package's `pubspec.yaml`, so the key carries its name.
+const ringAsset = 'packages/lemonslice_call/assets/ring.m4a';
+const hangupAsset = 'packages/lemonslice_call/assets/hangup.mp3';
 
 /// The call owns the audio session. A tone player that switched the session off when it stopped
 /// would silence the call and the microphone on a real phone, so these never touch it.
@@ -27,7 +28,7 @@ class RingTone {
     _player = player;
     unawaited(() async {
       try {
-        await player.setAsset(_ring);
+        await player.setAsset(ringAsset);
         await player.setVolume(_volume);
         if (_player != player) return;
         unawaited(player.play());
@@ -53,7 +54,7 @@ void playHangupSound() {
   final player = tonePlayer();
   unawaited(() async {
     try {
-      await player.setAsset(_hangup);
+      await player.setAsset(hangupAsset);
       await player.setVolume(_volume);
       unawaited(player.play());
     } catch (error) {

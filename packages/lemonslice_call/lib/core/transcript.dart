@@ -6,8 +6,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:livekit_client/livekit_client.dart';
 
-import '../moderation.dart';
-
 /// Text-stream topic LiveKit agents read.
 const _chatTopic = 'lk.chat';
 
@@ -98,6 +96,9 @@ List<TranscriptMessage> upsert(List<TranscriptMessage> messages, TranscriptMessa
   return copy;
 }
 
+/// A moderation hook: one final line of the conversation, and the LemonSlice session it belongs to.
+typedef TranscriptCallback = void Function(String transcript, String? sessionId);
+
 /// Speech arrives on `lk.transcription` as text deltas, so each chunk updates the message before
 /// the segment closes. Typed messages go out the same way LiveKit's `useChat` sends them: a text
 /// stream on `lk.chat`, then the legacy `lk-chat-topic` packet. The message id is the text-stream id.
@@ -105,7 +106,12 @@ List<TranscriptMessage> upsert(List<TranscriptMessage> messages, TranscriptMessa
 /// Keep this alive for the whole call even when no transcript is shown: it also sends typed
 /// messages, counts visitor turns, and feeds the moderation hooks.
 class TranscriptController extends ChangeNotifier {
-  TranscriptController(this._room, {required String? Function() sessionId}) : _sessionId = sessionId {
+  TranscriptController(
+    this._room, {
+    required String? Function() sessionId,
+    this.onUserTranscript,
+    this.onAgentTranscript,
+  }) : _sessionId = sessionId {
     _scopedSessionId = _sessionId();
     _room.registerTextStreamHandler(_transcriptionTopic, _onTranscription);
     _room.registerTextStreamHandler(_chatTopic, _onChat);
@@ -114,6 +120,10 @@ class TranscriptController extends ChangeNotifier {
 
   final Room _room;
   final String? Function() _sessionId;
+
+  /// Moderation hooks. Each final spoken or typed line reaches one of them once.
+  final TranscriptCallback? onUserTranscript;
+  final TranscriptCallback? onAgentTranscript;
   late final EventsListener<RoomEvent> _listener;
   var _processed = <String>{};
   String? _scopedSessionId;
@@ -141,10 +151,17 @@ class TranscriptController extends ChangeNotifier {
     final processed = _transcriptsFor(sessionId);
     if (!message.isFinal || message.kind == TranscriptKind.event || processed.contains(message.id)) return;
     processed.add(message.id);
-    if (message.role == TranscriptRole.user) {
-      onUserTranscript(message.text, sessionId);
-    } else {
-      onAgentTranscript(message.text, sessionId);
+    final hook = message.role == TranscriptRole.user ? onUserTranscript : onAgentTranscript;
+    _moderate(hook, message.text, sessionId);
+  }
+
+  // The hook is the app's code. If it throws, the transcript keeps working.
+  void _moderate(TranscriptCallback? hook, String text, String? sessionId) {
+    if (hook == null) return;
+    try {
+      hook(text, sessionId);
+    } catch (error) {
+      debugPrint('[lemonslice] a transcript hook threw: $error');
     }
   }
 
@@ -291,7 +308,7 @@ class TranscriptController extends ChangeNotifier {
     final processed = _transcriptsFor(_sessionId());
     if (!processed.contains(info.id)) {
       processed.add(info.id);
-      onUserTranscript(trimmed, sentSessionId);
+      _moderate(onUserTranscript, trimmed, sentSessionId);
     }
     final legacy = {
       'id': info.id,

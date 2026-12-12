@@ -60,6 +60,8 @@ class CallRoom extends StatefulWidget {
     required this.onEnd,
     required this.onDisconnected,
     required this.onError,
+    this.onUserTranscript,
+    this.onAgentTranscript,
   });
 
   final RoomConnection connection;
@@ -82,6 +84,10 @@ class CallRoom extends StatefulWidget {
   final VoidCallback onDisconnected;
   final ValueChanged<String> onError;
 
+  /// Moderation hooks, passed on to the transcript.
+  final TranscriptCallback? onUserTranscript;
+  final TranscriptCallback? onAgentTranscript;
+
   @override
   State<CallRoom> createState() => _CallRoomState();
 }
@@ -92,6 +98,9 @@ class _CallRoomState extends State<CallRoom> {
   late final TranscriptController _transcript = TranscriptController(
     _room,
     sessionId: () => widget.connection.sessionId,
+    // Read from the widget each time, so a rebuild with new callbacks takes effect.
+    onUserTranscript: (text, sessionId) => widget.onUserTranscript?.call(text, sessionId),
+    onAgentTranscript: (text, sessionId) => widget.onAgentTranscript?.call(text, sessionId),
   );
   late final IdleCountdown _idle = IdleCountdown(_room, onElapsed: () => widget.onEnd());
   late final SceneImageWatcher _scene = SceneImageWatcher(_room, widget.portraitImage);

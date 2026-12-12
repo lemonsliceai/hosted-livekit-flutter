@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hosted_livekit_flutter/api.dart';
 import 'package:hosted_livekit_flutter/main.dart';
@@ -18,6 +19,7 @@ import 'package:lemonslice_call/core/voices.dart';
 import 'package:lemonslice_call/ui/call_stage.dart';
 import 'package:lemonslice_call/ui/floating_lines.dart';
 import 'package:lemonslice_call/ui/lemon_slice_call.dart';
+import 'package:lemonslice_call/ui/sounds.dart';
 import 'package:lemonslice_call/ui/transcript_thread.dart';
 
 TranscriptMessage _line(
@@ -29,6 +31,22 @@ TranscriptMessage _line(
 }) => TranscriptMessage(id: id, role: role, text: text, isFinal: isFinal, kind: kind);
 
 void main() {
+  // The tone players swallow a missing asset and a missing font falls back without a word, so check both here.
+  group('bundled assets', () {
+    setUpAll(TestWidgetsFlutterBinding.ensureInitialized);
+
+    test('the tones load from the package', () async {
+      expect((await rootBundle.load(ringAsset)).lengthInBytes, greaterThan(0));
+      expect((await rootBundle.load(hangupAsset)).lengthInBytes, greaterThan(0));
+    });
+
+    test('the italic font is registered under the package', () async {
+      final fonts = jsonDecode(await rootBundle.loadString('FontManifest.json')) as List<dynamic>;
+      final families = [for (final font in fonts) (font as Map<String, dynamic>)['family']];
+      expect(families, contains('packages/lemonslice_call/LsInterItalic'));
+    });
+  });
+
   group('models', () {
     test('defaults to standard then premium', () {
       expect(resolveVideoModels(null).map((row) => row.value), [

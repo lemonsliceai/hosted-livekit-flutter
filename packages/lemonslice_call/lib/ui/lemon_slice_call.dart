@@ -5,6 +5,7 @@ import '../core/call_controller.dart';
 import '../core/models.dart';
 import '../core/room.dart';
 import '../core/suggestions.dart';
+import '../core/transcript.dart' show TranscriptCallback;
 import 'action_bar.dart';
 import 'call_controls.dart';
 import 'call_room.dart';
@@ -33,6 +34,8 @@ class LemonSliceCall extends StatefulWidget {
     this.suggestions = const [],
     this.onStarted,
     this.onEnded,
+    this.onUserTranscript,
+    this.onAgentTranscript,
     this.avatarVariants = true,
     this.supportsVp9 = false,
   });
@@ -69,6 +72,12 @@ class LemonSliceCall extends StatefulWidget {
 
   /// Called whenever the call ends, and when one fails to start.
   final VoidCallback? onEnded;
+
+  /// Moderation hooks. Each final line the visitor says or types goes to [onUserTranscript], and each
+  /// final line the agent says goes to [onAgentTranscript], once, with the LemonSlice session id.
+  /// Send them to your moderation service; to end a call, your server calls LemonSlice.
+  final TranscriptCallback? onUserTranscript;
+  final TranscriptCallback? onAgentTranscript;
 
   /// Crops prepare in the background through the avatar-variant route. A base model uses the
   /// portrait crop and roleplay uses the bust crop. "Preparing avatar…" shows after Start, and
@@ -304,6 +313,8 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
         onEnd: _hangUp,
         onDisconnected: _end,
         onError: _call.onError,
+        onUserTranscript: widget.onUserTranscript,
+        onAgentTranscript: widget.onAgentTranscript,
       );
     } else {
       child = Stack(
