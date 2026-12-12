@@ -347,7 +347,7 @@ The visitor sees the menu names. Code and config use the ids:
 | **Roleplay** (adds on-camera actions) | `"roleplay"` | `LemonSliceVideoModel.roleplay` | `cwm-2` |
 | **Voice only** (no avatar video) | `"voice"` | `LemonSliceVideoModel.voice` | `none` |
 
-Give it the whole screen and add a way out. From `example/lib/call_screen.dart`, trimmed:
+Put `LemonSliceCall` on a screen of its own, filling the whole screen. Add your own close button on top of it, so the visitor can leave before or after a call. A typical setup:
 
 ```dart
 import 'package:lemonslice_call/lemonslice.dart';
@@ -371,6 +371,8 @@ LemonSliceCall(
 )
 ```
 
+`example/lib/call_screen.dart` is a working version of this screen, including the close button.
+
 - **Key it by character,** so switching characters never shows the old call.
 - **Hide your close button during a call** (between `onStarted` and `onEnded`). The call's controls use that corner.
 - **Don't let a `Scaffold` resize it for the keyboard** (`resizeToAvoidBottomInset: false`), and don't wrap it in a `SafeArea`. It handles both itself.
@@ -391,8 +393,6 @@ LemonSliceCall(
 | `onEnded` | Optional. Called when the call ends, and when it fails to start. |
 | `onConnected` | Optional. Called once per call when your start-call route answers, with the LemonSlice session id (`null` if your route drops `session_id`). Use it to match the call to your user. It is the id webhooks carry and the one [Moderation](#moderation) uses to end a call. |
 | `onUserTranscript`, `onAgentTranscript` | Optional. Called with each final line of the conversation, for [moderation](#moderation). May be async; an error in one is logged and does not affect the call. |
-
-That's it. You're done.
 
 ---
 
@@ -416,7 +416,11 @@ Two things to keep when editing `ui/`:
 
 ## Getting updates
 
-LemonSlice pushes updates to this repo. Pull them into your fork. Set up once, in the fork's checkout:
+LemonSlice pushes updates to this repo. [`CHANGELOG.md`](CHANGELOG.md) says what changed. An update has three steps.
+
+**1. Bring the update into your fork.** Skip this step if you have no fork.
+
+Once, in your clone of the fork, add this repo as a remote:
 
 ```bash
 git remote add upstream https://github.com/lemonsliceai/hosted-livekit-flutter.git
@@ -429,17 +433,17 @@ git pull upstream main
 git push
 ```
 
-Git merges the update with your edits. [`CHANGELOG.md`](CHANGELOG.md) says what changed.
+`git pull` merges the update with your edits, in your local clone only. `git push` sends the result to your fork on GitHub, which is where your app installs the package from.
 
-Then, in your app:
+**2. Update the package in your app.**
 
 ```bash
 flutter pub upgrade lemonslice_call
 ```
 
-If `ref` is a tag or commit, change it first. Without a fork, this command is the whole update.
+If `ref` in your `pubspec.yaml` is a tag or a commit, change it to the new one first.
 
-Last, copy `server/` into your backend again.
+**3. Update `server/` in your backend.** Copy the folder in again, as in step 2. Or ask a coding agent to bring your copy in line with this repo's `server/`.
 
 ## Moderation
 
