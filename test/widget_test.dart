@@ -30,20 +30,22 @@ TranscriptMessage _line(
 
 void main() {
   group('models', () {
-    test('defaults to standard then premium', () {
+    test('defaults to lite then standard', () {
       expect(resolveVideoModels(null).map((row) => row.value), [
+        LemonSliceVideoModel.lite,
         LemonSliceVideoModel.standard,
-        LemonSliceVideoModel.premium,
       ]);
     });
     test('drops repeats, keeps order and labels', () {
       final rows = resolveVideoModels(const [
         LemonSliceVideoModelOption(LemonSliceVideoModel.roleplay, label: ' Story '),
         LemonSliceVideoModelOption(LemonSliceVideoModel.roleplay),
-        LemonSliceVideoModelOption(LemonSliceVideoModel.premium),
+        LemonSliceVideoModelOption(LemonSliceVideoModel.standard),
       ]);
       expect(rows.map((row) => row.label), ['Story', 'FaceTime']);
-      expect(LemonSliceVideoModel.standard.apiId, 'cwm-1-lite');
+      expect(LemonSliceVideoModel.standard.apiId, 'cwm-1');
+      expect(LemonSliceVideoModel.lite.apiId, 'cwm-1-lite');
+      expect(LemonSliceVideoModel.roleplay.apiId, 'cwm-2');
     });
     test('empty list falls back to defaults', () {
       expect(resolveVideoModels(const []).length, 2);
@@ -247,7 +249,7 @@ void main() {
     'agentImageUrl': 'https://example.com/june.png',
     'models': [
       'roleplay',
-      {'model': 'premium', 'description': 'Lifelike'},
+      {'model': 'standard', 'description': 'Lifelike'},
       'voice',
       'nope',
     ],
@@ -265,7 +267,7 @@ void main() {
       expect(config.agentImageUrl, 'https://example.com/june.png');
       expect(config.models.map((option) => option.model), [
         LemonSliceVideoModel.roleplay,
-        LemonSliceVideoModel.premium,
+        LemonSliceVideoModel.standard,
         LemonSliceVideoModel.voice,
       ]);
       expect(config.models[1].description, 'Lifelike');
@@ -325,7 +327,7 @@ void main() {
           avatarVariants: false,
           models: [
             LemonSliceVideoModelOption(LemonSliceVideoModel.roleplay),
-            LemonSliceVideoModelOption(LemonSliceVideoModel.premium),
+            LemonSliceVideoModelOption(LemonSliceVideoModel.standard),
           ],
         ),
       ),

@@ -19,7 +19,7 @@ Two parts are the ones most often left undone: a LemonSlice API key set on the b
 - **A real call costs money.** Tapping "Start call" uses LemonSlice credits. Do not start calls to test unless the user said you may. To look at the in-call screen, use the preview (`--dart-define=LEMONSLICE_PREVIEW=...`) described in [`README.md`](README.md).
 - **The API key stays on the server.** It lives in `backend/.env`, which git ignores. Never put a LemonSlice key in the app, in a `--dart-define`, or in git.
 - **Settings go in `backend/call-config.ts`.** Routes are mounted in `backend/main.ts`.
-- **Model names.** The menu shows FaceTime, FaceTime Lite, Roleplay and Voice only. In code and config these are `premium`, `standard`, `roleplay` and `voice`.
+- **Model names.** The menu shows FaceTime, FaceTime Lite, Roleplay and Voice only. In code and config these are `standard`, `lite`, `roleplay` and `voice`.
 - **Voice and personality are set on the server too.** The app sends a portrait, and a voice only when the visitor picks one other than Suggested.
 - **Do not edit `lib/lemonslice/core/` or `backend/lemonslice/`** unless the LemonSlice protocol changed. They are the interface to LemonSlice, and updates from LemonSlice replace them.
 - **Keep `handleAudioSessionActivation: false` on the tone players.** See "Making it look the way you want".
