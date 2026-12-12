@@ -1,5 +1,5 @@
-// The backend: a small Node server for the routes the call needs. The handlers are in `lemonslice/`
-// (the same code as the web repo's `src/server/`); this file only mounts them.
+// The backend: a small Node server for the routes the call needs. The handlers are in `lemonslice/`;
+// this file only mounts them.
 //
 //   cd backend && npm run dev   (installs what it needs first)
 //
@@ -14,8 +14,7 @@ const lemonSliceUrl = process.env.LEMONSLICE_API_URL || "https://lemonslice.com/
 const port = Number(process.env.PORT || 4001);
 
 const routes: Record<string, (request: Request) => Promise<Response>> = {
-  // The app's part of call-config.ts: what the web example's page imports from it. Example
-  // only; in your app these come from wherever your characters live.
+  // The app's part of call-config.ts. Example only; in your app these come from wherever your characters live.
   "/api/call-config": async () =>
     Response.json({
       agentImageUrl: AGENT_IMAGE_URL,
