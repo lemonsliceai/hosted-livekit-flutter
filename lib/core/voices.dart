@@ -1,0 +1,216 @@
+// Avoid editing. Part of the interface to LemonSlice: updates from LemonSlice replace this file.
+
+enum VoiceGroup { female, male }
+
+/// One row in the voice list.
+class VoiceRow {
+  const VoiceRow({required this.value, required this.label, this.description, this.group});
+
+  /// Fish Audio voice ID. Empty for Suggested, which sends no voice and keeps the server's.
+  final String value;
+  final String label;
+  final String? description;
+
+  /// Matched against a filter. Rows without a group show under every filter.
+  final VoiceGroup? group;
+
+  VoiceRow copyWith({String? label, String? description}) => VoiceRow(
+    value: value,
+    label: label ?? this.label,
+    description: description ?? this.description,
+    group: group,
+  );
+}
+
+/// `group` omitted means the filter shows every row.
+class VoiceFilter {
+  const VoiceFilter({required this.id, required this.label, this.group});
+
+  final String id;
+  final String label;
+  final VoiceGroup? group;
+}
+
+const List<VoiceRow> voices = [
+  VoiceRow(value: '', label: 'Suggested', description: 'Recommended voice'),
+  VoiceRow(
+    value: '0984f8581bbb4e5e980a990abb865874',
+    label: 'Blair',
+    description: 'Female, natural conversational',
+    group: VoiceGroup.female,
+  ),
+  VoiceRow(
+    value: '274434b3256f4e4cb35f8fc9fd54c1b8',
+    label: 'Caleb',
+    description: 'Male, warm and kind',
+    group: VoiceGroup.male,
+  ),
+  VoiceRow(
+    value: '9fa4b7a1b67446b48208f2f5d4bcd8da',
+    label: 'Dax',
+    description: 'Male',
+    group: VoiceGroup.male,
+  ),
+  VoiceRow(
+    value: 'a86e0b366b804d5db4dabd2c7a31bd32',
+    label: 'Ethan',
+    description: 'Male',
+    group: VoiceGroup.male,
+  ),
+  VoiceRow(
+    value: '20bc7ce996374f60bed8fbf01396faa5',
+    label: 'Felix',
+    description: 'Male',
+    group: VoiceGroup.male,
+  ),
+  VoiceRow(
+    value: '9a9cf47702da476aa4629e2506d4a857',
+    label: 'Hannah',
+    description: 'Female, punchy and fiery',
+    group: VoiceGroup.female,
+  ),
+  VoiceRow(
+    value: '1f97ab64476c4e468a0888ae22954dab',
+    label: 'Hugo',
+    description: 'Male, deep and friendly',
+    group: VoiceGroup.male,
+  ),
+  VoiceRow(
+    value: 'd0077cf5ec514adb8a9bb3d7b30d6ebc',
+    label: 'Iris',
+    description: 'Female',
+    group: VoiceGroup.female,
+  ),
+  VoiceRow(
+    value: '08b4100b4c3747fe84ed8b57d26a95ba',
+    label: 'James',
+    description: 'Male, clear British',
+    group: VoiceGroup.male,
+  ),
+  VoiceRow(
+    value: '8451cb6e7e204684973f172cc616ec20',
+    label: 'Jonah',
+    description: 'Male',
+    group: VoiceGroup.male,
+  ),
+  VoiceRow(
+    value: '7882b0ed0f2a4a30bb89170985d19edc',
+    label: 'Juno',
+    description: 'Female, bright anime',
+    group: VoiceGroup.female,
+  ),
+  VoiceRow(
+    value: '622cdee7d95249d783088f7260085cc4',
+    label: 'Kai',
+    description: 'Male',
+    group: VoiceGroup.male,
+  ),
+  VoiceRow(
+    value: '8528034030ff4661bd1f9d3dcc14a8fb',
+    label: 'Lena',
+    description: 'Female',
+    group: VoiceGroup.female,
+  ),
+  VoiceRow(
+    value: 'd17747d4522e4c3fb73aed8110f4df07',
+    label: 'Maren',
+    description: 'Female, calm and grounded',
+    group: VoiceGroup.female,
+  ),
+  VoiceRow(
+    value: 'e7de86b388864b8cbd50d0d70a3494e5',
+    label: 'Mia',
+    description: 'Female, bubbly Australian',
+    group: VoiceGroup.female,
+  ),
+  VoiceRow(
+    value: 'c8a625e4b0bd43d0ae79127163253b52',
+    label: 'Nova',
+    description: 'Female',
+    group: VoiceGroup.female,
+  ),
+  VoiceRow(
+    value: '2cb3eee641694eb5a11861d0f4a1d494',
+    label: 'Olivia',
+    description: 'Female, warm and easygoing',
+    group: VoiceGroup.female,
+  ),
+  VoiceRow(
+    value: '2321552f1b0d4120b89e59a108bfa9d7',
+    label: 'Reese',
+    description: 'Female, lively mid-20s',
+    group: VoiceGroup.female,
+  ),
+  VoiceRow(
+    value: '43d0c55ea6814a9dab44a06ddfe03658',
+    label: 'Rhys',
+    description: 'Male, relaxed British',
+    group: VoiceGroup.male,
+  ),
+  VoiceRow(
+    value: '41625f10f3c24ad7a546da8577515c3e',
+    label: 'Roman',
+    description: 'Male, deep and commanding',
+    group: VoiceGroup.male,
+  ),
+  VoiceRow(
+    value: '4f14b263c4ee418b9193de6ab1123015',
+    label: 'Sadie',
+    description: 'Female, sweet and friendly',
+    group: VoiceGroup.female,
+  ),
+  VoiceRow(
+    value: 'b0ecddac0c1b4b48b6a01215d6d17849',
+    label: 'Vera',
+    description: 'Female, low and husky',
+    group: VoiceGroup.female,
+  ),
+];
+
+const List<VoiceFilter> voiceFilters = [
+  VoiceFilter(id: 'all', label: 'All'),
+  VoiceFilter(id: 'female', label: 'Female', group: VoiceGroup.female),
+  VoiceFilter(id: 'male', label: 'Male', group: VoiceGroup.male),
+];
+
+const _previewBase = 'https://6ammc3n5zzf5ljnz.public.blob.vercel-storage.com/hosted-call/voice-previews';
+
+/// A short spoken sample for each listed voice. The clips are the ones the web UI plays.
+final Map<String, String> voicePreviews = {
+  for (final voice in voices)
+    if (voice.value.isNotEmpty) voice.value: '$_previewBase/${voice.value}.mp3',
+};
+
+/// When the configured voice is already in the list, Suggested takes its name and the duplicate row goes away.
+List<VoiceRow> voiceOptions([String? suggestedVoiceId]) {
+  final matches = voices.where((voice) => voice.value.isNotEmpty && voice.value == suggestedVoiceId);
+  if (matches.isEmpty) return [...voices];
+  final match = matches.first;
+  return [
+    for (final voice in voices)
+      if (voice.value.isEmpty)
+        voice.copyWith(label: '${match.label} (Suggested)', description: match.description)
+      else if (voice.value != match.value)
+        voice,
+  ];
+}
+
+/// Rows for one filter: Suggested first, then the named voices in that group, A to Z.
+List<VoiceRow> filterVoices(List<VoiceRow> options, VoiceGroup? group) {
+  final pinned = options.where((option) => option.group == null);
+  final named =
+      options.where((option) => option.group != null && (group == null || option.group == group)).toList()
+        ..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
+  return [...pinned, ...named];
+}
+
+/// The clip to play for a row. Suggested plays the configured voice when that voice is a listed one.
+({String id, String url})? voicePreviewFor(VoiceRow row, [String? suggestedVoiceId]) {
+  final id = row.value.isNotEmpty
+      ? row.value
+      : (voices.any((voice) => voice.value.isNotEmpty && voice.value == suggestedVoiceId)
+            ? suggestedVoiceId
+            : null);
+  final url = id == null ? null : voicePreviews[id];
+  return id != null && url != null ? (id: id, url: url) : null;
+}

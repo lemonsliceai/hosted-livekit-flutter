@@ -1,0 +1,13 @@
+include: package:flutter_lints/flutter.yaml
+
+formatter:
+  page_width: 112
+
+analyzer:
+  exclude:
+    - build/**
+    - ios/**
+
+linter:
+  rules:
+    prefer_initializing_formals: false

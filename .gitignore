@@ -30,8 +30,10 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/
-/coverage/
+build/
+# The package is a library: apps that install it resolve their own versions. The example keeps its lock file.
+/pubspec.lock
+coverage/
 
 # Symbolication related
 app.*.symbols
@@ -48,5 +50,9 @@ app.*.map.json
 .widget_preview/
 
 # Example backend
-/backend/node_modules/
-/backend/.env
+/example/backend/node_modules/
+/example/backend/.env
+
+# Not part of this repo's layout. A stray backend/.env would hold an API key, so it stays out of git.
+/backend/
+/ios/
