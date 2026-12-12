@@ -1,4 +1,6 @@
-// Avoid editing. Mirrors core/useTranscript.ts in the Expo and web packages.
+// Avoid editing. Mirrors core/useTranscript.ts in the Expo and web packages, with one difference to keep when
+// porting: the moderation hooks are callbacks passed in (see `runTranscriptHook`), not an imported file,
+// because an app cannot edit a package it installs.
 
 import 'dart:async';
 import 'dart:convert';
@@ -97,7 +99,21 @@ List<TranscriptMessage> upsert(List<TranscriptMessage> messages, TranscriptMessa
 }
 
 /// A moderation hook: one final line of the conversation, and the LemonSlice session it belongs to.
-typedef TranscriptCallback = void Function(String transcript, String? sessionId);
+/// It may be async; nothing waits for it.
+typedef TranscriptCallback = FutureOr<void> Function(String transcript, String? sessionId);
+
+/// Calls a moderation hook. The hook is the app's code: if it throws, now or later in a Future, the error
+/// is logged and the transcript keeps working.
+void runTranscriptHook(TranscriptCallback? hook, String text, String? sessionId) {
+  if (hook == null) return;
+  void report(Object error) => debugPrint('[lemonslice] a transcript hook threw: $error');
+  try {
+    final result = hook(text, sessionId);
+    if (result is Future<void>) unawaited(result.catchError(report));
+  } catch (error) {
+    report(error);
+  }
+}
 
 /// Speech arrives on `lk.transcription` as text deltas, so each chunk updates the message before
 /// the segment closes. Typed messages go out the same way LiveKit's `useChat` sends them: a text
@@ -152,17 +168,7 @@ class TranscriptController extends ChangeNotifier {
     if (!message.isFinal || message.kind == TranscriptKind.event || processed.contains(message.id)) return;
     processed.add(message.id);
     final hook = message.role == TranscriptRole.user ? onUserTranscript : onAgentTranscript;
-    _moderate(hook, message.text, sessionId);
-  }
-
-  // The hook is the app's code. If it throws, the transcript keeps working.
-  void _moderate(TranscriptCallback? hook, String text, String? sessionId) {
-    if (hook == null) return;
-    try {
-      hook(text, sessionId);
-    } catch (error) {
-      debugPrint('[lemonslice] a transcript hook threw: $error');
-    }
+    runTranscriptHook(hook, message.text, sessionId);
   }
 
   // Hanging up cuts off any line still streaming. That is expected, not an error.
@@ -308,7 +314,7 @@ class TranscriptController extends ChangeNotifier {
     final processed = _transcriptsFor(_sessionId());
     if (!processed.contains(info.id)) {
       processed.add(info.id);
-      _moderate(onUserTranscript, trimmed, sentSessionId);
+      runTranscriptHook(onUserTranscript, trimmed, sentSessionId);
     }
     final legacy = {
       'id': info.id,

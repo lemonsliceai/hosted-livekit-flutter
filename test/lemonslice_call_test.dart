@@ -100,6 +100,21 @@ void main() {
     });
   });
 
+  group('moderation hooks', () {
+    test('a hook gets the line and the session id', () {
+      final seen = <String>[];
+      runTranscriptHook((text, sessionId) => seen.add('$sessionId: $text'), 'hello', 's1');
+      runTranscriptHook(null, 'ignored', 's1');
+      expect(seen, ['s1: hello']);
+    });
+    test('a hook that throws, now or in its Future, does not break the caller', () async {
+      runTranscriptHook((text, sessionId) => throw StateError('sync'), 'hello', null);
+      runTranscriptHook((text, sessionId) async => throw StateError('async'), 'hello', null);
+      // An error that escaped would fail this test as an unhandled async error.
+      await Future<void>.delayed(Duration.zero);
+    });
+  });
+
   group('transcript', () {
     test('a final line is not replaced by an interim one', () {
       var messages = upsert(const [], _line('1', TranscriptRole.agent, 'Hello there'));

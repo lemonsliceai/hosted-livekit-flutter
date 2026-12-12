@@ -99,10 +99,10 @@ Then run `flutter pub get`. The package brings its own dependencies, tones and f
 
 Import only `package:lemonslice_call/lemonslice.dart` from it.
 
-While you are editing the package, point your app at your local clone instead, so changes show on hot restart:
+While you are editing the package, point your app at your local clone, so changes show on hot restart. Put this in a `pubspec_overrides.yaml` next to your app's `pubspec.yaml`, and keep that file out of git:
 
 ```yaml
-dependencies:
+dependency_overrides:
   lemonslice_call:
     path: ../hosted-livekit-flutter
 ```
@@ -389,7 +389,7 @@ LemonSliceCall(
 | `supportsVp9` | Optional. Sent as `supports_vp9`. Off by default. `null` asks the device whether it can decode VP9, as the web package does. iPhones decode VP9 in software, so compare on a real phone before turning it on. |
 | `onStarted` | Optional. Called when **Start call** is pressed. |
 | `onEnded` | Optional. Called when the call ends, and when it fails to start. |
-| `onUserTranscript`, `onAgentTranscript` | Optional. Called with each final line of the conversation, for [moderation](#moderation). |
+| `onUserTranscript`, `onAgentTranscript` | Optional. Called with each final line of the conversation, for [moderation](#moderation). May be async; an error in one is logged and does not affect the call. |
 
 That's it. You're done.
 

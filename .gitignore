@@ -33,7 +33,7 @@ migrate_working_dir/
 build/
 # The package is a library: apps that install it resolve their own versions. The example keeps its lock file.
 /pubspec.lock
-/coverage/
+coverage/
 
 # Symbolication related
 app.*.symbols
@@ -52,3 +52,7 @@ app.*.map.json
 # Example backend
 /example/backend/node_modules/
 /example/backend/.env
+
+# Left behind in checkouts made before the app moved to example/. backend/.env holds an API key.
+/backend/
+/ios/
