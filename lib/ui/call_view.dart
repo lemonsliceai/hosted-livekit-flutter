@@ -13,7 +13,7 @@ import 'theme.dart';
 
 /// The call as it looks: the agent's video, the controls, and the message panel. It takes plain
 /// values and knows nothing about the room, so it can be shown with made-up data.
-/// `CallRoom` feeds it from a live call. (In the Expo app this is `ui/CallScreen.tsx`.)
+/// `CallRoom` feeds it from a live call.
 class CallView extends StatefulWidget {
   const CallView({
     super.key,

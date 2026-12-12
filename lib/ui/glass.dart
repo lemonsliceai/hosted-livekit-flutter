@@ -6,8 +6,8 @@ import 'theme.dart';
 
 /// The one surface every floating control sits on: a dark system-style blur with a hairline edge.
 ///
-/// Flutter draws its own pixels, so it cannot show iOS 26's Liquid Glass. This is the look the Expo
-/// app falls back to on earlier iOS. With the phone's high-contrast setting on it is a solid fill.
+/// Flutter draws its own pixels, so it cannot show iOS 26's Liquid Glass. This is the look
+/// earlier iOS versions have. With the phone's high-contrast setting on it is a solid fill.
 ///
 /// Corners are continuous (a superellipse), the curve iOS uses for its screen corners and
 /// sheets, so a surface inset from the screen edge runs parallel to the screen's corner.

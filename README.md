@@ -10,7 +10,7 @@ example/                      a demo app and its backend. It is never installed 
 
 This repo exposes both the Roleplay and FaceTime experiences.
 
-Building for the web instead? Use [hosted-livekit-ui](https://github.com/lemonsliceai/hosted-livekit-ui), the web version of this call. This repo's setup is modeled on it.
+Building for the web instead? Use [hosted-livekit-ui](https://github.com/lemonsliceai/hosted-livekit-ui), the web version of this call.
 
 ```
 LemonSliceCall  ──▶  your /start-call route  ──▶  LemonSlice
@@ -35,7 +35,7 @@ cp .env.example .env    # paste your LEMONSLICE_API_KEY
 npm run dev             # installs itself, then serves on port 4001
 ```
 
-In another terminal:
+In another terminal, from the repo root:
 
 ```bash
 cd example
@@ -163,7 +163,7 @@ Never put the key in the app, in a `--dart-define`, or in git.
 
 ## 4. Add the endpoints on your backend server
 
-The app calls two routes: `start-call` creates the call, and `avatar-variant` prepares well-framed versions of the avatar image (see [Avatar variants](#avatar-variants)). Copy them from `example/backend/main.ts`, which reads its values from `backend/call-config.ts`:
+The app calls two routes: `start-call` creates the call, and `avatar-variant` prepares well-framed versions of the avatar image (see [Avatar variants](#avatar-variants)). Copy them from `example/backend/main.ts`, which reads its values from `example/backend/call-config.ts`:
 
 ```ts
 import { createAvatarVariantHandler, createRoomHandler } from "./lemonslice-server";
@@ -386,7 +386,7 @@ LemonSliceCall(
 | `suggestions` | Optional. Roleplay only. Pills above the message field; omit for none. `Suggestion(label, chatMessage:, turns:, sticky:, image:, prompt:)`: `chatMessage` is sent in place of the label; `turns` hides the pill after that many visitor messages; `sticky` keeps an action pill after a tap; `image` makes it a scene change ending on that public `https://` image; `prompt` replaces the default scene clip prompt. |
 | `avatarVariants` | Optional. Uses [avatar variants](#avatar-variants): the image re-framed for the video model, made once per image and stored. On by default; `false` uses the image as is. |
 | `avatarVariantUrl` | Optional. Your avatar-variant route, if it isn't next to `startCallUrl`. |
-| `supportsVp9` | Optional. Sent as `supports_vp9`. Off by default. `null` asks the device whether it can decode VP9, as the web package does. iPhones decode VP9 in software, so compare on a real phone before turning it on. |
+| `supportsVp9` | Optional. Sent as `supports_vp9`. Off by default. `null` asks the device whether it can decode VP9. iPhones decode VP9 in software, so compare on a real phone before turning it on. |
 | `onStarted` | Optional. Called when **Start call** is pressed. |
 | `onEnded` | Optional. Called when the call ends, and when it fails to start. |
 | `onUserTranscript`, `onAgentTranscript` | Optional. Called with each final line of the conversation, for [moderation](#moderation). May be async; an error in one is logged and does not affect the call. |

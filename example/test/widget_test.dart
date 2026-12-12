@@ -85,7 +85,7 @@ void main() {
   };
 
   group('call config', () {
-    test("reads backend/call-config.ts as the web package's shapes", () {
+    test("reads what backend/call-config.ts sends", () {
       final config = CallConfig.fromJson(sampleConfig);
       expect(config.agentImageUrl, 'https://example.com/june.png');
       expect(config.models.map((option) => option.model), [

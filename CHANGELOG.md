@@ -11,5 +11,5 @@ What changed for apps that install `lemonslice_call`.
   editing `moderation.dart`.
 - The route handlers moved from `backend/lemonslice/` to `server/`. The example app and its backend moved to
   `example/`.
-- Video model ids are renamed: `premium` is now `standard` (FaceTime) and the old `standard` is now `lite`
-  (FaceTime Lite). Update `LemonSliceVideoModel` values and any `MODELS` config.
+- Only if you copied the call while FaceTime was still called `premium`: that id is now `standard`, and the id
+  that was `standard` then (FaceTime Lite) is now `lite`. If your code already has `lite`, change nothing.

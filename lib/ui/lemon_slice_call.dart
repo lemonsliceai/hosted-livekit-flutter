@@ -85,7 +85,7 @@ class LemonSliceCall extends StatefulWidget {
   final bool avatarVariants;
 
   /// Sent to the start-call route as `supports_vp9`. Off by default. `null` asks the device whether its
-  /// WebRTC decodes VP9, as the web package does. iPhones decode it in software, so test on a phone first.
+  /// WebRTC decodes VP9. iPhones decode it in software, so test on a phone first.
   final bool? supportsVp9;
 
   @override

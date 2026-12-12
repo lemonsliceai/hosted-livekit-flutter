@@ -1,5 +1,5 @@
-// Avoid editing. Mirrors core/useTranscript.ts in the Expo and web packages, with one difference to keep when
-// porting: the moderation hooks are callbacks passed in (see `runTranscriptHook`), not an imported file,
+// Avoid editing. Part of the interface to LemonSlice: updates from LemonSlice replace this file.
+// Keep one thing when they do: the moderation hooks are callbacks passed in (see `runTranscriptHook`),
 // because an app cannot edit a package it installs.
 
 import 'dart:async';
@@ -77,8 +77,8 @@ int _compareVersions(String a, String b) {
   return 0;
 }
 
-/// The web checks for LiveKit Cloud as well. Flutter's SDK only exposes the version, and Cloud
-/// reports a current one, so the version alone gives the same answer there.
+/// Flutter's SDK only exposes the server version, not whether it is LiveKit Cloud. Cloud reports a
+/// current version, so the version alone gives the right answer there.
 bool _serverSupportsDataStreams(Room room) {
   final version = room.serverVersion;
   return version != null && version.isNotEmpty && _compareVersions(version, '1.8.2') > 0;

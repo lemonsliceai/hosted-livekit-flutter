@@ -36,7 +36,7 @@ class App extends StatelessWidget {
   }
 }
 
-/// One button that opens the call, as in the web example. The call is set up in
+/// One button that opens the call. The call is set up in
 /// `backend/call-config.ts`; the app loads its part from the backend first.
 class Home extends StatefulWidget {
   const Home({super.key, this.loadConfig = loadCallConfig});

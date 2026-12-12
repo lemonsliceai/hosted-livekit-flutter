@@ -1,4 +1,4 @@
-// Avoid editing. Mirrors core/suggestions.ts in the Expo and web packages.
+// Avoid editing. Part of the interface to LemonSlice: updates from LemonSlice replace this file.
 
 import 'dart:convert';
 
@@ -20,7 +20,7 @@ const _sceneRequestTopic = 'ls.scene-request';
 class Suggestion {
   const Suggestion(this.label, {this.chatMessage, this.turns, this.sticky = false, this.image, this.prompt});
 
-  /// The web package's `{ label, chatMessage?, turns?, sticky?, image?, roleplayPrompt? }`.
+  /// Reads `{ label, chatMessage?, turns?, sticky?, image?, roleplayPrompt? }`.
   /// Null if it has no label.
   static Suggestion? fromJson(Object? json) {
     if (json is! Map) return null;
@@ -92,7 +92,7 @@ Future<void> requestScene(Room room, Suggestion pill) async {
 /// The image the agent is on: the call's first one, then each finished scene clip's end frame.
 ///
 /// Only used to hide the pill for the scene the agent is already in. A frame that arrives as a byte
-/// stream is named `stream:<id>`, which never matches a pill, the same as the web's blob URL.
+/// stream is named `stream:<id>`, which never matches a pill.
 class SceneImageWatcher extends ChangeNotifier {
   SceneImageWatcher(this._room, this._image) {
     _room.registerByteStreamHandler(_sceneImageTopic, (reader, _) async {

@@ -1,4 +1,4 @@
-// Avoid editing. Mirrors core/useLemonSliceCall.ts in the Expo and web packages.
+// Avoid editing. Part of the interface to LemonSlice: updates from LemonSlice replace this file.
 
 import 'package:flutter/foundation.dart';
 

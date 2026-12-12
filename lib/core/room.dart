@@ -1,4 +1,4 @@
-// Avoid editing. Mirrors core/room.ts in the Expo and web packages.
+// Avoid editing. Part of the interface to LemonSlice: updates from LemonSlice replace this file.
 
 import 'dart:async';
 import 'dart:convert';
@@ -67,8 +67,8 @@ class RoomRequest {
   /// Sent with every request to your backend. A phone has no cookies, so auth goes here.
   final RequestHeaders? headers;
 
-  /// Sent to the room as `supports_vp9`. Off by default. `null` asks the device, as the web package
-  /// does with livekit-client's `supportsVP9()`.
+  /// Sent to the room as `supports_vp9`. Off by default. `null` asks the device whether it
+  /// decodes VP9.
   final bool? supportsVp9;
 }
 

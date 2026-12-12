@@ -112,7 +112,7 @@ class _ComposerState extends State<Composer> {
   }
 }
 
-/// The send arrow, drawn as strokes so it can be as heavy as the Expo app's semibold SF Symbol.
+/// The send arrow, drawn as strokes so it can be as heavy as a semibold SF Symbol.
 /// The Cupertino icon font has one thin weight, and a glyph should never be thickened by hand.
 class _SendArrow extends StatelessWidget {
   const _SendArrow();

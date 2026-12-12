@@ -1,4 +1,4 @@
-// Avoid editing. Mirrors core/voicePipelines.ts in the web package.
+// Avoid editing. Part of the interface to LemonSlice: updates from LemonSlice replace this file.
 
 /// Voice pipelines a call can run on.
 ///

@@ -46,6 +46,6 @@ Run `flutter analyze` and `flutter test` in both places before saying a task is 
 - Formatted with `dart format` (page width 112, set in `analysis_options.yaml`).
 - One text style (`lsText` in `ui/theme.dart`). Colors only from `LsTheme`. The one exception is narrated actions, which use bundled Inter Italic: Flutter on iOS draws the system italic at the wrong optical size. Do not use `FontStyle.italic` with the system font.
 - Motion uses Flutter's own `AnimationController`, springs and gesture detectors. No animation packages.
-- `flutter/material.dart` and `flutter/cupertino.dart` are still imported, so the folder builds on Flutter 3.38. Flutter 3.47 deprecated them in favor of `material_ui` and `cupertino_ui`; the files that import them say so at the top.
+- `flutter/material.dart` and `flutter/cupertino.dart` are still imported, so the package builds on Flutter 3.38. Flutter 3.47 deprecated them in favor of `material_ui` and `cupertino_ui`; the files that import them say so at the top.
 - Every public widget has a comment saying what it is for. Comments explain why, not what.
 - Log with the `[lemonslice]` prefix.
