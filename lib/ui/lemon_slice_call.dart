@@ -34,6 +34,7 @@ class LemonSliceCall extends StatefulWidget {
     this.suggestions = const [],
     this.onStarted,
     this.onEnded,
+    this.onConnected,
     this.onUserTranscript,
     this.onAgentTranscript,
     this.avatarVariants = true,
@@ -73,6 +74,11 @@ class LemonSliceCall extends StatefulWidget {
   /// Called whenever the call ends, and when one fails to start.
   final VoidCallback? onEnded;
 
+  /// Called once per call, when your start-call route answers, with the LemonSlice session id
+  /// (null if your route did not pass `session_id` through). Use it to tie the call to your own
+  /// records; the same id arrives in webhooks and the transcript hooks.
+  final ValueChanged<String?>? onConnected;
+
   /// Moderation hooks. Each final line the visitor says or types goes to [onUserTranscript], and each
   /// final line the agent says goes to [onAgentTranscript], once, with the LemonSlice session id.
   /// Send them to your moderation service; to end a call, your server calls LemonSlice.
@@ -109,6 +115,7 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
   Map<String, String>? _variants;
   int _loadGeneration = 0;
   CallStatus _lastStatus = CallStatus.idle;
+  RoomConnection? _lastConnection;
 
   bool get _variantsOn => widget.avatarVariants && widget.agentImageUrl != null;
   List<VideoModelRow> get _modelOptions => resolveVideoModels(widget.models);
@@ -215,6 +222,11 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
   }
 
   void _onCall() {
+    final connection = _call.connection;
+    if (connection != _lastConnection) {
+      _lastConnection = connection;
+      if (connection != null) widget.onConnected?.call(connection.sessionId);
+    }
     final status = _call.status;
     if (status != _lastStatus) {
       _lastStatus = status;

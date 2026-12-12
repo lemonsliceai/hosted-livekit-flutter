@@ -248,6 +248,34 @@ void main() {
     expect(find.text('Caleb'), findsOneWidget);
   });
 
+  testWidgets('onConnected gets the session id once start-call answers', (tester) async {
+    tester.view.physicalSize = const Size(1206, 2622);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final client = MockClient(
+      (request) async =>
+          http.Response(jsonEncode({'token': 't', 'room_url': 'wss://example', 'session_id': 'sess_1'}), 200),
+    );
+    final ids = <String?>[];
+    await http.runWithClient(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LemonSliceCall(
+            startCallUrl: 'http://localhost:3001/api/lemonslice/start-call',
+            avatarVariants: false,
+            models: const [LemonSliceVideoModelOption(LemonSliceVideoModel.standard)],
+            onConnected: ids.add,
+          ),
+        ),
+      );
+      await tester.tap(find.text('Start call'));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    }, () => client);
+    expect(ids, ['sess_1']);
+    // Swap the call out before the next frame builds its LiveKit room against the fake server.
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('the transcript starts at the newest line and scrolls back through rebuilds', (tester) async {
     final controller = ScrollController();
     final messages = [

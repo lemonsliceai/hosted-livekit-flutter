@@ -296,7 +296,7 @@ If `webhookUrl` is set (it must be `https://`), LemonSlice POSTs JSON to it for 
 | `session.usage` | Every 60 seconds |
 | `session.ended` | Once, when the session ends |
 
-Each event carries the `session_id` returned when the call started, so you can match it to your user.
+Each event carries the `session_id` returned when the call started, so you can match it to your user. The app gets the same id from `onConnected`.
 
 **What we POST**
 
@@ -389,6 +389,7 @@ LemonSliceCall(
 | `supportsVp9` | Optional. Sent as `supports_vp9`. Off by default. `null` asks the device whether it can decode VP9. iPhones decode VP9 in software, so compare on a real phone before turning it on. |
 | `onStarted` | Optional. Called when **Start call** is pressed. |
 | `onEnded` | Optional. Called when the call ends, and when it fails to start. |
+| `onConnected` | Optional. Called once per call when your start-call route answers, with the LemonSlice session id (`null` if your route drops `session_id`). Use it to match the call to your user. It is the id webhooks carry and the one [Moderation](#moderation) uses to end a call. |
 | `onUserTranscript`, `onAgentTranscript` | Optional. Called with each final line of the conversation, for [moderation](#moderation). May be async; an error in one is logged and does not affect the call. |
 
 That's it. You're done.
