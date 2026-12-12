@@ -2,9 +2,9 @@
 
 /// The video models a call can use.
 enum LemonSliceVideoModel {
-  standard('cwm-1-lite', 'FaceTime Lite'),
-  premium('cwm-1', 'FaceTime'),
-  roleplay('roleplay', 'Roleplay'),
+  standard('cwm-1', 'FaceTime'),
+  lite('cwm-1-lite', 'FaceTime Lite'),
+  roleplay('cwm-2', 'Roleplay'),
 
   /// Voice only: no avatar video, the agent's image in a circle. No webhooks are sent for these calls yet.
   voice('none', 'Voice only');
@@ -27,7 +27,7 @@ class LemonSliceVideoModelOption {
 
   final LemonSliceVideoModel model;
 
-  /// Shown in the menu. Defaults to FaceTime Lite, FaceTime, Roleplay, or Voice only.
+  /// Shown in the menu. Defaults to FaceTime, FaceTime Lite, Roleplay, or Voice only.
   final String? label;
 
   /// Subtitle under the label. Keep it to a few words.
@@ -45,8 +45,8 @@ class VideoModelRow {
 
 /// Shown when `models` is omitted. Roleplay and voice only have to be opted into.
 const List<LemonSliceVideoModelOption> defaultVideoModels = [
+  LemonSliceVideoModelOption(LemonSliceVideoModel.lite),
   LemonSliceVideoModelOption(LemonSliceVideoModel.standard),
-  LemonSliceVideoModelOption(LemonSliceVideoModel.premium),
 ];
 
 /// Menu rows in the order given. The first row is the default selection.

@@ -59,7 +59,7 @@ class LemonSliceCall extends StatefulWidget {
   final String? suggestedVoiceId;
 
   /// Video models offered, in menu order. The first is selected by default.
-  /// Defaults to standard then premium. One entry hides the menu.
+  /// Defaults to lite then standard. One entry hides the menu.
   final List<LemonSliceVideoModelOption>? models;
 
   /// Pills above the message field once the call is live. Roleplay only; empty for none.

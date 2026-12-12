@@ -26,20 +26,22 @@ TranscriptMessage _line(
 
 void main() {
   group('models', () {
-    test('defaults to standard then premium', () {
+    test('defaults to lite then standard', () {
       expect(resolveVideoModels(null).map((row) => row.value), [
+        LemonSliceVideoModel.lite,
         LemonSliceVideoModel.standard,
-        LemonSliceVideoModel.premium,
       ]);
     });
     test('drops repeats, keeps order and labels', () {
       final rows = resolveVideoModels(const [
         LemonSliceVideoModelOption(LemonSliceVideoModel.roleplay, label: ' Story '),
         LemonSliceVideoModelOption(LemonSliceVideoModel.roleplay),
-        LemonSliceVideoModelOption(LemonSliceVideoModel.premium),
+        LemonSliceVideoModelOption(LemonSliceVideoModel.standard),
       ]);
       expect(rows.map((row) => row.label), ['Story', 'FaceTime']);
-      expect(LemonSliceVideoModel.standard.apiId, 'cwm-1-lite');
+      expect(LemonSliceVideoModel.standard.apiId, 'cwm-1');
+      expect(LemonSliceVideoModel.lite.apiId, 'cwm-1-lite');
+      expect(LemonSliceVideoModel.roleplay.apiId, 'cwm-2');
     });
     test('empty list falls back to defaults', () {
       expect(resolveVideoModels(const []).length, 2);
@@ -210,7 +212,7 @@ void main() {
           avatarVariants: false,
           models: [
             LemonSliceVideoModelOption(LemonSliceVideoModel.roleplay),
-            LemonSliceVideoModelOption(LemonSliceVideoModel.premium),
+            LemonSliceVideoModelOption(LemonSliceVideoModel.standard),
           ],
         ),
       ),

@@ -36,7 +36,7 @@ class StartCallOptions {
   /// Fish Audio voice ID. Omit it to use the voice configured on your server.
   final String? voiceId;
 
-  /// LemonSlice avatar model id for this call: `cwm-1-lite`, `cwm-1` or `roleplay`.
+  /// LemonSlice avatar model id for this call: `cwm-1-lite`, `cwm-1`, `cwm-2` or `none`.
   final String? model;
 
   /// Edited image to use instead of the server's configured image.

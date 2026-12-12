@@ -72,7 +72,7 @@ void main() {
     'agentImageUrl': 'https://example.com/june.png',
     'models': [
       'roleplay',
-      {'model': 'premium', 'description': 'Lifelike'},
+      {'model': 'standard', 'description': 'Lifelike'},
       'voice',
       'nope',
     ],
@@ -90,7 +90,7 @@ void main() {
       expect(config.agentImageUrl, 'https://example.com/june.png');
       expect(config.models.map((option) => option.model), [
         LemonSliceVideoModel.roleplay,
-        LemonSliceVideoModel.premium,
+        LemonSliceVideoModel.standard,
         LemonSliceVideoModel.voice,
       ]);
       expect(config.models[1].description, 'Lifelike');

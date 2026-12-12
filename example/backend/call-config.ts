@@ -61,13 +61,13 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   actionDescriptionSuffix: "",
 };
 
-// Video model menu, in order; the first is selected by default. The ids stay "premium" and
-// "standard"; the app displays them as FaceTime and FaceTime Lite. Roleplay has to be listed to be
-// offered. For a subtitle, use { model: "roleplay", description: "..." } instead.
+// Video model menu, in order; the first is selected by default. "standard" is FaceTime and
+// "lite" is FaceTime Lite. Roleplay has to be listed to be offered. For a subtitle, use
+// { model: "roleplay", description: "..." } instead.
 // "voice" is voice only: no avatar video, the image in a circle.
 export const MODELS: (string | { model: string; label?: string; description?: string })[] = [
-  "premium",
   "standard",
+  "lite",
   "voice",
   "roleplay",
 ];

@@ -31,7 +31,7 @@ class CallConfig {
   /// AGENT_IMAGE_URL.
   final String agentImageUrl;
 
-  /// MODELS: "roleplay", or { model, label?, description? }.
+  /// MODELS: "standard", "lite", "roleplay", "voice", or { model, label?, description? }.
   final List<LemonSliceVideoModelOption> models;
 
   /// SUGGESTIONS.

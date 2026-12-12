@@ -62,7 +62,7 @@ To customize the call, edit `example/backend/call-config.ts`, restart the backen
 
 - `AGENT_IMAGE_URL`, `VOICE_ID`, `CHARACTER_PROMPT`: the avatar's image, voice and character.
 - `AGENT_OVERRIDES`: settings for the agent. That's the voice pipeline (speech to text, LLM, text to speech, or realtime), the language the agent replies in, and transcript translation. It also holds the roleplay prompts that trigger and describe actions.
-- `MODELS`: the video model menu. `"premium"` is shown as FaceTime and `"standard"` as FaceTime Lite (see step 5).
+- `MODELS`: the video model menu. `"standard"` is shown as FaceTime and `"lite"` as FaceTime Lite (see step 5).
 - `SUGGESTIONS`: the action pills on the video.
 
 The app loads its part (image, models, pills) from the backend at `GET /api/call-config`, because a Flutter app can't import a TypeScript file. Your own app won't need that route.
@@ -342,9 +342,9 @@ The visitor sees the menu names. Code and config use the ids:
 
 | Shown in the menu | In `MODELS` (`call-config.ts`) | In Dart | LemonSlice model |
 | --- | --- | --- | --- |
-| **FaceTime** | `"premium"` | `LemonSliceVideoModel.premium` | `cwm-1` |
-| **FaceTime Lite** | `"standard"` | `LemonSliceVideoModel.standard` | `cwm-1-lite` |
-| **Roleplay** (adds on-camera actions) | `"roleplay"` | `LemonSliceVideoModel.roleplay` | `roleplay` |
+| **FaceTime** | `"standard"` | `LemonSliceVideoModel.standard` | `cwm-1` |
+| **FaceTime Lite** | `"lite"` | `LemonSliceVideoModel.lite` | `cwm-1-lite` |
+| **Roleplay** (adds on-camera actions) | `"roleplay"` | `LemonSliceVideoModel.roleplay` | `cwm-2` |
 | **Voice only** (no avatar video) | `"voice"` | `LemonSliceVideoModel.voice` | `none` |
 
 Give it the whole screen and add a way out. From `example/lib/call_screen.dart`, trimmed:
@@ -359,8 +359,8 @@ LemonSliceCall(
   agentImageUrl: character.imageUrl,
   models: const [
     LemonSliceVideoModelOption(LemonSliceVideoModel.roleplay),
-    LemonSliceVideoModelOption(LemonSliceVideoModel.premium),
     LemonSliceVideoModelOption(LemonSliceVideoModel.standard),
+    LemonSliceVideoModelOption(LemonSliceVideoModel.lite),
   ],
   suggestions: const [
     Suggestion('Hug your pet cat.', chatMessage: 'Hug your pet cat. Snuggle him close.'),
@@ -382,7 +382,7 @@ LemonSliceCall(
 | `headers` | Optional. Headers for both routes, such as `Authorization`. Called per request, so it can read a fresh token. |
 | `agentImageUrl` | Portrait shown before the video starts. Use the same URL as `agentImageUrl` on the room. |
 | `suggestedVoiceId` | Optional. The room's `voiceId`. Names the **Suggested** voice and lets it play a sample. Changes nothing about the call. |
-| `models` | Optional. Video models in menu order, first is default; one entry hides the menu. Defaults to `standard` (FaceTime Lite), then `premium` (FaceTime). `LemonSliceVideoModelOption(model, label:, description:)` renames a row or adds a subtitle. `LemonSliceVideoModel.voice` is voice only (sent as model `none`): no avatar video, the image in a circle. No webhooks are sent for voice-only calls yet. |
+| `models` | Optional. Video models in menu order, first is default; one entry hides the menu. Defaults to `lite` (FaceTime Lite), then `standard` (FaceTime). `LemonSliceVideoModelOption(model, label:, description:)` renames a row or adds a subtitle. `LemonSliceVideoModel.voice` is voice only (sent as model `none`): no avatar video, the image in a circle. No webhooks are sent for voice-only calls yet. |
 | `suggestions` | Optional. Roleplay only. Pills above the message field; omit for none. `Suggestion(label, chatMessage:, turns:, sticky:, image:, prompt:)`: `chatMessage` is sent in place of the label; `turns` hides the pill after that many visitor messages; `sticky` keeps an action pill after a tap; `image` makes it a scene change ending on that public `https://` image; `prompt` replaces the default scene clip prompt. |
 | `avatarVariants` | Optional. Uses [avatar variants](#avatar-variants): the image re-framed for the video model, made once per image and stored. On by default; `false` uses the image as is. |
 | `avatarVariantUrl` | Optional. Your avatar-variant route, if it isn't next to `startCallUrl`. |
