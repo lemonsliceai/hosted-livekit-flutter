@@ -53,6 +53,6 @@ app.*.map.json
 /example/backend/node_modules/
 /example/backend/.env
 
-# Left behind in checkouts made before the app moved to example/. backend/.env holds an API key.
+# Not part of this repo's layout. A stray backend/.env would hold an API key, so it stays out of git.
 /backend/
 /ios/
