@@ -55,6 +55,11 @@ export type AgentOverrides = {
    * "zh-Hans". Omit to leave them untranslated. A pick in the debug menu (`allowVoicePipelinePick`) wins.
    */
   subtitlesTranslateTo?: string;
+  /**
+   * false turns off the action engine, which plays passive actions in the background, on every
+   * model. Roleplay's own actions stay on. Omit for on.
+   */
+  actionEngine?: boolean;
   /** Any other override the backend reads. */
   [field: string]: unknown;
 };

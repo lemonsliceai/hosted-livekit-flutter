@@ -48,6 +48,10 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   subtitlesTranslateTo: "",
   // subtitlesTranslateTo: "ja",
 
+  // The action engine plays passive actions in the background (on by default). false turns it
+  // off on every model. Roleplay's own actions stay on.
+  // actionEngine: false,
+
   // Roleplay only. Customize backend prompts. Empty keeps the backend's defaults.
   // Each is capped at 40,000 characters.
   // Used to detect if a user is requesting an action. Yes/no question scored against each
