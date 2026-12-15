@@ -218,9 +218,9 @@ export const startCall = createRoomHandler({
       // Translate the agent's transcript lines into this language. Omit to leave them as is.
       // subtitlesTranslateTo: "ja",
 
-      // The action engine plays passive actions in the background (on by default). false turns
-      // it off on every model. Roleplay's own actions stay on.
-      // actionEngine: false,
+      // The action engine plays passive actions in the background. Off by default; true turns
+      // it on for every model. Roleplay's own actions are on either way.
+      // actionEngine: true,
 
       // Early access, Roleplay only (ask us for the guide). Empty keeps the backend's default prompt.
       actionDetectorPrompt: "",
@@ -275,7 +275,7 @@ The app's request body has no room for your own fields, so tell characters apart
 | `agentOverrides` | Optional. Settings for the agent; every field is forwarded to it, its name turned from camelCase to snake_case. The voice fields below are checked first, and a bad one is refused with a 400 that names the choices. Early access, Roleplay only: `actionDetectorPrompt`, `directorPrompt` and `actionDescriptionSuffix`, each up to 40,000 characters; an empty string keeps the default. |
 | `agentOverrides.voicePipeline` | Optional. `{ type: "cascaded", stt: { model }, llm: { model }, tts: { model } }` or `{ type: "realtime", model: "fishaudio/live-3" }`, each model one of `VOICE_PIPELINE_MODELS` in `server/voicePipelines.ts`. Default: STT `assemblyai/assemblyai-stt-3-7-realtime-agent`, LLM `google/gemma-4-31b-it`, TTS `fishaudio/drama-3`. |
 | `agentOverrides.replyLanguage` | Optional. A BCP 47 tag such as `ja` the agent always replies in. `"auto"` or omitted: the visitor's language. |
-| `agentOverrides.actionEngine` | Optional. The action engine plays passive actions in the background. `false` turns it off on every model; Roleplay's own actions stay on. Omitted or `true`: on. |
+| `agentOverrides.actionEngine` | Optional. The action engine plays passive actions in the background. `true` turns it on for every model. Omitted or `false`: off. Roleplay's own actions are on either way. |
 | `agentOverrides.subtitlesTranslateTo` | Optional. A BCP 47 tag such as `ja`: the agent's transcript lines and captions are translated into it. Omit for none. |
 
 The app sends `model` (the visitor's menu pick), `agent_image_url` (the cropped portrait), and `voice_id` only when the visitor picks a voice other than **Suggested**. Each wins over the room's value.

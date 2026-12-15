@@ -56,8 +56,8 @@ export type AgentOverrides = {
    */
   subtitlesTranslateTo?: string;
   /**
-   * false turns off the action engine, which plays passive actions in the background, on every
-   * model. Roleplay's own actions stay on. Omit for on.
+   * true turns on the action engine, which plays passive actions in the background, for every
+   * model. Omit for off. Roleplay's own actions are on either way.
    */
   actionEngine?: boolean;
   /** Any other override the backend reads. */
