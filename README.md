@@ -206,6 +206,7 @@ export const startCall = createRoomHandler({
         // llm: { model: "qwen/qwen3.6-flash" }, // through OpenRouter
         // llm: { model: "qwen/qwen3.8-flash" }, // through OpenRouter
         tts: { model: "fishaudio/drama-3" },
+        // tts: { model: "fishaudio/s3-pro" },
         // tts: { model: "fishaudio/s2.1-pro" },
       },
       // Or realtime speech to speech:

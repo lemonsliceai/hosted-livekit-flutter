@@ -110,6 +110,7 @@ abstract final class VoicePipelineModels {
   ];
   static const tts = [
     VoicePipelineModel('fishaudio/drama-3', 'Fish Drama 3'),
+    VoicePipelineModel('fishaudio/s3-pro', 'Fish S3 Pro'),
     VoicePipelineModel('fishaudio/s2.1-pro', 'Fish S2.1 Pro'),
   ];
 }
