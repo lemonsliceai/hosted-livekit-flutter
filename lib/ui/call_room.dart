@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 import '../core/idle_countdown.dart';
+import '../core/models.dart';
 import '../core/room.dart';
 import '../core/suggestions.dart';
 import '../core/transcript.dart';
@@ -56,6 +57,7 @@ class CallRoom extends StatefulWidget {
     this.portraitImage,
     required this.suggestions,
     this.voiceOnly = false,
+    this.aspectRatio = LemonSliceAspectRatio.twoByThree,
     required this.onAvatarReady,
     required this.onEnd,
     required this.onDisconnected,
@@ -75,6 +77,9 @@ class CallRoom extends StatefulWidget {
 
   /// No avatar video. The call is live once the agent's voice arrives.
   final bool voiceOnly;
+
+  /// Shape of the video.
+  final LemonSliceAspectRatio aspectRatio;
   final VoidCallback onAvatarReady;
 
   /// The visitor hung up, or the call went idle.
@@ -218,6 +223,7 @@ class _CallRoomState extends State<CallRoom> {
       imageUrl: widget.imageUrl,
       avatarTrack: avatarTrack,
       voiceOnly: widget.voiceOnly,
+      aspectRatio: widget.aspectRatio,
       live: live,
       mic: mic,
       micDisabled: _micPending,

@@ -43,6 +43,7 @@ class _CallScreenState extends State<CallScreen> {
             // headers: () async => {'Authorization': 'Bearer ${await getToken()}'},
             agentImageUrl: config.agentImageUrl,
             models: config.models,
+            aspectRatio: config.aspectRatio,
             suggestions: config.suggestions,
             onStarted: () => setState(() => _inCall = true),
             // Also runs when a call fails to start. The start screen then shows why, so stay on it.

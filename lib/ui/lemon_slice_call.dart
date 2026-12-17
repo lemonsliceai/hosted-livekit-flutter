@@ -31,6 +31,7 @@ class LemonSliceCall extends StatefulWidget {
     this.agentImageUrl,
     this.suggestedVoiceId,
     this.models,
+    this.aspectRatio = LemonSliceAspectRatio.twoByThree,
     this.suggestions = const [],
     this.onStarted,
     this.onEnded,
@@ -62,6 +63,9 @@ class LemonSliceCall extends StatefulWidget {
   /// Video models offered, in menu order. The first is selected by default.
   /// Defaults to lite then standard. One entry hides the menu.
   final List<LemonSliceVideoModelOption>? models;
+
+  /// Shape of the avatar video: 2:3, or 9:16 to fill more of a phone screen.
+  final LemonSliceAspectRatio aspectRatio;
 
   /// Pills above the message field once the call is live. Roleplay only; empty for none.
   /// A tapped pill leaves for the rest of the call. `turns` also hides a pill after that many
@@ -130,7 +134,7 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
     return picked != null && options.any((option) => option.value == picked) ? picked : options.first.value;
   }
 
-  String? get _preparedImage => _variants?[variantFor(_videoModel)];
+  String? get _preparedImage => _variants?[variantFor(_videoModel, widget.aspectRatio)];
 
   RoomRequest _roomRequest() => RoomRequest(
     startCallUrl: widget.startCallUrl,
@@ -165,6 +169,7 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
         old.avatarVariants != widget.avatarVariants ||
         old.avatarVariantUrl != widget.avatarVariantUrl ||
         old.startCallUrl != widget.startCallUrl ||
+        old.aspectRatio != widget.aspectRatio ||
         modelsChanged) {
       _prepareError = null;
       _resetVariants();
@@ -182,14 +187,18 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
 
   void _resetVariants() {
     final image = widget.agentImageUrl;
-    _variants = _variantsOn && image != null ? cachedAvatarVariants(image, _modelIds) : null;
+    _variants = _variantsOn && image != null
+        ? cachedAvatarVariants(image, _modelIds, widget.aspectRatio)
+        : null;
     _loadVariants();
   }
 
   void _loadVariants() {
     final generation = ++_loadGeneration;
     final image = widget.agentImageUrl;
-    if (!_variantsOn || image == null || cachedAvatarVariants(image, _modelIds) != null) return;
+    if (!_variantsOn || image == null || cachedAvatarVariants(image, _modelIds, widget.aspectRatio) != null) {
+      return;
+    }
     _prepareError = null;
     loadAvatarVariants(
           AvatarVariantRequest(
@@ -198,6 +207,7 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
           ),
           image,
           _modelIds,
+          widget.aspectRatio,
           (found) {
             if (generation == _loadGeneration && mounted) _setVariants(found);
           },
@@ -269,6 +279,7 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
     _call.start(
       StartCallOptions(
         model: _videoModel.apiId,
+        aspectRatio: _videoModel.voiceOnly ? null : widget.aspectRatio.apiId,
         voiceId: _voiceId.isEmpty ? null : _voiceId,
         agentImageUrl: imageUrl,
       ),
@@ -321,6 +332,7 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
         portraitImage: widget.agentImageUrl,
         suggestions: videoModel == LemonSliceVideoModel.roleplay ? widget.suggestions : const [],
         voiceOnly: videoModel.voiceOnly,
+        aspectRatio: widget.aspectRatio,
         onAvatarReady: _call.markLive,
         onEnd: _hangUp,
         onDisconnected: _end,
@@ -332,7 +344,7 @@ class _LemonSliceCallState extends State<LemonSliceCall> {
       child = Stack(
         fit: StackFit.expand,
         children: [
-          CallStage(imageUrl: previewImage, voiceOnly: videoModel.voiceOnly),
+          CallStage(imageUrl: previewImage, voiceOnly: videoModel.voiceOnly, aspectRatio: widget.aspectRatio),
           if (configuring)
             ActionBar(
               state: preparing

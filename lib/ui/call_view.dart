@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:livekit_client/livekit_client.dart';
 
+import '../core/models.dart';
 import '../core/suggestions.dart';
 import '../core/transcript.dart';
 import 'action_bar.dart';
@@ -20,6 +21,7 @@ class CallView extends StatefulWidget {
     this.imageUrl,
     required this.avatarTrack,
     this.voiceOnly = false,
+    this.aspectRatio = LemonSliceAspectRatio.twoByThree,
     required this.live,
     required this.mic,
     this.micDisabled = false,
@@ -39,6 +41,9 @@ class CallView extends StatefulWidget {
 
   /// No avatar video: the agent's image in a circle.
   final bool voiceOnly;
+
+  /// Shape of the video.
+  final LemonSliceAspectRatio aspectRatio;
 
   /// False while the call rings. The message panel appears once it is true.
   final bool live;
@@ -109,6 +114,7 @@ class _CallViewState extends State<CallView> {
                 imageUrl: widget.imageUrl,
                 avatarTrack: widget.avatarTrack,
                 voiceOnly: widget.voiceOnly,
+                aspectRatio: widget.aspectRatio,
               ),
             ),
             if (widget.live)

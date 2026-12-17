@@ -7,7 +7,7 @@
 
 import { createServer } from "node:http";
 import { createAvatarVariantHandler, createRoomHandler } from "../../server/index";
-import { AGENT_IMAGE_URL, AGENT_OVERRIDES, CHARACTER_PROMPT, MODELS, SUGGESTIONS, VOICE_ID } from "./call-config";
+import { AGENT_IMAGE_URL, AGENT_OVERRIDES, ASPECT_RATIO, CHARACTER_PROMPT, MODELS, SUGGESTIONS, VOICE_ID } from "./call-config";
 
 const apiKey = process.env.LEMONSLICE_API_KEY ?? "";
 const lemonSliceUrl = process.env.LEMONSLICE_API_URL || "https://lemonslice.com/api/liveai/rooms";
@@ -18,6 +18,7 @@ const routes: Record<string, (request: Request) => Promise<Response>> = {
   "/api/call-config": async () =>
     Response.json({
       agentImageUrl: AGENT_IMAGE_URL,
+      aspectRatio: ASPECT_RATIO,
       models: MODELS,
       suggestions: SUGGESTIONS,
     }),

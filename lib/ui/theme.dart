@@ -64,9 +64,6 @@ const double controlTextScale = 1.3;
 TextScaler controlScaler(BuildContext context) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: controlTextScale);
 
-/// Width over height of the video frame.
-const double videoAspect = 402 / 638;
-
 /// Gap between a floating surface and the screen edge.
 const double edge = 12;
 

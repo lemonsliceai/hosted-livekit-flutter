@@ -27,6 +27,7 @@ class StartCallOptions {
   const StartCallOptions({
     this.voiceId,
     this.model,
+    this.aspectRatio,
     this.agentImageUrl,
     this.voicePipeline,
     this.subtitlesTranslateTo,
@@ -38,6 +39,9 @@ class StartCallOptions {
 
   /// LemonSlice avatar model id for this call: `cwm-1-lite`, `cwm-1`, `cwm-2` or `none`.
   final String? model;
+
+  /// Shape of the avatar video: `2x3` or `9x16`.
+  final String? aspectRatio;
 
   /// Edited image to use instead of the server's configured image.
   final String? agentImageUrl;
@@ -128,6 +132,7 @@ Future<RoomConnection> createRoom(RoomRequest request, StartCallOptions options,
       'supports_vp9': request.supportsVp9 ?? await deviceDecodesVp9(),
       if (options.voiceId != null && options.voiceId!.isNotEmpty) 'voice_id': options.voiceId!,
       if (options.model != null && options.model!.isNotEmpty) 'model': options.model!,
+      if (options.aspectRatio != null) 'aspect_ratio': options.aspectRatio!,
       if (options.agentImageUrl != null && options.agentImageUrl!.isNotEmpty)
         'agent_image_url': options.agentImageUrl!,
       if (options.voicePipeline != null) 'voice_pipeline': options.voicePipeline!.toJson(),

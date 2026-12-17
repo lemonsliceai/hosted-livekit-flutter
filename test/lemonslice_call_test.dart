@@ -50,11 +50,20 @@ void main() {
 
   group('avatar variants', () {
     test('portrait for base models, bust for roleplay', () {
-      expect(variantsForModels([LemonSliceVideoModel.roleplay]), ['bust']);
-      expect(variantsForModels([LemonSliceVideoModel.roleplay, LemonSliceVideoModel.standard]), [
+      const ratio = LemonSliceAspectRatio.twoByThree;
+      expect(variantsForModels([LemonSliceVideoModel.roleplay], ratio), ['bust']);
+      expect(variantsForModels([LemonSliceVideoModel.standard, LemonSliceVideoModel.roleplay], ratio), [
         'portrait',
         'bust',
       ]);
+    });
+
+    test('one crop for every video model at 9:16', () {
+      const ratio = LemonSliceAspectRatio.nineBySixteen;
+      expect(variantsForModels([LemonSliceVideoModel.standard, LemonSliceVideoModel.roleplay], ratio), [
+        'companion-portrait-9x16',
+      ]);
+      expect(variantsForModels([LemonSliceVideoModel.voice], ratio), ['portrait']);
     });
     test('the crop route sits beside start-call', () {
       expect(
@@ -214,6 +223,25 @@ void main() {
     );
     await tester.pump();
     expect(find.descendant(of: find.byType(CallStage), matching: find.byType(ClipOval)), findsOneWidget);
+  });
+
+  testWidgets('a 9:16 video sits 20 below center, and stays on a short screen', (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    Future<Offset> videoCenter(Size screen, LemonSliceAspectRatio aspectRatio) async {
+      tester.view.physicalSize = screen;
+      await tester.pumpWidget(MaterialApp(home: CallStage(aspectRatio: aspectRatio)));
+      return tester.getCenter(find.descendant(of: find.byType(AspectRatio), matching: find.byType(ClipRect)));
+    }
+
+    const phone = Size(402, 874);
+    expect((await videoCenter(phone, LemonSliceAspectRatio.twoByThree)).dy, closeTo(437, 0.01));
+    expect((await videoCenter(phone, LemonSliceAspectRatio.nineBySixteen)).dy, closeTo(457, 0.01));
+    // 9:16 already fills this one, so there is no room to move.
+    expect(
+      (await videoCenter(const Size(360, 640), LemonSliceAspectRatio.nineBySixteen)).dy,
+      closeTo(320, 0.01),
+    );
   });
 
   testWidgets('the start screen offers voice, model and Start call', (tester) async {

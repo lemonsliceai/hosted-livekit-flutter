@@ -16,13 +16,22 @@ const startCallUrl = '$backendUrl/api/lemonslice/start-call';
 
 /// The app's part of `backend/call-config.ts`.
 class CallConfig {
-  const CallConfig({required this.agentImageUrl, required this.models, required this.suggestions});
+  const CallConfig({
+    required this.agentImageUrl,
+    this.aspectRatio = LemonSliceAspectRatio.twoByThree,
+    required this.models,
+    required this.suggestions,
+  });
 
   factory CallConfig.fromJson(Map<String, dynamic> json) {
     String text(Object? value, String fallback) =>
         value is String && value.trim().isNotEmpty ? value.trim() : fallback;
     return CallConfig(
       agentImageUrl: text(json['agentImageUrl'], ''),
+      aspectRatio: LemonSliceAspectRatio.values.firstWhere(
+        (ratio) => ratio.apiId == json['aspectRatio'],
+        orElse: () => LemonSliceAspectRatio.twoByThree,
+      ),
       models: [for (final entry in json['models'] as List? ?? const []) ?_model(entry)],
       suggestions: [for (final entry in json['suggestions'] as List? ?? const []) ?Suggestion.fromJson(entry)],
     );
@@ -30,6 +39,9 @@ class CallConfig {
 
   /// AGENT_IMAGE_URL.
   final String agentImageUrl;
+
+  /// ASPECT_RATIO.
+  final LemonSliceAspectRatio aspectRatio;
 
   /// MODELS: "standard", "lite", "roleplay", "voice", or { model, label?, description? }.
   final List<LemonSliceVideoModelOption> models;

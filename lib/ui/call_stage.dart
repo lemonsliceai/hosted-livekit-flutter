@@ -1,18 +1,34 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:livekit_client/livekit_client.dart';
 
+import '../core/models.dart';
 import 'theme.dart';
+
+/// How far a 9:16 video sits below center. Centered, its bottom edge lands right on top of the
+/// Start call button and the message field.
+const double _tallVideoDrop = 20;
 
 /// The avatar: its portrait until the video arrives, then the video on top of it.
 /// Full width, centered, with the canvas showing above and below.
 ///
 /// With [voiceOnly] there is no video: the image sits in a circle in the middle of the screen.
 class CallStage extends StatelessWidget {
-  const CallStage({super.key, this.imageUrl, this.avatarTrack, this.voiceOnly = false});
+  const CallStage({
+    super.key,
+    this.imageUrl,
+    this.avatarTrack,
+    this.voiceOnly = false,
+    this.aspectRatio = LemonSliceAspectRatio.twoByThree,
+  });
 
   final String? imageUrl;
   final VideoTrack? avatarTrack;
   final bool voiceOnly;
+
+  /// Shape of the video.
+  final LemonSliceAspectRatio aspectRatio;
 
   @override
   Widget build(BuildContext context) {
@@ -43,24 +59,36 @@ class CallStage extends StatelessWidget {
         ),
       );
     }
-    return IgnorePointer(
-      child: Center(
-        child: AspectRatio(
-          aspectRatio: videoAspect,
-          child: ClipRect(
-            child: ColoredBox(
-              color: LsTheme.videoFallback,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (image != null) _portrait(image),
-                  if (track != null) VideoTrackRenderer(track, fit: VideoViewFit.cover),
-                ],
-              ),
+    final video = Center(
+      child: AspectRatio(
+        aspectRatio: aspectRatio.value,
+        child: ClipRect(
+          child: ColoredBox(
+            color: LsTheme.videoFallback,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (image != null) _portrait(image),
+                if (track != null) VideoTrackRenderer(track, fit: VideoViewFit.cover),
+              ],
             ),
           ),
         ),
       ),
+    );
+    return IgnorePointer(
+      child: aspectRatio != LemonSliceAspectRatio.nineBySixteen
+          ? video
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                // Never more than the space below the video, so a short screen does not cut it off.
+                final below = (constraints.maxHeight - constraints.maxWidth / aspectRatio.value) / 2;
+                return Transform.translate(
+                  offset: Offset(0, math.max(0, math.min(_tallVideoDrop, below))),
+                  child: video,
+                );
+              },
+            ),
     );
   }
 

@@ -72,7 +72,7 @@ The app loads its part (image, models, pills) from the backend at `GET /api/call
 
 **On a real phone,** point the app at your Mac: `flutter run --dart-define=LEMONSLICE_URL=http://<your Mac's address>:4001`. Test sound on a phone; the simulator hides audio problems.
 
-**Without a call,** `flutter run --dart-define=LEMONSLICE_PREVIEW=transcript` shows the in-call screen with a canned conversation: no backend, no credits. Combine with commas: `field`, `pills` or `transcript` (how the sheet starts), `nopills`, `muted`, `ringing`, `idle`, `empty`, `voices` (or `voices:<id>`), `voiceonly`.
+**Without a call,** `flutter run --dart-define=LEMONSLICE_PREVIEW=transcript` shows the in-call screen with a canned conversation: no backend, no credits. Combine with commas: `field`, `pills` or `transcript` (how the sheet starts), `nopills`, `muted`, `ringing`, `idle`, `empty`, `voices` (or `voices:<id>`), `voiceonly`, `9x16`.
 
 **Skip the home screen** in debug builds with `--dart-define=LEMONSLICE_START=call`.
 
@@ -499,6 +499,7 @@ LemonSliceCall(
 | `agentImageUrl` | Portrait shown before the video starts. Use the same URL as `agentImageUrl` on the room. |
 | `suggestedVoiceId` | Optional. The room's `voiceId`. Names the **Suggested** voice and lets it play a sample. Changes nothing about the call. |
 | `models` | Optional. Video models in menu order, first is default; one entry hides the menu. Defaults to `lite` (FaceTime Lite), then `standard` (FaceTime). `LemonSliceVideoModelOption(model, label:, description:)` renames a row or adds a subtitle. `LemonSliceVideoModel.voice` is voice only (sent as model `none`): no avatar video, the image in a circle. No webhooks are sent for voice-only calls yet. |
+| `aspectRatio` | Optional. Shape of the avatar video: `LemonSliceAspectRatio.twoByThree` (default), or `.nineBySixteen` to fill more of a phone screen. Works on every video model. At 9:16 the image gets its own chest-up crop, which takes about 20 seconds the first time an image is used. Sent to the agent as `agent_overrides.aspect_ratio`. |
 | `suggestions` | Optional. Roleplay only. Pills above the message field; omit for none. `Suggestion(label, chatMessage:, turns:, sticky:, image:, prompt:)`: `chatMessage` is sent in place of the label; `turns` hides the pill after that many visitor messages; `sticky` keeps an action pill after a tap; `image` makes it a scene change ending on that public `https://` image; `prompt` replaces the default scene clip prompt. |
 | `avatarVariants` | Optional. Uses [avatar variants](#avatar-variants): the image re-framed for the video model, made once per image and stored. On by default; `false` uses the image as is. |
 | `avatarVariantUrl` | Optional. Your avatar-variant route, if it isn't next to `startCallUrl`. |

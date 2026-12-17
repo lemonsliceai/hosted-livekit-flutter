@@ -21,6 +21,21 @@ enum LemonSliceVideoModel {
   final String defaultLabel;
 }
 
+/// Shape of the avatar video.
+enum LemonSliceAspectRatio {
+  twoByThree('2x3', 402 / 638),
+
+  /// Fills more of a phone screen.
+  nineBySixteen('9x16', 9 / 16);
+
+  const LemonSliceAspectRatio(this.apiId, this.value);
+
+  final String apiId;
+
+  /// Width over height.
+  final double value;
+}
+
 /// One entry in the video model menu.
 class LemonSliceVideoModelOption {
   const LemonSliceVideoModelOption(this.model, {this.label, this.description});

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:lemonslice_call/core/models.dart';
 import 'package:lemonslice_call/core/suggestions.dart';
 import 'package:lemonslice_call/core/transcript.dart';
 import 'package:lemonslice_call/ui/call_controls.dart';
@@ -55,7 +56,7 @@ const _conversation = [
 /// The value is a comma-separated list. One of `field`, `pills`, `transcript` picks how the
 /// panel starts. Add `nopills`, `muted`, `ringing`, `idle` or `empty` to see those states.
 /// `voices` opens the voice list instead, and `voices:<id>` names that voice as the suggested one.
-/// `voiceonly` shows a voice-only call: the agent's image in a circle.
+/// `9x16` shows the taller video shape. `voiceonly` shows a voice-only call: the agent's image in a circle.
 class Preview extends StatefulWidget {
   const Preview({super.key, required this.options});
 
@@ -113,6 +114,9 @@ class _PreviewState extends State<Preview> {
         imageUrl: _imageUrl,
         avatarTrack: null,
         voiceOnly: _flags.contains('voiceonly'),
+        aspectRatio: _flags.contains('9x16')
+            ? LemonSliceAspectRatio.nineBySixteen
+            : LemonSliceAspectRatio.twoByThree,
         live: !_flags.contains('ringing'),
         mic: _muted ? MicState.off : MicState.on,
         messages: _messages,
