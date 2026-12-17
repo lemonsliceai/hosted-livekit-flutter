@@ -8,6 +8,7 @@ What changed for apps that install `lemonslice_call`.
 - New realtime model: `fishaudio/realtime-1-mini`. Not on Roleplay: the start-call route answers 400.
 - Fish Live 3 needs `agentOverrides.replyLanguage` set to a language it speaks. Without one, the start-call route answers 400.
 - The agent sends errors to the room on the data topic `agent/events`. See "Errors from the agent" in the README.
+- The example now uses the cascaded pipeline, so Roleplay works; with Realtime 1 Mini it was refused.
 
 ## 0.1.0
 
