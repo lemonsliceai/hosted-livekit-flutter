@@ -2,6 +2,13 @@
 
 What changed for apps that install `lemonslice_call`.
 
+## Unreleased
+
+- Voice settings next to the voice's model in `agentOverrides.voicePipeline`, such as `speed` and `volume`. See "Voice settings" in the README. In Dart: `CascadedPipeline.ttsSettings` and `RealtimePipeline.settings`.
+- New realtime model: `fishaudio/realtime-1-mini`. Not on Roleplay: the start-call route answers 400.
+- Fish Live 3 needs `agentOverrides.replyLanguage` set to a language it speaks. Without one, the start-call route answers 400.
+- The agent sends errors to the room on the data topic `agent/events`. See "Errors from the agent" in the README.
+
 ## 0.1.0
 
 First version: the `LemonSliceCall` widget, the route handlers in `server/`, and the example app.

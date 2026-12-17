@@ -20,6 +20,10 @@ Two parts are the ones most often left undone: a LemonSlice API key set on the b
 - **The API key stays on the server.** It lives in `example/backend/.env`, which git ignores. Never put a LemonSlice key in the app, in a `--dart-define`, or in git.
 - **The example's settings go in `example/backend/call-config.ts`.** Routes are mounted in `example/backend/main.ts`.
 - **Model names.** The menu shows FaceTime, FaceTime Lite, Roleplay and Voice only. In code and config these are `standard`, `lite`, `roleplay` and `voice`.
+- **Agent errors arrive in the LiveKit room**, as `{"type": "error", "code", "message"}` on the data topic `agent/events`. The package does not show or log them, so a client of your own has to listen. See "Errors from the agent" in the README.
+- **Fish Live 3 needs a `replyLanguage`**: `en`, `zh`, `ja`, `es`, `pt`, `fr`, `de` or `ko`. It has no `"auto"`.
+- **Fish Realtime 1 Mini does not work on Roleplay.** The call is refused.
+- **Speed, volume and other voice settings** go next to the voice's model in `voicePipeline`. See "Voice settings" in the README. The agent refuses unknown or bad ones.
 - **Voice and personality are set on the server too.** The app sends a portrait, and a voice only when the visitor picks one other than Suggested.
 - **Do not edit `lib/core/` or `server/`** unless the LemonSlice protocol changed. They are the interface to LemonSlice, and updates from LemonSlice replace them.
 - **Keep `handleAudioSessionActivation: false` on the tone players.** See "Making it look the way you want".

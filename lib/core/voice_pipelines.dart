@@ -1,5 +1,7 @@
 // Avoid editing. Part of the interface to LemonSlice: updates from LemonSlice replace this file.
 
+import 'package:flutter/foundation.dart' show mapEquals;
+
 /// Voice pipelines a call can run on.
 ///
 /// - realtime: one speech-to-speech model hears the visitor and speaks the reply.
@@ -18,20 +20,26 @@ sealed class VoicePipeline {
 
 /// Speech to speech.
 final class RealtimePipeline extends VoicePipeline {
-  const RealtimePipeline({required this.model});
+  const RealtimePipeline({required this.model, this.settings = const {}});
 
   final String model;
+
+  /// Voice settings such as `{'own_speech': 'quiet'}`. See "Voice settings" in the README.
+  final Map<String, Object> settings;
 
   @override
   VoicePipelineType get type => VoicePipelineType.realtime;
 
-  RealtimePipeline copyWith({String? model}) => RealtimePipeline(model: model ?? this.model);
+  /// Another model drops [settings]: each has its own.
+  RealtimePipeline copyWith({String? model}) =>
+      model == null || model == this.model ? this : RealtimePipeline(model: model);
 
   @override
-  Map<String, Object> toJson() => {'type': 'realtime', 'model': model};
+  Map<String, Object> toJson() => {...settings, 'type': 'realtime', 'model': model};
 
   @override
-  bool operator ==(Object other) => other is RealtimePipeline && other.model == model;
+  bool operator ==(Object other) =>
+      other is RealtimePipeline && other.model == model && mapEquals(other.settings, settings);
 
   @override
   int get hashCode => model.hashCode;
@@ -39,29 +47,45 @@ final class RealtimePipeline extends VoicePipeline {
 
 /// Speech to text, then an LLM, then text to speech.
 final class CascadedPipeline extends VoicePipeline {
-  const CascadedPipeline({required this.stt, required this.llm, required this.tts});
+  const CascadedPipeline({
+    required this.stt,
+    required this.llm,
+    required this.tts,
+    this.ttsSettings = const {},
+  });
 
   final String stt;
   final String llm;
   final String tts;
 
+  /// Voice settings such as `{'speed': 1.1}`. See "Voice settings" in the README.
+  final Map<String, Object> ttsSettings;
+
   @override
   VoicePipelineType get type => VoicePipelineType.cascaded;
 
-  CascadedPipeline copyWith({String? stt, String? llm, String? tts}) =>
-      CascadedPipeline(stt: stt ?? this.stt, llm: llm ?? this.llm, tts: tts ?? this.tts);
+  CascadedPipeline copyWith({String? stt, String? llm, String? tts}) => CascadedPipeline(
+    stt: stt ?? this.stt,
+    llm: llm ?? this.llm,
+    tts: tts ?? this.tts,
+    ttsSettings: ttsSettings,
+  );
 
   @override
   Map<String, Object> toJson() => {
     'type': 'cascaded',
     'stt': {'model': stt},
     'llm': {'model': llm},
-    'tts': {'model': tts},
+    'tts': {...ttsSettings, 'model': tts},
   };
 
   @override
   bool operator ==(Object other) =>
-      other is CascadedPipeline && other.stt == stt && other.llm == llm && other.tts == tts;
+      other is CascadedPipeline &&
+      other.stt == stt &&
+      other.llm == llm &&
+      other.tts == tts &&
+      mapEquals(other.ttsSettings, ttsSettings);
 
   @override
   int get hashCode => Object.hash(stt, llm, tts);
@@ -90,7 +114,10 @@ class VoicePipelineModel {
 /// its own OPENROUTER_API_KEY. Both STT models detect the visitor's language and follow a switch
 /// mid-call.
 abstract final class VoicePipelineModels {
-  static const realtime = [VoicePipelineModel('fishaudio/live-3', 'Fish Live 3')];
+  static const realtime = [
+    VoicePipelineModel('fishaudio/live-3', 'Fish Live 3'),
+    VoicePipelineModel('fishaudio/realtime-1-mini', 'Fish Realtime 1 Mini', description: 'Not on Roleplay'),
+  ];
   static const stt = [
     VoicePipelineModel(
       'assemblyai/assemblyai-stt-3-7-realtime-agent',
@@ -151,13 +178,19 @@ VoicePipeline? parseVoicePipeline(Object? json) {
   if (json is! Map) return null;
   String? model(Object? value) => value is String && value.trim().isNotEmpty ? value.trim() : null;
   String? stage(Object? value) => value is Map ? model(value['model']) : null;
+  Map<String, Object> settings(Map value) => {
+    for (final MapEntry(:key, :value) in value.entries)
+      if (key is String && key != 'type' && key != 'model' && value != null) key: value as Object,
+  };
   switch (json['type']) {
     case 'realtime':
       final id = model(json['model']);
-      return id == null ? null : RealtimePipeline(model: id);
+      return id == null ? null : RealtimePipeline(model: id, settings: settings(json));
     case 'cascaded':
       final stt = stage(json['stt']), llm = stage(json['llm']), tts = stage(json['tts']);
-      return stt == null || llm == null || tts == null ? null : CascadedPipeline(stt: stt, llm: llm, tts: tts);
+      return stt == null || llm == null || tts == null
+          ? null
+          : CascadedPipeline(stt: stt, llm: llm, tts: tts, ttsSettings: settings(json['tts'] as Map));
   }
   return null;
 }
