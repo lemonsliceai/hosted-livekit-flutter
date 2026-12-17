@@ -84,6 +84,12 @@ bool _serverSupportsDataStreams(Room room) {
   return version != null && version.isNotEmpty && _compareVersions(version, '1.8.2') > 0;
 }
 
+/// Whether a closed transcription stream is a final line.
+bool isFinalTranscription(Map<String, String> attributes) {
+  final value = attributes['lk.transcription_final'];
+  return value == null || value == 'true';
+}
+
 TranscriptRole _roleFor(Room room, String? identity) =>
     identity != null && identity.isNotEmpty && identity == room.localParticipant?.identity
     ? TranscriptRole.user
@@ -184,8 +190,6 @@ class TranscriptController extends ChangeNotifier {
     final segmentId = attributes['lk.segment_id'];
     final id = segmentId != null && segmentId.isNotEmpty ? segmentId : (info?.id ?? _nextLocalId());
     final role = _roleFor(_room, identity);
-    final finalAttribute = attributes['lk.transcription_final'];
-    final finalOnClose = finalAttribute == null || finalAttribute == 'true';
 
     unawaited(() async {
       final bytes = <int>[];
@@ -216,7 +220,7 @@ class TranscriptController extends ChangeNotifier {
           id: id,
           role: role,
           text: text,
-          isFinal: finalOnClose,
+          isFinal: isFinalTranscription(reader.info?.attributes ?? attributes),
           kind: TranscriptKind.transcription,
         ),
       );
