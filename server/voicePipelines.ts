@@ -45,6 +45,11 @@ export type TtsSettings = {
 };
 
 export type Live3Settings = {
+  /**
+   * The LLM that writes the replies, one of `VOICE_PIPELINE_MODELS.llm`, with the same fallbacks as
+   * on a cascaded call. Live 3 only. Default "google/gemma-4-31b-it".
+   */
+  llm?: { model: string };
   /** "quiet" turns off the voice's own "mm"s and breaths between replies. Default "natural". */
   own_speech?: "natural" | "quiet";
   /** How readily the agent makes listening sounds, 1 to 10. On Realtime 1 Mini, 0 (off) to 10, default 0. */
@@ -184,7 +189,17 @@ export function voicePipelineProblem(value: unknown): string {
     const got = id === undefined ? "is missing" : `${JSON.stringify(id)} is not supported`;
     return `${field} ${got}. Choose one of: ${choices}`;
   };
-  if (raw.type === "realtime") return check("realtime", "model", raw.model) ?? "is not supported";
+  if (raw.type === "realtime") {
+    return (
+      check("realtime", "model", raw.model) ??
+      (raw.llm === undefined
+        ? null
+        : raw.model !== LIVE_3
+          ? `llm is not a setting of ${raw.model}: only "${LIVE_3}" takes one`
+          : check("llm", "llm.model", modelOf(raw.llm))) ??
+      "is not supported"
+    );
+  }
   if (raw.type === "cascaded") {
     return (
       check("stt", "stt.model", modelOf(raw.stt)) ??
@@ -204,7 +219,12 @@ export function parseVoicePipeline(value: unknown): VoicePipeline | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Record<string, unknown>;
   if (raw.type === "realtime") {
-    return listed("realtime", raw.model) ? { ...raw, type: "realtime", model: raw.model } : null;
+    if (!listed("realtime", raw.model)) return null;
+    if (raw.llm === undefined) return { ...raw, type: "realtime", model: raw.model };
+    // Only Live 3 has an LLM of ours.
+    const llm = modelOf(raw.llm);
+    if (raw.model !== LIVE_3 || !listed("llm", llm)) return null;
+    return { ...raw, type: "realtime", model: raw.model, llm: { model: llm } };
   }
   if (raw.type === "cascaded") {
     const stt = modelOf(raw.stt);

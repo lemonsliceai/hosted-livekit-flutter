@@ -279,7 +279,7 @@ The app's request body has no room for your own fields, so tell characters apart
 | `agentImageUrl` | Public `https://` image of the avatar. |
 | `webhookUrl` | Optional. Overrides the handler's `webhookUrl` for this visitor. |
 | `agentOverrides` | Optional. Settings for the agent; every field is forwarded to it, its name turned from camelCase to snake_case. The voice fields below are checked first, and a bad one is refused with a 400 that names the choices. Early access, Roleplay only: `actionDetectorPrompt`, `directorPrompt` and `actionDescriptionSuffix`, each up to 40,000 characters; an empty string keeps the default. |
-| `agentOverrides.voicePipeline` | Optional. `{ type: "cascaded", stt: { model }, llm: { model }, tts: { model } }` or `{ type: "realtime", model }`, each model one of `VOICE_PIPELINE_MODELS` in `server/voicePipelines.ts`. Default: STT `assemblyai/assemblyai-stt-3-7-realtime-agent`, LLM `google/gemma-4-31b-it`, TTS `fishaudio/drama-3`. Realtime models: `fishaudio/live-3` (Fish listens and speaks, the agent's LLM writes the replies) and `fishaudio/realtime-1-mini` (one model listens, thinks and speaks; not on Roleplay, where the call is refused with a 400; Fish has evaluated it on English only, and an unknown `voiceId` gets Fish's default voice with no error). Speed, volume and more: see "Voice settings". |
+| `agentOverrides.voicePipeline` | Optional. `{ type: "cascaded", stt: { model }, llm: { model }, tts: { model } }` or `{ type: "realtime", model }`, each model one of `VOICE_PIPELINE_MODELS` in `server/voicePipelines.ts`. Default: STT `assemblyai/assemblyai-stt-3-7-realtime-agent`, LLM `google/gemma-4-31b-it`, TTS `fishaudio/drama-3`. Realtime models: `fishaudio/live-3` (Fish listens and speaks, and the LLM in its optional `llm: { model }`, one of the cascaded LLMs, writes the replies) and `fishaudio/realtime-1-mini` (one model listens, thinks and speaks; not on Roleplay, where the call is refused with a 400; Fish has evaluated it on English only, and an unknown `voiceId` gets Fish's default voice with no error). Speed, volume and more: see "Voice settings". |
 | `agentOverrides.replyLanguage` | Optional. A BCP 47 tag such as `ja` the agent always replies in. `"auto"` or omitted: the visitor's language. Live 3 has no auto: with it, set one of `en`, `zh`, `ja`, `es`, `pt`, `fr`, `de` or `ko` (or a variant such as `zh-Hans`), or the call is refused with a 400. |
 | `agentOverrides.actionEngine` | Optional. The action engine plays passive actions in the background. `true` turns it on for every model. Omitted or `false`: off. Roleplay's own actions are on either way. |
 | `agentOverrides.subtitlesTranslateTo` | Optional. A BCP 47 tag such as `ja`: the agent's transcript lines and captions are translated into it. Omit for none. |
@@ -305,7 +305,7 @@ To skip variants and send the image as is, pass `avatarVariants: false` to `Lemo
 | `type` | `model` | Good for | Watch out for |
 | --- | --- | --- | --- |
 | `cascaded` (default): speech to text, LLM, text to speech | One each for `stt`, `llm` and `tts` | Control over speed, volume and the LLM. Works on every video model | Three models to choose |
-| `realtime`: speech to speech | `fishaudio/live-3` | Realtime voice on every video model, Roleplay included | Needs a `replyLanguage`; it has no `"auto"` |
+| `realtime`: speech to speech | `fishaudio/live-3` | Realtime voice on every video model, Roleplay included. Fish hears and speaks; you pick the LLM that writes the replies | Needs a `replyLanguage`; it has no `"auto"` |
 | `realtime`: speech to speech | `fishaudio/realtime-1-mini` | One model does it all | Not on Roleplay. Evaluated on English only |
 
 **2. Add settings next to the voice's model.** All are optional; one you leave out keeps its default. Cascaded settings go inside `tts`, realtime ones beside `model`:
@@ -318,7 +318,12 @@ voicePipeline: {
   tts: { model: "fishaudio/drama-3", speed: 1.1, volume: -3 },
 },
 // or
-voicePipeline: { type: "realtime", model: "fishaudio/live-3", own_speech: "quiet" },
+voicePipeline: {
+  type: "realtime",
+  model: "fishaudio/live-3",
+  llm: { model: "qwen/qwen3.6-flash" }, // writes the replies. Leave out for Gemma 4 31B
+  own_speech: "quiet",
+},
 replyLanguage: "en", // Live 3 needs one
 ```
 
@@ -333,6 +338,7 @@ replyLanguage: "en", // Live 3 needs one
 
 | Realtime: `fishaudio/live-3` | Values | Default | What it does |
 | --- | --- | --- | --- |
+| `llm` | `{ model }`, any cascaded LLM: `google/gemma-4-31b-it`, `qwen/qwen3.6-flash`, `qwen/qwen3.8-flash` | `google/gemma-4-31b-it` | The LLM that writes the replies, with the same fallbacks as on a cascaded call. Another value is refused (400) |
 | `own_speech` | `natural`, `quiet` | `natural` | `quiet` turns off the agent's own "mm"s and breaths between replies |
 | `backchannel_strength` | 1 to 10 | Fish's | How readily the agent makes listening sounds |
 | `answer_asides` | true, false | false | Also answers speech Fish judges was not meant for the agent |

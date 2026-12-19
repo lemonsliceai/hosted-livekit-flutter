@@ -20,9 +20,13 @@ sealed class VoicePipeline {
 
 /// Speech to speech.
 final class RealtimePipeline extends VoicePipeline {
-  const RealtimePipeline({required this.model, this.settings = const {}});
+  const RealtimePipeline({required this.model, this.llm, this.settings = const {}});
 
   final String model;
+
+  /// Live 3 only: the LLM that writes the replies, one of [VoicePipelineModels.llm]. Null is the
+  /// agent's default, Gemma 4 31B.
+  final String? llm;
 
   /// Voice settings such as `{'own_speech': 'quiet'}`. See "Voice settings" in the README.
   final Map<String, Object> settings;
@@ -30,19 +34,27 @@ final class RealtimePipeline extends VoicePipeline {
   @override
   VoicePipelineType get type => VoicePipelineType.realtime;
 
-  /// Another model drops [settings]: each has its own.
+  /// Another model drops [llm] and [settings]: each has its own.
   RealtimePipeline copyWith({String? model}) =>
       model == null || model == this.model ? this : RealtimePipeline(model: model);
 
   @override
-  Map<String, Object> toJson() => {...settings, 'type': 'realtime', 'model': model};
+  Map<String, Object> toJson() => {
+    ...settings,
+    'type': 'realtime',
+    'model': model,
+    if (llm != null) 'llm': {'model': llm!},
+  };
 
   @override
   bool operator ==(Object other) =>
-      other is RealtimePipeline && other.model == model && mapEquals(other.settings, settings);
+      other is RealtimePipeline &&
+      other.model == model &&
+      other.llm == llm &&
+      mapEquals(other.settings, settings);
 
   @override
-  int get hashCode => model.hashCode;
+  int get hashCode => Object.hash(model, llm);
 }
 
 /// Speech to text, then an LLM, then text to speech.
@@ -180,12 +192,12 @@ VoicePipeline? parseVoicePipeline(Object? json) {
   String? stage(Object? value) => value is Map ? model(value['model']) : null;
   Map<String, Object> settings(Map value) => {
     for (final MapEntry(:key, :value) in value.entries)
-      if (key is String && key != 'type' && key != 'model' && value != null) key: value as Object,
+      if (key is String && !const {'type', 'model', 'llm'}.contains(key) && value != null) key: value as Object,
   };
   switch (json['type']) {
     case 'realtime':
       final id = model(json['model']);
-      return id == null ? null : RealtimePipeline(model: id, settings: settings(json));
+      return id == null ? null : RealtimePipeline(model: id, llm: stage(json['llm']), settings: settings(json));
     case 'cascaded':
       final stt = stage(json['stt']), llm = stage(json['llm']), tts = stage(json['tts']);
       return stt == null || llm == null || tts == null

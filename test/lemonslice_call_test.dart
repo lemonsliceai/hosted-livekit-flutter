@@ -159,6 +159,26 @@ void main() {
       });
     });
 
+    test('Live 3 sends its LLM, and reads it back', () {
+      const pipeline = RealtimePipeline(
+        model: 'fishaudio/live-3',
+        llm: 'qwen/qwen3.6-flash',
+        settings: {'own_speech': 'quiet'},
+      );
+      final json = pipeline.toJson();
+      expect(json, {
+        'own_speech': 'quiet',
+        'type': 'realtime',
+        'model': 'fishaudio/live-3',
+        'llm': {'model': 'qwen/qwen3.6-flash'},
+      });
+      expect(parseVoicePipeline(json), pipeline);
+      expect(pipeline.copyWith(model: 'fishaudio/realtime-1-mini').toJson(), {
+        'type': 'realtime',
+        'model': 'fishaudio/realtime-1-mini',
+      });
+    });
+
     test('voice only is sent as model none', () {
       expect(LemonSliceVideoModel.voice.apiId, 'none');
       expect(LemonSliceVideoModel.voice.voiceOnly, isTrue);

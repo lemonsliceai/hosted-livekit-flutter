@@ -44,6 +44,7 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   // voicePipeline: {
   //   type: "realtime",
   //   model: "fishaudio/live-3",
+  //   llm: { model: "google/gemma-4-31b-it" }, // writes the replies. Or "qwen/qwen3.6-flash", "qwen/qwen3.8-flash"
   //   own_speech: "natural", // "quiet" turns off the agent's own "mm"s and breaths between replies
   //   answer_asides: false, // true also answers speech that was not meant for the agent
   // },
