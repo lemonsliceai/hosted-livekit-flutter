@@ -343,8 +343,15 @@ replyLanguage: "en", // Live 3 needs one
 | `backchannel_strength` | 1 to 10 | Fish's | How readily the agent makes listening sounds |
 | `answer_asides` | true, false | false | Also answers speech Fish judges was not meant for the agent |
 | `eager_turns` | true, false | true | Starts the reply as soon as the visitor pauses |
-| `noise_cancellation` | true, false | true | Cleans the visitor's audio |
+| `audio_enhancement` | `{ enabled, model, enhancement_level }`, below | on | ai-coustics cleans the visitor's audio before Fish hears it, on every Live 3 call |
+| `noise_cancellation` | true, false | false while `audio_enhancement` is on, else true | Fish's own cleanup of the visitor's audio |
 | `text_rules` | true, false | true | Adds Fish's rules for writing spoken text to the prompt |
+
+| Live 3: `audio_enhancement` | Values | Default | What it does |
+| --- | --- | --- | --- |
+| `enabled` | true, false | true | `false` turns ai-coustics off and Fish's `noise_cancellation` back on |
+| `model` | `quail_vf_l`, `quail_vf_s`, `quail_l`, `rook_s` | `quail_vf_l` | The ai-coustics model. `quail_vf_l` and `quail_vf_s` focus on the main voice |
+| `enhancement_level` | 0 to 1 | ai-coustics' own | How strongly it cleans |
 
 | Realtime: `fishaudio/realtime-1-mini` | Values | Default | What it does |
 | --- | --- | --- | --- |

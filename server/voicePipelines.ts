@@ -58,8 +58,17 @@ export type Live3Settings = {
   answer_asides?: boolean;
   /** Starts the reply as soon as the visitor pauses. Default true. */
   eager_turns?: boolean;
-  /** Cleans the visitor's audio. Default true. */
+  /** Fish's own cleanup of the visitor's audio. Default false while audio_enhancement is on, else true. */
   noise_cancellation?: boolean;
+  /** ai-coustics cleans the visitor's audio before Live 3 hears it. On by default. */
+  audio_enhancement?: {
+    /** false turns it off, and Fish's noise_cancellation back on. Default true. */
+    enabled?: boolean;
+    /** ai-coustics model. "quail_vf_l" (default) and "quail_vf_s" focus on the main voice. */
+    model?: "quail_vf_l" | "quail_vf_s" | "quail_l" | "rook_s";
+    /** 0 to 1: how strongly it cleans. Leave it out for ai-coustics' own default. */
+    enhancement_level?: number;
+  };
   /** Adds Fish's rules for writing spoken text to the prompt. Default true. */
   text_rules?: boolean;
 };

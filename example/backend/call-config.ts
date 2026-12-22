@@ -47,6 +47,11 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   //   llm: { model: "google/gemma-4-31b-it" }, // writes the replies. Or "qwen/qwen3.6-flash", "qwen/qwen3.8-flash"
   //   own_speech: "natural", // "quiet" turns off the agent's own "mm"s and breaths between replies
   //   answer_asides: false, // true also answers speech that was not meant for the agent
+  //   audio_enhancement: { // ai-coustics cleans the visitor's audio before Live 3 hears it
+  //     enabled: true, // false hands the cleanup back to Fish
+  //     model: "quail_vf_l", // or "quail_vf_s", "quail_l", "rook_s"
+  //     // enhancement_level: 0 to 1, how strongly it cleans. Left out, ai-coustics picks
+  //   },
   // },
   // Or realtime with Realtime 1 Mini. English. Roleplay calls are refused (400), so take
   // "roleplay" out of MODELS below:
