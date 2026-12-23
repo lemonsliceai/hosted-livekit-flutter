@@ -344,7 +344,7 @@ replyLanguage: "en", // Live 3 needs one
 | `answer_asides` | true, false | false | Also answers speech Fish judges was not meant for the agent |
 | `eager_turns` | true, false | true | Starts the reply as soon as the visitor pauses |
 | `audio_enhancement` | `{ enabled, model, enhancement_level }`, below | on | ai-coustics cleans the visitor's audio before Fish hears it, on every Live 3 call |
-| `noise_cancellation` | true, false | false while `audio_enhancement` is on, else true | Fish's own cleanup of the visitor's audio |
+| `noise_cancellation` | true, false | false while `audio_enhancement` is on, else true | Fish's own cleanup of the visitor's audio. `true` runs it after ai-coustics, so the audio is cleaned twice |
 | `text_rules` | true, false | true | Adds Fish's rules for writing spoken text to the prompt |
 
 | Live 3: `audio_enhancement` | Values | Default | What it does |
@@ -352,6 +352,15 @@ replyLanguage: "en", // Live 3 needs one
 | `enabled` | true, false | true | `false` turns ai-coustics off and Fish's `noise_cancellation` back on |
 | `model` | `quail_vf_l`, `quail_vf_s`, `quail_l`, `rook_s` | `quail_vf_l` | The ai-coustics model. `quail_vf_l` and `quail_vf_s` focus on the main voice |
 | `enhancement_level` | 0 to 1 | ai-coustics' own | How strongly it cleans |
+
+Live 3 has two cleaners for the visitor's audio, and either can be on or off. ai-coustics (`audio_enhancement`) runs first, in the agent; Fish's own cleanup (`noise_cancellation`) runs second, on Fish's servers, before Fish listens. Left unset, `noise_cancellation` is the opposite of `audio_enhancement.enabled`, so exactly one cleaner runs; set it to run both or neither:
+
+| `audio_enhancement.enabled` | `noise_cancellation` | ai-coustics | Fish's cleanup |
+| --- | --- | --- | --- |
+| not set | not set | on | off (the default) |
+| not set | `true` | on | on: cleaned twice |
+| `false` | not set | off | on |
+| `false` | `false` | off | off: raw audio |
 
 | Realtime: `fishaudio/realtime-1-mini` | Values | Default | What it does |
 | --- | --- | --- | --- |

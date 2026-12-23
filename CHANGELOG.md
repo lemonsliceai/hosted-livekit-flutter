@@ -4,7 +4,7 @@ What changed for apps that install `lemonslice_call`.
 
 ## Unreleased
 
-- Fish Live 3 cleans the visitor's audio with ai-coustics by default, and Fish's own `noise_cancellation` is off while it does. Tune it with `audio_enhancement: { enabled, model, enhancement_level }` beside `model`; `enabled: false` goes back to Fish's cleanup. See "Voice settings" in the README.
+- Fish Live 3 cleans the visitor's audio with ai-coustics by default, and Fish's own `noise_cancellation` defaults to off while it does (`true` runs both). Tune it with `audio_enhancement: { enabled, model, enhancement_level }` beside `model`; `enabled: false` goes back to Fish's cleanup. See "Voice settings" in the README.
 - `aspectRatio` on `LemonSliceCall`: `LemonSliceAspectRatio.nineBySixteen` for a taller video that fills more of a phone screen. Defaults to 2:3. Sent as `agent_overrides.aspect_ratio`.
 - Voice settings next to the voice's model in `agentOverrides.voicePipeline`, such as `speed` and `volume`. See "Voice settings" in the README. In Dart: `CascadedPipeline.ttsSettings` and `RealtimePipeline.settings`.
 - Fish Live 3 takes the LLM that writes its replies: `llm: { model }` beside `model`, one of the cascaded LLMs. Default Gemma 4 31B. In Dart: `RealtimePipeline.llm`. Another LLM, or an `llm` on Realtime 1 Mini, gets a 400.

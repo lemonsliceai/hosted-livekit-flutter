@@ -52,6 +52,7 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   //     model: "quail_vf_l", // or "quail_vf_s", "quail_l", "rook_s"
   //     // enhancement_level: 0 to 1, how strongly it cleans. Left out, ai-coustics picks
   //   },
+  //   noise_cancellation: false, // Fish's own cleanup. Defaults to off with audio_enhancement on; true runs both
   // },
   // Or realtime with Realtime 1 Mini. English. Roleplay calls are refused (400), so take
   // "roleplay" out of MODELS below:
