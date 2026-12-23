@@ -36,11 +36,15 @@ export const AGENT_OVERRIDES: AgentOverrides = {
     llm: { model: "qwen/qwen3.8-flash" }, // writes the replies. Default "google/gemma-4-31b-it", or "qwen/qwen3.6-flash"
     own_speech: "natural", // "quiet" turns off the agent's own "mm"s and breaths between replies
     answer_asides: false, // true also answers speech that was not meant for the agent
+
+    // 1. ai-coustics noise cancellation / voice isolation
     audio_enhancement: { // ai-coustics cleans the visitor's audio before Live 3 hears it
-      enabled: true, // false hands the cleanup back to Fish
+      enabled: true, // true | false
       model: "quail_vf_l", // or "quail_vf_s", "quail_l", "rook_s"
-      // enhancement_level: 0 to 1, how strongly it cleans. Left out, ai-coustics picks
+      // enhancement_level: 0.8, // optional, 0 to 1. Higher = more background noise removed. If omitted, ai-coustics picks the level
     },
+
+    // 2. Fish Audio's built-in noise cancellation
     noise_cancellation: false, // Fish's own cleanup. Defaults to off with audio_enhancement on; true runs both
   },
   // Or cascaded: speech to text, then LLM, then text to speech:
@@ -71,8 +75,8 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   // Translate the agent's transcript and action captions into this language. Empty leaves them
   // untranslated. Any BCP 47 tag works here and in replyLanguage, for example:
   // "ja", "en", "zh-Hans", "zh-Hant", "ko", "es", "pt", "id", "vi", "th", "ru", "my", "fil"
-  subtitlesTranslateTo: "",
-  // subtitlesTranslateTo: "ja",
+  // subtitlesTranslateTo: "",
+  subtitlesTranslateTo: "ja",
 
   // The action engine plays passive actions in the background. Off by default; true turns it on
   // for every model. Roleplay's own actions are on either way.
