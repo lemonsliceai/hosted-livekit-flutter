@@ -29,30 +29,31 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   // How the agent listens and speaks: "cascaded" or "realtime". Voice settings go next to the
   // voice's model; the values shown are the defaults. See "Voice settings" in the README for all of
   // them. A bad value ends the call with an `invalid_config` error, which the app does not show.
+  // Realtime (speech to speech) with Live 3. Needs a replyLanguage below.
   voicePipeline: {
-    type: "cascaded", // speech to text, then LLM, then text to speech
-    stt: { model: "assemblyai/assemblyai-stt-3-7-realtime-agent" }, // or "deepgram/flux-general-multi"
-    llm: { model: "google/gemma-4-31b-it" }, // or "qwen/qwen3.6-flash", "qwen/qwen3.8-flash"
-    tts: {
-      model: "fishaudio/drama-3", // or "fishaudio/s3-pro", "fishaudio/s2.1-pro"
-      speed: 1, // 0.5 to 2
-      volume: 0, // -20 to 20, in decibels
-      temperature: 0.7, // 0 to 1. Higher is more varied, lower is steadier
+    type: "realtime",
+    model: "fishaudio/live-3",
+    llm: { model: "qwen/qwen3.8-flash" }, // writes the replies. Default "google/gemma-4-31b-it", or "qwen/qwen3.6-flash"
+    own_speech: "natural", // "quiet" turns off the agent's own "mm"s and breaths between replies
+    answer_asides: false, // true also answers speech that was not meant for the agent
+    audio_enhancement: { // ai-coustics cleans the visitor's audio before Live 3 hears it
+      enabled: true, // false hands the cleanup back to Fish
+      model: "quail_vf_l", // or "quail_vf_s", "quail_l", "rook_s"
+      // enhancement_level: 0 to 1, how strongly it cleans. Left out, ai-coustics picks
     },
+    noise_cancellation: false, // Fish's own cleanup. Defaults to off with audio_enhancement on; true runs both
   },
-  // Or realtime (speech to speech), with Live 3. Needs a replyLanguage below:
+  // Or cascaded: speech to text, then LLM, then text to speech:
   // voicePipeline: {
-  //   type: "realtime",
-  //   model: "fishaudio/live-3",
-  //   llm: { model: "google/gemma-4-31b-it" }, // writes the replies. Or "qwen/qwen3.6-flash", "qwen/qwen3.8-flash"
-  //   own_speech: "natural", // "quiet" turns off the agent's own "mm"s and breaths between replies
-  //   answer_asides: false, // true also answers speech that was not meant for the agent
-  //   audio_enhancement: { // ai-coustics cleans the visitor's audio before Live 3 hears it
-  //     enabled: true, // false hands the cleanup back to Fish
-  //     model: "quail_vf_l", // or "quail_vf_s", "quail_l", "rook_s"
-  //     // enhancement_level: 0 to 1, how strongly it cleans. Left out, ai-coustics picks
+  //   type: "cascaded",
+  //   stt: { model: "assemblyai/assemblyai-stt-3-7-realtime-agent" }, // or "deepgram/flux-general-multi"
+  //   llm: { model: "google/gemma-4-31b-it" }, // or "qwen/qwen3.6-flash", "qwen/qwen3.8-flash"
+  //   tts: {
+  //     model: "fishaudio/drama-3", // or "fishaudio/s3-pro", "fishaudio/s2.1-pro"
+  //     speed: 1, // 0.5 to 2
+  //     volume: 0, // -20 to 20, in decibels
+  //     temperature: 0.7, // 0 to 1. Higher is more varied, lower is steadier
   //   },
-  //   noise_cancellation: false, // Fish's own cleanup. Defaults to off with audio_enhancement on; true runs both
   // },
   // Or realtime with Realtime 1 Mini. English. Roleplay calls are refused (400), so take
   // "roleplay" out of MODELS below:
@@ -66,7 +67,7 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   // "auto": the agent replies in whatever language the visitor speaks. A language tag forces it
   // to always reply in that language, whatever the visitor says. Live 3 has no auto and needs one of:
   // "en", "zh", "ja", "es", "pt", "fr", "de", "ko". Without one the call is refused (400).
-  replyLanguage: "auto",
+  replyLanguage: "en",
   // Translate the agent's transcript and action captions into this language. Empty leaves them
   // untranslated. Any BCP 47 tag works here and in replyLanguage, for example:
   // "ja", "en", "zh-Hans", "zh-Hant", "ko", "es", "pt", "id", "vi", "th", "ru", "my", "fil"
