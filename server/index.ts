@@ -73,8 +73,6 @@ export type AgentOverrides = {
   actionEngine?: boolean;
   /** False leaves out LemonSlice's meta prompt (style, length, etc). Default true. */
   metaprompt?: boolean;
-  /** False tells the agent not to say "um" and "uh". Cascaded pipelines only. Default true. */
-  fillers?: boolean;
   /** The instruction the agent opens the call with. Default "Greet them briefly, in character." */
   greetingPrompt?: string;
   /** Any other override the backend reads. */

@@ -62,9 +62,9 @@ To customize the call, edit `example/backend/call-config.ts`, restart the backen
 
 - `AGENT_IMAGE_URL`, `VOICE_ID`, `CHARACTER_PROMPT`: the avatar's image, voice and character.
 - `AGENT_OVERRIDES`: settings for the agent:
-  - `voicePipeline`: how the agent listens and speaks, cascaded or realtime, with its models and settings such as speed and volume. See [Voice settings](#voice-settings).
+  - `voicePipeline`: how the agent listens and speaks, cascaded or realtime, with its models and settings such as speed, volume and filler words. See [Voice settings](#voice-settings).
   - `replyLanguage` and `subtitlesTranslateTo`: the language the agent replies in, and transcript translation.
-  - `metaprompt`, `fillers` and `greetingPrompt`: turn off our meta prompt or the agent's "um"s, and set how it opens the call.
+  - `metaprompt` and `greetingPrompt`: turn off our meta prompt, and set how the agent opens the call.
   - `actionDetectorPrompt`, `directorPrompt` and `actionDescriptionSuffix`: the Roleplay prompts that trigger and describe actions.
 - `MODELS`: the video model menu. `"standard"` is shown as FaceTime and `"lite"` as FaceTime Lite (see step 5).
 - `SUGGESTIONS`: the action pills on the video.
@@ -285,7 +285,6 @@ The app's request body has no room for your own fields, so tell characters apart
 | `agentOverrides.actionEngine` | Optional. The action engine plays passive actions in the background. `true` turns it on for every model. Omitted or `false`: off. Roleplay's own actions are on either way. |
 | `agentOverrides.subtitlesTranslateTo` | Optional. A BCP 47 tag such as `ja`: the agent's transcript lines and captions are translated into it. Omit for none. |
 | `agentOverrides.metaprompt` | Optional. `false` leaves out our meta prompt (style, length, etc), so only `prompt` sets them. See [Meta prompt](#meta-prompt) for what it says and what to keep. |
-| `agentOverrides.fillers` | Optional. `false` tells the agent not to say "um" and "uh". Cascaded pipelines only. |
 | `agentOverrides.greetingPrompt` | Optional. The instruction the agent opens the call with. Default: "Greet them briefly, in character." |
 
 The app sends `model` (the visitor's menu pick), `agent_image_url` (the cropped portrait), and `voice_id` only when the visitor picks a voice other than **Suggested**. Each wins over the room's value.
@@ -348,7 +347,7 @@ To skip variants and send the image as is, pass `avatarVariants: false` to `Lemo
 | `realtime`: speech to speech | `fishaudio/live-3` | Realtime voice on every video model, Roleplay included. Fish hears and speaks; you pick the LLM that writes the replies | Needs a `replyLanguage`; it has no `"auto"` |
 | `realtime`: speech to speech | `fishaudio/realtime-1-mini` | One model does it all | Not on Roleplay. Evaluated on English only |
 
-**2. Add settings next to the voice's model.** All are optional; one you leave out keeps its default. Cascaded settings go inside `tts`, realtime ones beside `model`:
+**2. Add settings next to the voice's model.** All are optional; one you leave out keeps its default. Cascaded ones go inside `tts`, except `filler_words`, which goes beside `stt`, `llm` and `tts`. Realtime ones go beside `model`:
 
 ```ts
 voicePipeline: {
@@ -356,6 +355,7 @@ voicePipeline: {
   stt: { model: "assemblyai/assemblyai-stt-3-7-realtime-agent" },
   llm: { model: "google/gemma-4-31b-it" },
   tts: { model: "fishaudio/drama-3", speed: 1.1, volume: -3 },
+  filler_words: false, // no "um" or "uh"
 },
 // or
 voicePipeline: {
@@ -375,6 +375,10 @@ replyLanguage: "en", // Live 3 needs one
 | `volume` | -20 to 20 | 0 | Louder or quieter, in decibels |
 | `temperature` | 0 to 1 | 0.7 | Higher is more varied, lower is steadier |
 | `latency` | `low`, `balanced`, `normal` | `balanced` | `normal` starts each reply about 0.3 seconds later |
+
+| Cascaded: beside `stt`, `llm` and `tts` | Values | Default | What it does |
+| --- | --- | --- | --- |
+| `filler_words` | true, false | true | `false` tells the agent not to say "um" and "uh" |
 
 | Realtime: `fishaudio/live-3` | Values | Default | What it does |
 | --- | --- | --- | --- |
