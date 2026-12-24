@@ -68,7 +68,7 @@ export type AgentOverrides = {
   subtitlesTranslateTo?: string;
   /**
    * The language the visitor speaks, a BCP 47 tag such as "zh": what the speech to text expects to
-   * hear. Omit to use `subtitlesTranslateTo`'s; "auto" detects it. Cascaded pipelines only.
+   * hear. Set it only when you know it. Omitted or "auto": detected. Cascaded pipelines only.
    */
   visitorLanguage?: string;
   /**
