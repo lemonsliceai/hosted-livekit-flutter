@@ -71,6 +71,12 @@ export type AgentOverrides = {
    * model. Omit for off. Roleplay's own actions are on either way.
    */
   actionEngine?: boolean;
+  /** False leaves out LemonSlice's meta prompt (style, length, etc). Default true. */
+  metaprompt?: boolean;
+  /** False tells the agent not to say "um" and "uh". Cascaded pipelines only. Default true. */
+  fillers?: boolean;
+  /** The instruction the agent opens the call with. Default "Greet them briefly, in character." */
+  greetingPrompt?: string;
   /** Any other override the backend reads. */
   [field: string]: unknown;
 };
@@ -99,6 +105,7 @@ const TEXT_OVERRIDES = new Set([
   "action_detector_prompt",
   "director_prompt",
   "action_description_suffix",
+  "greeting_prompt",
   "lora",
   "type",
 ]);

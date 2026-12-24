@@ -78,6 +78,15 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   // subtitlesTranslateTo: "",
   subtitlesTranslateTo: "ja",
 
+  // false leaves out our meta_prompt (style, length, etc), so only your CHARACTER_PROMPT sets them.
+  // Then tell the agent that its text is read aloud, or it may write things like *smiles*.
+  metaprompt: true,
+  // false tells the agent not to say "um" and "uh". Cascaded only.
+  fillers: true,
+  // How the agent opens the call. Empty uses "Greet them briefly, in character."
+  // Send a different one per call for more variety, e.g. "Open mid-thought, about your day."
+  greetingPrompt: "",
+
   // The action engine plays passive actions in the background. Off by default; true turns it on
   // for every model. Roleplay's own actions are on either way.
   // actionEngine: true,

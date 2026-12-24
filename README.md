@@ -64,6 +64,7 @@ To customize the call, edit `example/backend/call-config.ts`, restart the backen
 - `AGENT_OVERRIDES`: settings for the agent:
   - `voicePipeline`: how the agent listens and speaks, cascaded or realtime, with its models and settings such as speed and volume. See [Voice settings](#voice-settings).
   - `replyLanguage` and `subtitlesTranslateTo`: the language the agent replies in, and transcript translation.
+  - `metaprompt`, `fillers` and `greetingPrompt`: turn off our meta prompt or the agent's "um"s, and set how it opens the call.
   - `actionDetectorPrompt`, `directorPrompt` and `actionDescriptionSuffix`: the Roleplay prompts that trigger and describe actions.
 - `MODELS`: the video model menu. `"standard"` is shown as FaceTime and `"lite"` as FaceTime Lite (see step 5).
 - `SUGGESTIONS`: the action pills on the video.
@@ -283,6 +284,9 @@ The app's request body has no room for your own fields, so tell characters apart
 | `agentOverrides.replyLanguage` | Optional. A BCP 47 tag such as `ja` the agent always replies in. `"auto"` or omitted: the visitor's language. Live 3 has no auto: with it, set one of `en`, `zh`, `ja`, `es`, `pt`, `fr`, `de` or `ko` (or a variant such as `zh-Hans`), or the call is refused with a 400. |
 | `agentOverrides.actionEngine` | Optional. The action engine plays passive actions in the background. `true` turns it on for every model. Omitted or `false`: off. Roleplay's own actions are on either way. |
 | `agentOverrides.subtitlesTranslateTo` | Optional. A BCP 47 tag such as `ja`: the agent's transcript lines and captions are translated into it. Omit for none. |
+| `agentOverrides.metaprompt` | Optional. `false` leaves out our meta prompt (style, length, etc), so only `prompt` sets them. Then say in it that the agent's text is read aloud, or it may write things like `*smiles*`. |
+| `agentOverrides.fillers` | Optional. `false` tells the agent not to say "um" and "uh". Cascaded pipelines only. |
+| `agentOverrides.greetingPrompt` | Optional. The instruction the agent opens the call with. Default: "Greet them briefly, in character." |
 
 The app sends `model` (the visitor's menu pick), `agent_image_url` (the cropped portrait), and `voice_id` only when the visitor picks a voice other than **Suggested**. Each wins over the room's value.
 

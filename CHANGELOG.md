@@ -10,6 +10,7 @@ What changed for apps that install `lemonslice_call`.
 - Fish Live 3 takes the LLM that writes its replies: `llm: { model }` beside `model`, one of the cascaded LLMs. Default Gemma 4 31B. In Dart: `RealtimePipeline.llm`. Another LLM, or an `llm` on Realtime 1 Mini, gets a 400.
 - New realtime model: `fishaudio/realtime-1-mini`. Not on Roleplay: the start-call route answers 400.
 - Fish Live 3 needs `agentOverrides.replyLanguage` set to a language it speaks. Without one, the start-call route answers 400.
+- `agentOverrides.metaprompt`, `fillers` and `greetingPrompt`: turn off our meta prompt or the agent's "um"s, and set how it opens the call.
 - The agent sends errors to the room on the data topic `agent/events`. See "Errors from the agent" in the README.
 - The example now uses Fish Live 3 with Qwen 3.8 Flash writing the replies, in English (Live 3 needs a reply language). Roleplay works on it; with Realtime 1 Mini it was refused.
 
