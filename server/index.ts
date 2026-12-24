@@ -86,6 +86,8 @@ export type AgentOverrides = {
    * natural line, in character."
    */
   checkInPrompt?: string;
+  /** False tells the agent not to say "um" and "uh". Cascaded pipelines only. Default true. */
+  fillerWords?: boolean;
   /** Any other override the backend reads. */
   [field: string]: unknown;
 };

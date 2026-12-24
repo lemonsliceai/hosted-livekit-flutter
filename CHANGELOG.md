@@ -12,7 +12,7 @@ What changed for apps that install `lemonslice_call`.
 - Fish Live 3 needs `agentOverrides.replyLanguage` set to a language it speaks. Without one, the start-call route answers 400.
 - `agentOverrides.metaprompt` and `greetingPrompt`: turn off our meta prompt, and set how the agent opens the call.
 - `agentOverrides.checkInAfterSeconds` and `checkInPrompt`: the agent checks in ("are you still there?") when the visitor goes quiet. Off by default. They also work with an older copy of `server/`.
-- `filler_words: false` on a cascaded `agentOverrides.voicePipeline`, beside `stt`, `llm` and `tts`, tells the agent not to say "um" and "uh". In Dart: `CascadedPipeline.fillerWords`.
+- `agentOverrides.fillerWords: false` tells the agent not to say "um" and "uh". Cascaded pipelines only. It also works with an older copy of `server/`.
 - The agent sends errors to the room on the data topic `agent/events`. See "Errors from the agent" in the README.
 - The example now uses Fish Live 3 with Qwen 3.8 Flash writing the replies, in English (Live 3 needs a reply language). Roleplay works on it; with Realtime 1 Mini it was refused.
 

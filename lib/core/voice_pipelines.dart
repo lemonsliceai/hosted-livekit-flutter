@@ -64,7 +64,6 @@ final class CascadedPipeline extends VoicePipeline {
     required this.llm,
     required this.tts,
     this.ttsSettings = const {},
-    this.fillerWords,
   });
 
   final String stt;
@@ -74,9 +73,6 @@ final class CascadedPipeline extends VoicePipeline {
   /// Voice settings such as `{'speed': 1.1}`. See "Voice settings" in the README.
   final Map<String, Object> ttsSettings;
 
-  /// False tells the agent not to say "um" and "uh". Null is the agent's default, true.
-  final bool? fillerWords;
-
   @override
   VoicePipelineType get type => VoicePipelineType.cascaded;
 
@@ -85,7 +81,6 @@ final class CascadedPipeline extends VoicePipeline {
     llm: llm ?? this.llm,
     tts: tts ?? this.tts,
     ttsSettings: ttsSettings,
-    fillerWords: fillerWords,
   );
 
   @override
@@ -94,7 +89,6 @@ final class CascadedPipeline extends VoicePipeline {
     'stt': {'model': stt},
     'llm': {'model': llm},
     'tts': {...ttsSettings, 'model': tts},
-    'filler_words': ?fillerWords,
   };
 
   @override
@@ -103,11 +97,10 @@ final class CascadedPipeline extends VoicePipeline {
       other.stt == stt &&
       other.llm == llm &&
       other.tts == tts &&
-      mapEquals(other.ttsSettings, ttsSettings) &&
-      other.fillerWords == fillerWords;
+      mapEquals(other.ttsSettings, ttsSettings);
 
   @override
-  int get hashCode => Object.hash(stt, llm, tts, fillerWords);
+  int get hashCode => Object.hash(stt, llm, tts);
 }
 
 enum VoicePipelineType {
@@ -209,13 +202,7 @@ VoicePipeline? parseVoicePipeline(Object? json) {
       final stt = stage(json['stt']), llm = stage(json['llm']), tts = stage(json['tts']);
       return stt == null || llm == null || tts == null
           ? null
-          : CascadedPipeline(
-              stt: stt,
-              llm: llm,
-              tts: tts,
-              ttsSettings: settings(json['tts'] as Map),
-              fillerWords: json['filler_words'] is bool ? json['filler_words'] as bool : null,
-            );
+          : CascadedPipeline(stt: stt, llm: llm, tts: tts, ttsSettings: settings(json['tts'] as Map));
   }
   return null;
 }

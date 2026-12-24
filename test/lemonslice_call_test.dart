@@ -179,26 +179,6 @@ void main() {
       });
     });
 
-    test('cascaded sends filler_words when set, keeps it on a new model, and reads it back', () {
-      const pipeline = CascadedPipeline(
-        stt: 'deepgram/flux-general-multi',
-        llm: 'qwen/qwen3.6-flash',
-        tts: 'fishaudio/s3-pro',
-        ttsSettings: {'speed': 1.1},
-        fillerWords: false,
-      );
-      final json = pipeline.toJson();
-      expect(json, {
-        'type': 'cascaded',
-        'stt': {'model': 'deepgram/flux-general-multi'},
-        'llm': {'model': 'qwen/qwen3.6-flash'},
-        'tts': {'speed': 1.1, 'model': 'fishaudio/s3-pro'},
-        'filler_words': false,
-      });
-      expect(parseVoicePipeline(json), pipeline);
-      expect(pipeline.copyWith(llm: 'google/gemma-4-31b-it').fillerWords, isFalse);
-    });
-
     test('voice only is sent as model none', () {
       expect(LemonSliceVideoModel.voice.apiId, 'none');
       expect(LemonSliceVideoModel.voice.voiceOnly, isTrue);

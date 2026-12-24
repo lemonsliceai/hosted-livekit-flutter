@@ -73,7 +73,6 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   //     volume: 0, // -20 to 20, in decibels
   //     temperature: 0.7, // 0 to 1. Higher is more varied, lower is steadier
   //   },
-  //   filler_words: true, // false tells the agent not to say "um" and "uh"
   // },
 
   // Realtime with Realtime 1 Mini. English. Roleplay calls are refused (400), so take
@@ -84,6 +83,9 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   //   eagerness: "auto", // "low" waits longer before answering
   //   backchannel_strength: 0, // 0 (off) to 10: listening sounds while the visitor talks
   // },
+
+  // Cascaded only: false tells the agent not to say "um" and "uh". No effect on realtime.
+  fillerWords: true,
 
   // ── 3. Language ──
   // "auto": the agent replies in whatever language the visitor speaks. A language tag forces it

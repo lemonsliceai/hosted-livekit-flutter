@@ -10,18 +10,7 @@
 
 export type VoicePipeline =
   | ({ type: "realtime"; model: string } & Live3Settings & Realtime1MiniSettings)
-  | ({
-      type: "cascaded";
-      stt: { model: string };
-      llm: { model: string };
-      tts: { model: string } & TtsSettings;
-    } & CascadedSettings);
-
-/** Settings of a cascaded pipeline as a whole, beside `stt`, `llm` and `tts`. */
-export type CascadedSettings = {
-  /** false tells the agent not to say "um" and "uh". Default true. */
-  filler_words?: boolean;
-};
+  | { type: "cascaded"; stt: { model: string }; llm: { model: string }; tts: { model: string } & TtsSettings };
 
 /**
  * Voice settings, all optional, with the names the agent takes. The agent checks them: one it does
@@ -251,13 +240,7 @@ export function parseVoicePipeline(value: unknown): VoicePipeline | null {
     const llm = modelOf(raw.llm);
     const tts = modelOf(raw.tts);
     if (!listed("stt", stt) || !listed("llm", llm) || !listed("tts", tts)) return null;
-    return {
-      type: "cascaded",
-      stt: { model: stt },
-      llm: { model: llm },
-      tts: { ...(raw.tts as TtsSettings), model: tts },
-      ...(raw.filler_words == null ? {} : { filler_words: raw.filler_words as boolean }),
-    };
+    return { type: "cascaded", stt: { model: stt }, llm: { model: llm }, tts: { ...(raw.tts as TtsSettings), model: tts } };
   }
   return null;
 }
