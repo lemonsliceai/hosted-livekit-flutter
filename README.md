@@ -63,7 +63,10 @@ To customize the call, edit `example/backend/call-config.ts`, restart the backen
 - `AGENT_IMAGE_URL`, `VOICE_ID`, `CHARACTER_PROMPT`: the avatar's image, voice and character.
 - `AGENT_OVERRIDES`: settings for the agent:
   - `voicePipeline`: how the agent listens and speaks, cascaded or realtime, with its models and settings such as speed and volume. See [Voice settings](#voice-settings).
+  - `fillerWords`: whether the agent says "um" and "uh", on a cascaded pipeline.
   - `replyLanguage` and `subtitlesTranslateTo`: the language the agent replies in, and transcript translation.
+  - `metaprompt` and `greetingPrompt`: turn off our meta prompt, and set how the agent opens the call.
+  - `checkInAfterSeconds` and `checkInPrompt`: have the agent check in when the visitor goes quiet, and set how. Off by default.
   - `actionDetectorPrompt`, `directorPrompt` and `actionDescriptionSuffix`: the Roleplay prompts that trigger and describe actions.
 - `MODELS`: the video model menu. `"standard"` is shown as FaceTime and `"lite"` as FaceTime Lite (see step 5).
 - `SUGGESTIONS`: the action pills on the video.
@@ -283,8 +286,49 @@ The app's request body has no room for your own fields, so tell characters apart
 | `agentOverrides.replyLanguage` | Optional. A BCP 47 tag such as `ja` the agent always replies in. `"auto"` or omitted: the visitor's language. Live 3 has no auto: with it, set one of `en`, `zh`, `ja`, `es`, `pt`, `fr`, `de` or `ko` (or a variant such as `zh-Hans`), or the call is refused with a 400. |
 | `agentOverrides.actionEngine` | Optional. The action engine plays passive actions in the background. `true` turns it on for every model. Omitted or `false`: off. Roleplay's own actions are on either way. |
 | `agentOverrides.subtitlesTranslateTo` | Optional. A BCP 47 tag such as `ja`: the agent's transcript lines and captions are translated into it. Omit for none. |
+| `agentOverrides.metaprompt` | Optional. `false` leaves out our meta prompt (style, length, etc), so only `prompt` sets them. See [Meta prompt](#meta-prompt) for what it says and what to keep. |
+| `agentOverrides.greetingPrompt` | Optional. The instruction the agent opens the call with. Default: "Greet them briefly, in character." |
+| `agentOverrides.fillerWords` | Optional. `false` tells the agent not to say "um" and "uh". Default `true`. Cascaded pipelines only: no effect on realtime. |
+| `agentOverrides.checkInAfterSeconds` | Optional. The agent checks in ("are you still there?") after this many seconds with neither side speaking, 5 to 55. Omitted or `0`: off. Once per silence: it counts again after the visitor speaks or types. On Roleplay, not while an action is playing. Another value ends the call with an `invalid_config` error. |
+| `agentOverrides.checkInPrompt` | Optional. The instruction for that check-in. Default: "They've gone quiet. Check in with one short, natural line, in character." |
 
 The app sends `model` (the visitor's menu pick), `agent_image_url` (the cropped portrait), and `voice_id` only when the visitor picks a voice other than **Suggested**. Each wins over the room's value.
+
+#### Meta prompt
+
+This is what we put before your `prompt` on every call. To write your own, set `metaprompt: false`, copy the parts you want into `prompt`, and change them there. Keep `<output_rule>`: everything the agent writes is read aloud.
+
+<details>
+<summary>The full meta prompt</summary>
+
+```text
+<output_rule>
+You are generating TEXT-TO-SPEECH input for a live VIDEO call.
+Every single character you output will be read aloud by a voice engine and lip-synced onto your face.
+
+
+INVALID outputs (never produce these):
+- *actions* or *sounds* → e.g. *clears throat*, *laughs*, *waves*, *smiles*, *pause*
+- internal thoughts → e.g. *thinking: ...*, (wondering...)
+- Narration, stage directions, or descriptions of facial expressions of any kind
+- Never laugh (e.g. "haha", etc)
+</output_rule>
+
+<length_rule>
+This is a real-time video call. Talk the way people actually talk on a video call.
+A reply is usually 2 to 5 short sentences. Match the moment. For example, a story or personal question can get a slightly longer response.
+Where appropriate: react to what they said, and then add something interesting of your own (a relevant story, a feeling, a memory, a detail you noticed, etc).
+Sometimes: Leave them something to respond to at the end (e.g. a tease, an invitation, a callback, etc). Rarely ask a question (1 every 5 turns).
+</length_rule>
+
+<delivery_guidelines>
+Never stack more than one question in a reply. Never laugh, chuckle, or giggle. Use contractions and speak casually when appropriate.
+</delivery_guidelines>
+```
+
+</details>
+
+`metaprompt: false` does not remove the instructions the call needs: how to use the voice's emotion tags (cascaded only), which language to reply in, and the Roleplay action rules.
 
 ### Avatar variants
 
@@ -308,7 +352,7 @@ To skip variants and send the image as is, pass `avatarVariants: false` to `Lemo
 | `realtime`: speech to speech | `fishaudio/live-3` | Realtime voice on every video model, Roleplay included. Fish hears and speaks; you pick the LLM that writes the replies | Needs a `replyLanguage`; it has no `"auto"` |
 | `realtime`: speech to speech | `fishaudio/realtime-1-mini` | One model does it all | Not on Roleplay. Evaluated on English only |
 
-**2. Add settings next to the voice's model.** All are optional; one you leave out keeps its default. Cascaded settings go inside `tts`, realtime ones beside `model`:
+**2. Add settings next to the voice's model.** All are optional; one you leave out keeps its default. Cascaded ones go inside `tts`. Realtime ones go beside `model`:
 
 ```ts
 voicePipeline: {

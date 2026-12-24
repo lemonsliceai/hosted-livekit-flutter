@@ -26,16 +26,30 @@ export const CHARACTER_PROMPT =
 
 // Settings for the agent. Every field is forwarded to it.
 export const AGENT_OVERRIDES: AgentOverrides = {
-  // How the agent listens and speaks: "cascaded" or "realtime". Voice settings go next to the
-  // voice's model; the values shown are the defaults. See "Voice settings" in the README for all of
+  // ── 1. Prompt: what the agent says (applies to every voice pipeline) ──
+  // false leaves out the meta_prompt_prefix (style, length, etc), so only your CHARACTER_PROMPT applies.
+  metaprompt: true,
+  // How the agent opens the call. Empty uses "Greet them briefly, in character."
+  // Send a different one per call for more variety, e.g. "Open mid-thought, about your day."
+  greetingPrompt: "",
+  // The agent checks in (e.g. "are you still there?") after this many seconds of silence, once per silence.
+  // 5 to 55, or 0 for OFF. Another value ends the call with an `invalid_config` error.
+  checkInAfterSeconds: 15,
+  // How the agent checks in, Empty uses "Check in with one short, natural line, in character." 
+  checkInPrompt: "",
+
+  // ── 2. Voice: how the agent listens and speaks ──
+  // Use one of the three pipelines below and leave the others commented out. Each has its own
+  // settings; the values shown are the defaults. See "Voice settings" in the README for all of
   // them. A bad value ends the call with an `invalid_config` error, which the app does not show.
-  // Realtime (speech to speech) with Live 3. Needs a replyLanguage below.
+
+  // Realtime (speech to speech) with Live 3. Requires a replyLanguage below.
   voicePipeline: {
     type: "realtime",
     model: "fishaudio/live-3",
-    llm: { model: "qwen/qwen3.8-flash" }, // writes the replies. Default "google/gemma-4-31b-it", or "qwen/qwen3.6-flash"
-    own_speech: "natural", // "quiet" turns off the agent's own "mm"s and breaths between replies
-    answer_asides: false, // true also answers speech that was not meant for the agent
+    llm: { model: "qwen/qwen3.8-flash" }, // "google/gemma-4-31b-it" (default),  "qwen/qwen3.6-flash", "qwen/qwen3.8-flash"
+    own_speech: "natural", // "quiet" turns off the agent's "mm"s and breaths between replies
+    answer_asides: false, // true also answers user/background speech that was not meant for the agent
 
     // 1. ai-coustics noise cancellation / voice isolation
     audio_enhancement: { // ai-coustics cleans the visitor's audio before Live 3 hears it
@@ -45,9 +59,10 @@ export const AGENT_OVERRIDES: AgentOverrides = {
     },
 
     // 2. Fish Audio's built-in noise cancellation
-    noise_cancellation: false, // Fish's own cleanup. Defaults to off with audio_enhancement on; true runs both
+    noise_cancellation: false, // Fish's own noise cleanup. Defaults to off with audio_enhancement on; true runs both
   },
-  // Or cascaded: speech to text, then LLM, then text to speech:
+
+  // Cascaded (speech to text, then LLM, then text to speech):
   // voicePipeline: {
   //   type: "cascaded",
   //   stt: { model: "assemblyai/assemblyai-stt-3-7-realtime-agent" }, // or "deepgram/flux-general-multi"
@@ -59,7 +74,8 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   //     temperature: 0.7, // 0 to 1. Higher is more varied, lower is steadier
   //   },
   // },
-  // Or realtime with Realtime 1 Mini. English. Roleplay calls are refused (400), so take
+
+  // Realtime with Realtime 1 Mini. English. Roleplay calls are refused (400), so take
   // "roleplay" out of MODELS below:
   // voicePipeline: {
   //   type: "realtime",
@@ -68,16 +84,21 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   //   backchannel_strength: 0, // 0 (off) to 10: listening sounds while the visitor talks
   // },
 
+  // Cascaded only: false tells the agent not to say "um" and "uh". No effect on realtime.
+  fillerWords: true,
+
+  // ── 3. Language ──
   // "auto": the agent replies in whatever language the visitor speaks. A language tag forces it
   // to always reply in that language, whatever the visitor says. Live 3 has no auto and needs one of:
   // "en", "zh", "ja", "es", "pt", "fr", "de", "ko". Without one the call is refused (400).
   replyLanguage: "en",
   // Translate the agent's transcript and action captions into this language. Empty leaves them
-  // untranslated. Any BCP 47 tag works here and in replyLanguage, for example:
+  // untranslated. Any BCP 47 tag works here, for example:
   // "ja", "en", "zh-Hans", "zh-Hant", "ko", "es", "pt", "id", "vi", "th", "ru", "my", "fil"
   // subtitlesTranslateTo: "",
   subtitlesTranslateTo: "ja",
 
+  // ── 4. Actions ──
   // The action engine plays passive actions in the background. Off by default; true turns it on
   // for every model. Roleplay's own actions are on either way.
   // actionEngine: true,
