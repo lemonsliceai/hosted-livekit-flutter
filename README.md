@@ -65,6 +65,7 @@ To customize the call, edit `example/backend/call-config.ts`, restart the backen
   - `voicePipeline`: how the agent listens and speaks, cascaded or realtime, with its models and settings such as speed, volume and filler words. See [Voice settings](#voice-settings).
   - `replyLanguage` and `subtitlesTranslateTo`: the language the agent replies in, and transcript translation.
   - `metaprompt` and `greetingPrompt`: turn off our meta prompt, and set how the agent opens the call.
+  - `checkInAfterSeconds` and `checkInPrompt`: have the agent check in when the visitor goes quiet, and set how. Off by default.
   - `actionDetectorPrompt`, `directorPrompt` and `actionDescriptionSuffix`: the Roleplay prompts that trigger and describe actions.
 - `MODELS`: the video model menu. `"standard"` is shown as FaceTime and `"lite"` as FaceTime Lite (see step 5).
 - `SUGGESTIONS`: the action pills on the video.
@@ -286,6 +287,8 @@ The app's request body has no room for your own fields, so tell characters apart
 | `agentOverrides.subtitlesTranslateTo` | Optional. A BCP 47 tag such as `ja`: the agent's transcript lines and captions are translated into it. Omit for none. |
 | `agentOverrides.metaprompt` | Optional. `false` leaves out our meta prompt (style, length, etc), so only `prompt` sets them. See [Meta prompt](#meta-prompt) for what it says and what to keep. |
 | `agentOverrides.greetingPrompt` | Optional. The instruction the agent opens the call with. Default: "Greet them briefly, in character." |
+| `agentOverrides.checkInAfterSeconds` | Optional. The agent checks in ("are you still there?") after this many seconds with neither side speaking, 5 to 55. Omitted or `0`: off. Once per silence: it counts again after the visitor speaks or types. On Roleplay, not while an action is playing. Another value ends the call with an `invalid_config` error. |
+| `agentOverrides.checkInPrompt` | Optional. The instruction for that check-in. Default: "They've gone quiet. Check in with one short, natural line, in character." |
 
 The app sends `model` (the visitor's menu pick), `agent_image_url` (the cropped portrait), and `voice_id` only when the visitor picks a voice other than **Suggested**. Each wins over the room's value.
 

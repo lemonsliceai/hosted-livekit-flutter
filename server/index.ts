@@ -75,6 +75,17 @@ export type AgentOverrides = {
   metaprompt?: boolean;
   /** The instruction the agent opens the call with. Default "Greet them briefly, in character." */
   greetingPrompt?: string;
+  /**
+   * The agent checks in ("are you still there?") after this many seconds of silence, 5 to 55, once
+   * per silence. 0 or omitted: off. The agent refuses any other value: the call ends with an
+   * `invalid_config` error.
+   */
+  checkInAfterSeconds?: number;
+  /**
+   * The instruction for that check-in. Default "They've gone quiet. Check in with one short,
+   * natural line, in character."
+   */
+  checkInPrompt?: string;
   /** Any other override the backend reads. */
   [field: string]: unknown;
 };
@@ -104,6 +115,7 @@ const TEXT_OVERRIDES = new Set([
   "director_prompt",
   "action_description_suffix",
   "greeting_prompt",
+  "check_in_prompt",
   "lora",
   "type",
 ]);

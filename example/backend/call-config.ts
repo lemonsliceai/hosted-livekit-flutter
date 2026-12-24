@@ -32,6 +32,11 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   // How the agent opens the call. Empty uses "Greet them briefly, in character."
   // Send a different one per call for more variety, e.g. "Open mid-thought, about your day."
   greetingPrompt: "",
+  // The agent checks in (e.g. "are you still there?") after this many seconds of silence, once per silence.
+  // 5 to 55, or 0 for OFF. Another value ends the call with an `invalid_config` error.
+  checkInAfterSeconds: 15,
+  // How the agent checks in, Empty uses "Check in with one short, natural line, in character." 
+  checkInPrompt: "",
 
   // ── 2. Voice: how the agent listens and speaks ──
   // Use one of the three pipelines below and leave the others commented out. Each has its own
