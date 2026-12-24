@@ -65,7 +65,7 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   // Cascaded (speech to text, then LLM, then text to speech):
   // voicePipeline: {
   //   type: "cascaded",
-  //   stt: { model: "assemblyai/assemblyai-stt-3-7-realtime-agent" }, // or "deepgram/flux-general-multi"
+  //   stt: { model: "assemblyai/assemblyai-stt-3-7-realtime-agent" }, // or "fishaudio/transcribe-stream-2", "deepgram/flux-general-multi"
   //   llm: { model: "google/gemma-4-31b-it" }, // or "qwen/qwen3.6-flash", "qwen/qwen3.8-flash"
   //   tts: {
   //     model: "fishaudio/drama-3", // or "fishaudio/s3-pro", "fishaudio/s2.1-pro"
@@ -88,6 +88,11 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   fillerWords: true,
 
   // ── 3. Language ──
+  // Cascaded only. The language this visitor speaks, such as "zh", "ko" or "en": set it per user. It
+  // tells the speech to text what to expect. A wrong one can lose what they say. Empty uses the
+  // subtitlesTranslateTo language below, so set this when visitors speak another one, or use "auto"
+  // to detect it. No effect on replyLanguage.
+  visitorLanguage: "",
   // "auto": the agent replies in whatever language the visitor speaks. A language tag forces it
   // to always reply in that language, whatever the visitor says. Live 3 has no auto and needs one of:
   // "en", "zh", "ja", "es", "pt", "fr", "de", "ko". Without one the call is refused (400).

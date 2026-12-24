@@ -4,6 +4,8 @@ What changed for apps that install `lemonslice_call`.
 
 ## Unreleased
 
+- `agentOverrides.visitorLanguage`: the language the visitor speaks, so the speech to text knows what to expect. Cascaded pipelines only. Left out, **it is now the `subtitlesTranslateTo` language**: set it when visitors speak another one, or `"auto"` to detect it. It also works with an older copy of `server/`.
+- New speech-to-text model for cascaded pipelines: `fishaudio/transcribe-stream-2`. It is also what AssemblyAI falls back to, instead of Deepgram Flux. To pick it as `stt`, update `server/`: an older copy answers 400.
 - Fish Live 3 cleans the visitor's audio with ai-coustics by default, and Fish's own `noise_cancellation` defaults to off while it does (`true` runs both). Tune it with `audio_enhancement: { enabled, model, enhancement_level }` beside `model`; `enabled: false` goes back to Fish's cleanup. See "Voice settings" in the README.
 - `aspectRatio` on `LemonSliceCall`: `LemonSliceAspectRatio.nineBySixteen` for a taller video that fills more of a phone screen. Defaults to 2:3. Sent as `agent_overrides.aspect_ratio`.
 - Voice settings next to the voice's model in `agentOverrides.voicePipeline`, such as `speed` and `volume`. See "Voice settings" in the README. In Dart: `CascadedPipeline.ttsSettings` and `RealtimePipeline.settings`.
