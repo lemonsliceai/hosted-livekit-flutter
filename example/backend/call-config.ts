@@ -65,9 +65,9 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   // Cascaded (speech to text, then LLM, then text to speech):
   // voicePipeline: {
   //   type: "cascaded",
-  //   // or "deepgram/flux-general-multi", or "fishaudio/transcribe-stream-2" (needs the latest server/ folder:
-  //   // an older copy refuses the call with a 400)
-  //   stt: { model: "assemblyai/assemblyai-stt-3-7-realtime-agent" },
+  //   stt: { model: "assemblyai/assemblyai-stt-3-7-realtime-agent" }, // or "deepgram/flux-general-multi"
+  //   // or "fishaudio/transcribe-stream-2". To use this one you MUST also update your copy of the
+  //   // server/ folder, not just this file: an older copy refuses the call (400).
   //   llm: { model: "google/gemma-4-31b-it" }, // or "qwen/qwen3.6-flash", "qwen/qwen3.8-flash"
   //   tts: {
   //     model: "fishaudio/drama-3", // or "fishaudio/s3-pro", "fishaudio/s2.1-pro"
