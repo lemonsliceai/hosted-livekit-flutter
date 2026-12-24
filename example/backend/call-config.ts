@@ -37,6 +37,9 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   checkInAfterSeconds: 15,
   // How the agent checks in, Empty uses "Check in with one short, natural line, in character." 
   checkInPrompt: "",
+  // How the avatar looks while it is quiet and listening. Empty uses "a person talking".
+  // Ignored when actionEngine is on.
+  idleTextPrompt: "a person listening, looking directly at the camera",
 
   // ── 2. Voice: how the agent listens and speaks ──
   // Use one of the three pipelines below and leave the others commented out. Each has its own
