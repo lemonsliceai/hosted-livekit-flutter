@@ -39,7 +39,7 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   checkInPrompt: "",
   // How the avatar looks while it is quiet and listening. Empty uses "a person talking".
   // Ignored when actionEngine is on.
-  idleTextPrompt: "a person listening, looking directly at the camera",
+  agentIdlePrompt: "a person listening, looking directly at the camera",
 
   // ── 2. Voice: how the agent listens and speaks ──
   // Use one of the three pipelines below and leave the others commented out. Each has its own

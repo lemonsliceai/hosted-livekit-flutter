@@ -90,7 +90,7 @@ export type AgentOverrides = {
    * How the avatar looks while it is quiet and listening, e.g. "a person listening, looking
    * directly at the camera". Default "a person talking". Ignored when `actionEngine` is on.
    */
-  idleTextPrompt?: string;
+  agentIdlePrompt?: string;
   /** False tells the agent not to say "um" and "uh". Cascaded pipelines only. Default true. */
   fillerWords?: boolean;
   /** Any other override the backend reads. */

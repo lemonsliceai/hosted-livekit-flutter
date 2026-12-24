@@ -4,7 +4,7 @@ What changed for apps that install `lemonslice_call`.
 
 ## Unreleased
 
-- `agentOverrides.idleTextPrompt`: how the avatar looks while it is quiet and listening. The example sets "a person listening, looking directly at the camera".
+- `agentOverrides.agentIdlePrompt`: how the avatar looks while it is quiet and listening, sent as `agent_idle_prompt` (the sessions API name). The example sets "a person listening, looking directly at the camera".
 - Fish Live 3 cleans the visitor's audio with ai-coustics by default, and Fish's own `noise_cancellation` defaults to off while it does (`true` runs both). Tune it with `audio_enhancement: { enabled, model, enhancement_level }` beside `model`; `enabled: false` goes back to Fish's cleanup. See "Voice settings" in the README.
 - `aspectRatio` on `LemonSliceCall`: `LemonSliceAspectRatio.nineBySixteen` for a taller video that fills more of a phone screen. Defaults to 2:3. Sent as `agent_overrides.aspect_ratio`.
 - Voice settings next to the voice's model in `agentOverrides.voicePipeline`, such as `speed` and `volume`. See "Voice settings" in the README. In Dart: `CascadedPipeline.ttsSettings` and `RealtimePipeline.settings`.
