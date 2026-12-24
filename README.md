@@ -288,6 +288,7 @@ The app's request body has no room for your own fields, so tell characters apart
 | `agentOverrides.subtitlesTranslateTo` | Optional. A BCP 47 tag such as `ja`: the agent's transcript lines and captions are translated into it. Omit for none. |
 | `agentOverrides.metaprompt` | Optional. `false` leaves out our meta prompt (style, length, etc), so only `prompt` sets them. See [Meta prompt](#meta-prompt) for what it says and what to keep. |
 | `agentOverrides.greetingPrompt` | Optional. The instruction the agent opens the call with. Default: "Greet them briefly, in character." |
+| `agentOverrides.agentIdlePrompt` | Optional. How the avatar looks while it is quiet and listening, such as "a person listening, looking directly at the camera". Default "a person talking". Ignored when `actionEngine` is on. |
 | `agentOverrides.fillerWords` | Optional. `false` tells the agent not to say "um" and "uh". Default `true`. Cascaded pipelines only: no effect on realtime. |
 | `agentOverrides.checkInAfterSeconds` | Optional. The agent checks in ("are you still there?") after this many seconds with neither side speaking, 5 to 55. Omitted or `0`: off. Once per silence: it counts again after the visitor speaks or types. On Roleplay, not while an action is playing. Another value ends the call with an `invalid_config` error. |
 | `agentOverrides.checkInPrompt` | Optional. The instruction for that check-in. Default: "They've gone quiet. Check in with one short, natural line, in character." |
