@@ -67,6 +67,11 @@ export type AgentOverrides = {
    */
   subtitlesTranslateTo?: string;
   /**
+   * The language the visitor speaks, a BCP 47 tag such as "zh": what the speech to text expects to
+   * hear. Set it only when you know it. Omitted or "auto": detected. Cascaded pipelines only.
+   */
+  userSpokenLanguage?: string;
+  /**
    * true turns on the action engine, which plays passive actions in the background, for every
    * model. Omit for off. Roleplay's own actions are on either way.
    */
@@ -121,6 +126,7 @@ const TEXT_OVERRIDES = new Set([
   "action_detector_prompt",
   "director_prompt",
   "action_description_suffix",
+  "user_spoken_language",
   "greeting_prompt",
   "check_in_prompt",
   "lora",

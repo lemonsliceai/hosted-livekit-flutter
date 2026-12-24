@@ -117,6 +117,7 @@ export const VOICE_PIPELINE_MODELS: {
       label: "AssemblyAI STT 3.7 Realtime Agent",
       description: "Detects the language",
     },
+    { id: "fishaudio/transcribe-stream-2", label: "Fish Transcribe Stream 2", description: "Detects the language" },
     { id: "deepgram/flux-general-multi", label: "Deepgram Flux Multilingual", description: "Detects the language" },
   ],
   llm: [
