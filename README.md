@@ -230,7 +230,7 @@ export const startCall = createRoomHandler({
 
       // Cascaded only: the language this visitor speaks, so the speech to text knows what to
       // expect. Set it only when you know it. Omitted or "auto": detected.
-      // visitorLanguage: "zh",
+      // userSpokenLanguage: "zh",
 
       // The action engine plays passive actions in the background. Off by default; true turns
       // it on for every model. Roleplay's own actions are on either way.
@@ -291,7 +291,7 @@ The app's request body has no room for your own fields, so tell characters apart
 | `agentOverrides.replyLanguage` | Optional. A BCP 47 tag such as `ja` the agent always replies in. `"auto"` or omitted: the visitor's language. Live 3 has no auto: with it, set one of `en`, `zh`, `ja`, `es`, `pt`, `fr`, `de` or `ko` (or a variant such as `zh-Hans`), or the call is refused with a 400. |
 | `agentOverrides.actionEngine` | Optional. The action engine plays passive actions in the background. `true` turns it on for every model. Omitted or `false`: off. Roleplay's own actions are on either way. |
 | `agentOverrides.subtitlesTranslateTo` | Optional. A BCP 47 tag such as `ja`: the agent's transcript lines and captions are translated into it. Omit for none. |
-| `agentOverrides.visitorLanguage` | Optional. Cascaded pipelines only. A BCP 47 tag such as `zh` for the language the visitor speaks; set it per user. It tells the speech to text what to expect (a wrong one can lose what they say), and does not change the language of the replies. Omitted, empty or `"auto"`: detected. A language the speech-to-text model does not support is detected instead. No effect with `deepgram/flux-general-multi`. |
+| `agentOverrides.userSpokenLanguage` | Optional. Cascaded pipelines only. A BCP 47 tag such as `zh` for the language the visitor speaks; set it per user. It tells the speech to text what to expect (a wrong one can lose what they say), and does not change the language of the replies. Omitted, empty or `"auto"`: detected. A language the speech-to-text model does not support is detected instead. No effect with `deepgram/flux-general-multi`. |
 | `agentOverrides.metaprompt` | Optional. `false` leaves out our meta prompt (style, length, etc), so only `prompt` sets them. See [Meta prompt](#meta-prompt) for what it says and what to keep. |
 | `agentOverrides.greetingPrompt` | Optional. The instruction the agent opens the call with. Default: "Greet them briefly, in character." |
 | `agentOverrides.fillerWords` | Optional. `false` tells the agent not to say "um" and "uh". Default `true`. Cascaded pipelines only: no effect on realtime. |

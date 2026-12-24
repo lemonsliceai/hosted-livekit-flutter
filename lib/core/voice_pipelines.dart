@@ -124,7 +124,7 @@ class VoicePipelineModel {
 /// The models each stage can run on. The first of each list is the default. Cascaded models are
 /// LiveKit Inference models, except the Qwen LLMs, which the agent calls through OpenRouter on
 /// its own OPENROUTER_API_KEY. The STT models detect the visitor's language, or are told it
-/// by the backend's `visitorLanguage`.
+/// by the backend's `userSpokenLanguage`.
 abstract final class VoicePipelineModels {
   static const realtime = [
     VoicePipelineModel('fishaudio/live-3', 'Fish Live 3'),

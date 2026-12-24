@@ -93,7 +93,7 @@ export const AGENT_OVERRIDES: AgentOverrides = {
   // Cascaded only. The language this visitor speaks, such as "zh", "ko" or "en". It tells the speech
   // to text what to expect. Set it per user, and only when you know it: a wrong one can lose what they
   // say. Empty or "auto" detects the language. No effect on replyLanguage.
-  visitorLanguage: "",
+  userSpokenLanguage: "",
   // "auto": the agent replies in whatever language the visitor speaks. A language tag forces it
   // to always reply in that language, whatever the visitor says. Live 3 has no auto and needs one of:
   // "en", "zh", "ja", "es", "pt", "fr", "de", "ko". Without one the call is refused (400).
